@@ -59,7 +59,10 @@ export function EntryNotes({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   // Where focus goes when a form or the delete question closes without the page changing under it.
-  const returnFocus = useRef<string | null>(null);
+  // Opened by `?note=add`, *Cancel* goes back to *Add your note* as when the form is opened by hand.
+  const returnFocus = useRef<string | null>(
+    startAdding && canAddNote ? "care-note-add-button" : null,
+  );
 
   useEffect(() => {
     // A form opens with its field focused, the delete question on *Keep it*; closing goes back.
@@ -82,9 +85,17 @@ export function EntryNotes({
   useEffect(() => {
     // `?note=add` (the calendar panel's link) opens the form once: drop it from the URL right away, so
     // neither a reload nor a refresh after saving or cancelling opens the form again.
-    if (startAdding)
-      window.history.replaceState(null, "", `/care-log/${entryId}`);
-  }, [startAdding, entryId]);
+    // Only `note` goes; any other parameter or hash stays.
+    if (!startAdding) return;
+    const url = new URL(window.location.href);
+
+    url.searchParams.delete("note");
+    window.history.replaceState(
+      null,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }, [startAdding]);
 
   if (notes.length === 0 && !canAddNote) return null;
 
@@ -154,6 +165,8 @@ export function EntryNotes({
           aria-describedby={editing ? undefined : `${id}-hint`}
           className="gap-1.5"
           isInvalid={error !== null}
+          // Read-only while saving: what is typed then would be lost when the form closes.
+          isReadOnly={pending}
           maxLength={MAX_TEXT}
           value={draft}
           onChange={(value) => {

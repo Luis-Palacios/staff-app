@@ -97,6 +97,7 @@ progress log below.
 | 1c.3 Notes on the timeline row and the calendar panel (clamp, *Show more*) | ✅ | `d3e411e` |
 | 1c.4 Design review fixes (Part 1c) | ✅ (browser pass: see *Browser checks (Part 1c)*) | `5a878af` |
 | Review fixes (Part 1c): focus after add/delete, field descriptions, `?note=add` dropped on open, copy | ✅ | the commit "fix(care-log): Part 1c review notes" |
+| PR review fixes (#120): cancel focus after `?note=add`, only `note` dropped from the URL, field read-only while saving, panel heading id | ✅ | the commit "fix(care-log): #120 review notes" |
 | **Part 2, branch `feature/care`** | | |
 | 7. API types, client and server actions (care) | ⬜ | |
 | 8. The Care page and the sidebar item | ⬜ | |
@@ -709,6 +710,11 @@ The writer reads "{name} (you)" / "{name} (tú)" with the existing `CareLog.entr
   replacement rights", `ERR_SWC_NATIVE_CACHE`), so the production build is not verified and
   `en.d.json.ts` came from next-intl's generator. *(Review)* `pnpm build` then ran in the user's own
   terminal and passed; the sandbox is what blocks SWC, not the code.
+- *(Part 1c, #120 review)* Opened by `?note=add`, *Cancel* returns focus to *Add your note*; only the
+  `note` parameter leaves the URL (others and the hash stay); the field is read-only while a save
+  runs, so nothing typed then is lost; the panel's notes heading takes a `useId()` id. Declined:
+  gating *Add your note* on `careLog: create` in the app as well, since the API's `canAddNote`
+  already requires it (membership-management `can_add_note`, `can_write`).
 - *(Part 1c, review)* Copy matched to the board: "How it went above stays the summary." (no commas);
   Spanish "hasta 4000 caracteres", as `CareLog.errors.text` writes it.
 - *(Part 1c)* **The timeline toggle** is a button with `aria-expanded`/`aria-controls`; its state is

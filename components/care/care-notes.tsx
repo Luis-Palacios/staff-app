@@ -195,17 +195,18 @@ export function PanelNotes({
   viewerMemberId: number | null;
 }) {
   const t = useTranslations("CareLog.notes");
+  const headingId = useId();
 
   if (notes.length === 0 && !canAddNote) return null;
 
   return (
     <section
-      aria-labelledby="cce-notes"
+      aria-labelledby={headingId}
       className="flex flex-col gap-2.5 border-t border-border pt-3"
     >
       <h3
         className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-muted"
-        id="cce-notes"
+        id={headingId}
       >
         {t("head")}
       </h3>
