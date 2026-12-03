@@ -98,6 +98,13 @@ progress log below.
 | 1c.4 Design review fixes (Part 1c) | ✅ (browser pass: see *Browser checks (Part 1c)*) | `5a878af` |
 | Review fixes (Part 1c): focus after add/delete, field descriptions, `?note=add` dropped on open, copy | ✅ | the commit "fix(care-log): Part 1c review notes" |
 | PR review fixes (#120): cancel focus after `?note=add`, only `note` dropped from the URL, field read-only while saving, panel heading id | ✅ | the commit "fix(care-log): #120 review notes" |
+| **Part 1d, branch `feature/care-log-from-report`** (planned messages, care from the report editor; spec rules 6, 48, 64–72) | | |
+| 0. Handoff (Part 1d section) | ✅ | the commit "docs(care): add the Part 1d handoff (care from the report editor)" |
+| 1d.1 Planned messages | ⬜ | |
+| 1d.2 API types, client and server actions (queued entries, a report's entries) | ⬜ | |
+| 1d.3 *Log care* in the report editor | ⬜ | |
+| 1d.4 Submit, and *Care from this report* | ⬜ | |
+| 1d.5 Design review fixes (Part 1d) | ⬜ | |
 | **Part 2, branch `feature/care`** | | |
 | 7. API types, client and server actions (care) | ⬜ | |
 | 8. The Care page and the sidebar item | ⬜ | |
@@ -719,6 +726,121 @@ The writer reads "{name} (you)" / "{name} (tú)" with the existing `CareLog.entr
   Spanish "hasta 4000 caracteres", as `CareLog.errors.text` writes it.
 - *(Part 1c)* **The timeline toggle** is a button with `aria-expanded`/`aria-controls`; its state is
   plain client state, so a reload folds it again. Recent activity (`compact`) never shows it.
+
+---
+
+# Part 1d (branch `feature/care-log-from-report`)
+
+Spec: `../docs/specs/care.md` rules 6, 48 and 64–72 (Part 1d). API:
+`membership-management/docs/CARE-API-HANDOFF.md` "Part 1d" (same branch name; **build after its stages
+1d.1–1d.3 are merged or at least reviewed**, since the queued-entry shapes come from there). auth-server
+has nothing to do. Boards (page **Care**, row *Part 1d · Care from the report editor, and planned
+messages*, with its blue rules note): `ReportForm` (tweak `care`: `off` | `on` | `queued` | `form`) +
+`ReportForm-Care-Person`, `-Care-Person-Form`, `-Care-Quick`, `-Care-Submit`, `-Care-Phone-Dark-ES`;
+`CareLogForm` (`from: reportDraft`) + `CareLog-FromReport`, `CareLog-PlannedMessage`;
+`AddToCalendarMenu` (`entry: message`); `ReportDetail` (tweaks `care`: `off` | `on` | `empty`, `toast:
+careSaved`) + `ReportDetail-CareFromReport`, `-Submitted`, `-Elder`, `-Empty`, `-Phone-Dark-ES`.
+
+## Stage 1d.1: planned messages
+
+- `PLANNABLE` in `components/care/care-log-form.tsx` gains `message`; *It's planned* shows for it.
+- `lib/care-calendar-event.ts`: `durationMinutes` gives `message` 15; the *Elders only* title is
+  "Care message" / "Mensaje de cuidado" (rule 48).
+- The planned title "Planned message" / "Mensaje programado" wherever a planned kind has one: the
+  timeline row, *Coming up*, the calendar (month cell and panel), the entry page, the plan toast.
+- Nothing else changes: complete, cancel and past due already work for any planned entry.
+
+## Stage 1d.2: API types, client and server actions
+
+Hand-written types in `api/care-log-api/` (or next to the report API, whichever the existing layout
+suggests) for `ReportCareDraft`, the four care-draft routes, `GET /small-group-reports/{id}/care-log`,
+the submit's `careEntriesCreated` and its 422 `care_draft` body. Server actions check `careLog: create`
+before calling (`forbiddenUnless`), as the care log actions do. `getApiErrorMessage` learns the new codes
+(`submitted`, `row`, `too_many`, `care_draft`).
+
+## Stage 1d.3: *Log care* in the report editor
+
+- **Where:** only while the report is a **draft**, for a viewer with `careLog: create` and a linked
+  member, on every attendance row, members and guests:
+  - **One person at a time** (`person-step.tsx`): under the note, a *Care log* heading with the queued
+    entries (one card each: kind icon, "Call planned · Mon, Oct 19, 6:30 PM", "Saved when you submit",
+    a pencil) and a dashed *Log care for {first name}* button, then the one-line tip.
+  - **Quick list / review** (`report-list-step.tsx`, `report-attendance-table.tsx`): a *Log care* button
+    beside the note button; the last column's heading becomes *Note and care* (wider). Queued entries are
+    chips under the row (dashed border for a plan, solid for done, like the care calendar).
+  - On a **submitted** report being edited, *Log care* keeps today's behaviour (creates the entry at
+    once, `POST /care-log`); no chips.
+- **The form:** the existing `CareLogForm` with a new source kind for a report draft:
+  - *About* is the row's person (more may be added); the *From* card says "Attendance in this report ·
+    {group}, {date}" as **plain text** (the draft has no page to link to).
+  - A done entry's date starts at the **meeting date** with the hint "The meeting date. Change it if it
+    happened another day."; a planned one has no default (rule 65).
+  - A note above the footer: "Saved when you submit the report. Until then only you see it, and you can
+    change or remove it from {first name}'s row."
+  - Save says **Add to report** and calls the queue (`POST`, or `PATCH` when reopened from a chip);
+    reopened, the form also offers *Remove* (`DELETE`, no confirm: nothing was created yet). The *With*
+    audience warning (`POST /care-log/audience`) works as today.
+  - A dialog from `md` up, a bottom sheet below (as the calendar panel).
+- **Loading:** the editor reads `GET …/care-drafts` once when it opens a draft; chips come from that list
+  and are updated from each response. Queued entries are **not** part of the report's autosave or its
+  device outbox: a save failing offline shows the form's usual error and keeps the form open.
+- **Who sees them:** only the writer (the API returns only theirs). Nothing in the editor says a
+  co-leader has queued anything.
+
+## Stage 1d.4: submit, and *Care from this report*
+
+- **Submit dialog** (`report-confirm-dialog.tsx`): with queued entries, a 4th summary tile *Care
+  entries* ({n}) and the sentence "Your {n} care entries are saved with it." after the body.
+- **422 `care_draft`:** the report stays a draft; close the dialog and show the error on the named row
+  (scroll to it): "{writer}'s care entry about {person} can't be saved: {reason}. Change or remove it,
+  then submit." For the writer, the chip opens the form; for anyone else the message is all there is.
+- **After submit** (`report-actions.ts` redirects to `/groups/reports/{id}?saved=submitted`): add
+  `&care={careEntriesCreated}` when it's above 0, and the report page's toast says "Report submitted ·
+  {n} care entries saved" with *See them* (scrolls to and briefly outlines the section, `#care-from-report`).
+- **Care from this report** on the report page (`/groups/reports/[id]`), under *Attendance*, for viewers
+  with `careLog: view`: `GET …/care-log`, server-rendered. Each row: kind icon tile (dashed for a plan),
+  the title linking to the entry page (`/care-log/{id}`), *Planned* badge or the past-due mark,
+  *Elders only* when private, *About* {person} (linked only if the viewer may open that person, tags
+  rule 12), and "{date} · by {author} · from {her row | his row | Prayer | …}". Planned rows not yet
+  past due get the existing *Add to calendar* menu. Hidden when there are none, except for a viewer with
+  `careLog: create` who can edit this report: then the heading and "Log a call, a visit or a note from
+  any row." (rule 70). Not shown on a draft.
+- **Add all to calendar (.ics)** in the section header when two or more rows are planned and not past
+  due: one file (`care-from-report-{date}.ics`) with one `VEVENT` per plan, each exactly as rule 48 and
+  `buildIcs` make it (same `UID`s). Add a `buildIcsCalendar(events, stamp)` beside `buildIcs` and make
+  `buildIcs` call it with one event. The menu's "This adds a copy…" line applies (show it under the
+  button).
+
+## Stage 1d.5: design review fixes (Part 1d)
+
+Browser checks with `browser-verifier` at 390 / 1024 / 1440, light and dark, English and Spanish: queue
+from both editor modes as a leader, as a co-leader on the same draft (sees nothing of the leader's),
+submit (entries appear on the timeline, the calendar and the report section; the toast count is the
+submitter's own), a submit failing on a queued entry, *Add all to calendar* (open the `.ics`: one event
+per plan, right times), a planned message end to end.
+
+## Copy (Part 1d)
+
+| Key idea | English | Spanish |
+| --- | --- | --- |
+| Row button | Log care | Registrar cuidado |
+| Person step button | Log care for {first} | Registrar cuidado para {first} |
+| Person step heading | Care log | Registro de cuidado |
+| Tip | A call, message or visit, done or planned. It's saved when you submit the report; until then only you see it. | Una llamada, mensaje o visita, hecha o programada. Se guarda al enviar el reporte; hasta entonces solo tú la ves. |
+| Chip suffix | Saved when you submit | Se guarda al enviar |
+| List column | Note and care | Nota y cuidado |
+| Form source | Attendance in this report · {group}, {date} | Asistencia de este reporte · {group}, {date} |
+| Date hint | The meeting date. Change it if it happened another day. | La fecha de la reunión. Cámbiala si pasó otro día. |
+| Form note | Saved when you submit the report. Until then only you see it, and you can change or remove it from {first}'s row. | Se guarda al enviar el reporte. Hasta entonces solo tú lo ves, y puedes cambiarlo o quitarlo desde la fila de {first}. |
+| Save | Add to report | Agregar al reporte |
+| Submit tile / sentence | Care entries · Your {n} care entries are saved with it. | Registros de cuidado · Tus {n} registros de cuidado se guardan con él. |
+| Toast | Report submitted · {n} care entries saved · See them | Reporte enviado · {n} registros de cuidado guardados · Verlos |
+| Section | Care · Care from this report · Calls, messages, visits and notes logged from this report's rows and sections, that you can see. | Cuidado · Cuidado desde este reporte · Llamadas, mensajes, visitas y notas registradas desde las filas y secciones de este reporte, que puedes ver. |
+| Empty | Log a call, a visit or a note from any row. | Registra una llamada, una visita o una nota desde cualquier fila. |
+| Add all | Add all to calendar (.ics) | Agregar todo al calendario (.ics) |
+| Planned title | Planned message | Mensaje programado |
+
+Use ICU plurals for {n} ("1 care entry" / "1 registro de cuidado").
 
 ---
 
