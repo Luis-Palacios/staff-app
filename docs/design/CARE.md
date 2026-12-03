@@ -114,7 +114,7 @@ progress log below.
 | 9. A care's page (stream, owners, check-in, *Add update*, *Take it*, *Close*, *Reopen*) and "Care: {title}" on the calendar panel and the entry page | ✅ | `e5984f5` |
 | 10. *Start care*, *Edit care*, *Add to care* and the care menu on every source | ✅ | `32a31f5` |
 | 11. *Care needing attention* on the dashboards, *Care started* on the timeline, "Care: {title}" chips | ✅ | `ed2a627` |
-| 12. Design review fixes (Part 2) | ✅ | (this commit; the hash is ticked in a follow-up) |
+| 12. Design review fixes (Part 2) | ✅ | `da54315` |
 
 ### Browser checks (Part 1)
 
