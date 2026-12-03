@@ -71,6 +71,7 @@ function revalidateConversations(reportId: number) {
   revalidatePath(`/groups/reports/${reportId}`);
   revalidatePath("/conversations");
   revalidatePath("/");
+  revalidatePath("/dashboard/reports");
   revalidatePath("/dashboard/prayer");
 }
 
@@ -225,6 +226,7 @@ export async function markAllConversationsReadAction(
 
     revalidatePath("/conversations");
     revalidatePath("/");
+    revalidatePath("/dashboard/reports");
     revalidatePath("/dashboard/prayer");
     revalidatePath("/groups/reports/[id]", "page");
 

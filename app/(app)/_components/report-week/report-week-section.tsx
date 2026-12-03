@@ -106,7 +106,7 @@ export async function ReportWeekSection({
             {t("allReports")}
           </NextLink>
           <WeekStepper
-            basePath="/"
+            basePath="/dashboard/reports"
             currentSunday={currentSunday}
             // Next week too, so a cancellation can be marked ahead (church-wide no meeting).
             lastSunday={addDays(currentSunday, 7)}

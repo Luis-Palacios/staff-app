@@ -20,21 +20,25 @@ import { getChurchToday } from "@/lib/church-time";
 import { settle } from "@/lib/settle";
 
 /**
- * Dashboard ▸ Report status for admins and elders: the greeting, then the week and My groups. Each
- * block awaits its own promise in its own Suspense boundary, so one failing call doesn't take
- * the rest of the page down.
+ * Dashboard ▸ Report status for admins and elders (`/dashboard/reports`): Needs follow-up and the
+ * week. Each block awaits its own promise in its own Suspense boundary, so one failing call
+ * doesn't take the rest of the page down.
+ *
+ * `landing` is temporary (stage 1 of docs/design/FOR-YOU.md): `/` keeps its old page, the greeting
+ * and the personal blocks around this one, until For you replaces it in stage 2.
  */
-export async function GroupsDashboard({
-  firstName,
+export async function ReportStatusDashboard({
   week,
+  landing,
 }: {
-  firstName: string;
   /** The raw `?week=` value. */
   week: string | string[] | undefined;
+  landing?: { firstName: string };
 }) {
-  const [t, tDash] = await Promise.all([
+  const [t, tDash, tNav] = await Promise.all([
     getTranslations("GroupsDashboard"),
     getTranslations("DashboardPage"),
+    getTranslations("Nav"),
   ]);
   const today = getChurchToday();
   // Report status goes one week ahead, for marking a church-wide no meeting.
@@ -47,27 +51,41 @@ export async function GroupsDashboard({
 
   return (
     <>
-      <StaffAppPageHeader
-        description={t("description")}
-        eyebrow={<TodayDate />}
-        title={
-          <Greeting
-            firstName={firstName}
-            salutations={{
-              morning: tDash("morning"),
-              afternoon: tDash("afternoon"),
-              evening: tDash("evening"),
-            }}
-          />
-        }
-      />
+      {landing ? (
+        <StaffAppPageHeader
+          description={t("description")}
+          eyebrow={<TodayDate />}
+          title={
+            <Greeting
+              firstName={landing.firstName}
+              salutations={{
+                morning: tDash("morning"),
+                afternoon: tDash("afternoon"),
+                evening: tDash("evening"),
+              }}
+            />
+          }
+        />
+      ) : (
+        <StaffAppPageHeader
+          breadcrumbs={[
+            { href: "/dashboard/reports", labelKey: "dashboardReportStatus" },
+          ]}
+          description={t("description")}
+          title={tNav("dashboardReportStatus")}
+        />
+      )}
 
-      <Suspense fallback={null}>
-        <WaitingForReplyCard />
-      </Suspense>
-      <Suspense fallback={null}>
-        <ComingUpCard />
-      </Suspense>
+      {landing && (
+        <>
+          <Suspense fallback={null}>
+            <WaitingForReplyCard />
+          </Suspense>
+          <Suspense fallback={null}>
+            <ComingUpCard />
+          </Suspense>
+        </>
+      )}
 
       <div className="flex flex-col gap-7">
         <Suspense fallback={null}>
@@ -83,9 +101,11 @@ export async function GroupsDashboard({
             week={reportWeek}
           />
         </Suspense>
-        <Suspense fallback={null}>
-          <MyGroupsSection ledOnly />
-        </Suspense>
+        {landing && (
+          <Suspense fallback={null}>
+            <MyGroupsSection ledOnly />
+          </Suspense>
+        )}
       </div>
     </>
   );

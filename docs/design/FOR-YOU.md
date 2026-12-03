@@ -45,7 +45,16 @@ next one starts.
 
 ### Decisions and deviations
 
-- (Filled in as the stages land.)
+- **Stage 1, `/` keeps the old page**: `ReportStatusDashboard` has a temporary `landing` prop
+  (the greeting header and *Waiting for your reply* / *Coming up* / *My groups* around the same
+  Report status body) that `/` passes for full roles; stage 2 removes it. The stepper links on that
+  page already point at `/dashboard/reports`.
+- **Stage 1, title**: Report status' title uses `Nav.dashboardReportStatus`, so no new
+  `GroupsDashboard` key was added.
+- **Stage 1, menu**: until stage 2 adds *For you*, the full-role menu has no item for `/`.
+- **`pnpm build` could not run in the stage 1 session**: Next failed to load its SWC native
+  binding (`ERR_SWC_NATIVE_CACHE`, the DACL on `C:\Users\luisz\AppData\Local` in that session's
+  sandbox), before compiling anything. Lint and `tsc --noEmit` passed. Run the build locally.
 
 ## Token changes
 

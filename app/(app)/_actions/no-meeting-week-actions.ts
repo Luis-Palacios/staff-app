@@ -70,6 +70,7 @@ async function toFailure(error: unknown): Promise<NoMeetingWeekFailure> {
 /** One call touches every group: the dashboard, every report page and every group page. */
 function revalidateWeek() {
   revalidatePath("/");
+  revalidatePath("/dashboard/reports");
   revalidatePath("/groups/reports", "layout");
   revalidatePath("/groups/[id]", "layout");
 }

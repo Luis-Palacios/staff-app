@@ -193,6 +193,7 @@ function revalidateReports(groupId: number | string, reportId?: number) {
   revalidatePath("/groups/reports");
   revalidatePath(`/groups/${groupId}`);
   revalidatePath("/");
+  revalidatePath("/dashboard/reports");
 
   if (reportId !== undefined) revalidatePath(`/groups/reports/${reportId}`);
 }

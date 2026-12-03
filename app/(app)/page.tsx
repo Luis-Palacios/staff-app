@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
-import { GroupsDashboard } from "./_components/groups-dashboard";
 import { LeaderDashboard } from "./_components/leader-dashboard";
+import { ReportStatusDashboard } from "./_components/report-status-dashboard";
 import { WelcomeDashboard } from "./_components/welcome-dashboard";
 
 import { getServerSession } from "@/api/auth-api/helpers/get-server-session";
@@ -48,11 +48,14 @@ export default async function DashboardPage({
     return <LeaderDashboard firstName={firstName} />;
   }
 
-  // Roles with `smallGroups: all` land on Dashboard ▸ Report status; the staff dashboard is
-  // /dashboard/staff.
+  // Stage 1 of docs/design/FOR-YOU.md: full roles still get the old page here until For you
+  // replaces it; Report status itself lives at /dashboard/reports.
   if (access === "full") {
     return (
-      <GroupsDashboard firstName={firstName} week={(await searchParams).week} />
+      <ReportStatusDashboard
+        landing={{ firstName }}
+        week={(await searchParams).week}
+      />
     );
   }
 

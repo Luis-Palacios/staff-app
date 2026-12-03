@@ -93,8 +93,12 @@ async function PrayerWeek({
   const { weekStart, weekEnd, isCurrentWeek, entries } = shared;
   const currentSunday = weekAround(shared.today).start;
   const heading = await weekTitle({ weekStart, currentSunday, isCurrentWeek });
-  // Leaders go to My groups (no week there); everyone else to Report status for the same week.
-  const statusHref = scoped || isCurrentWeek ? "/" : `/?week=${weekStart}`;
+  // Leaders go to My groups (no week there); full roles to Report status for the same week.
+  const statusHref = scoped
+    ? "/"
+    : isCurrentWeek
+      ? "/dashboard/reports"
+      : `/dashboard/reports?week=${weekStart}`;
   // This page with the week kept (none for the current week, as usual).
   const pageHref = isCurrentWeek
     ? "/dashboard/prayer"
