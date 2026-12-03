@@ -794,6 +794,11 @@ before calling (`forbiddenUnless`), as the care log actions do. `getApiErrorMess
 - **422 `care_draft`:** the report stays a draft; close the dialog and show the error on the named row
   (scroll to it): "{writer}'s care entry about {person} can't be saved: {reason}. Change or remove it,
   then submit." For the writer, the chip opens the form; for anyone else the message is all there is.
+  When the 422 says `droppable: true` (the writer can't fix it any more: unlinked, no longer sees the
+  draft, or the person left their scope), the dialog instead says "{writer}'s care entry about {person}
+  can't be saved anymore. Submit without it?" with *Submit without it* (re-submits with
+  `dropUnreachable: true`) and *Keep editing*. A queued plan whose date passed is created as past due
+  by the API, so it never blocks a submit.
 - **After submit** (`report-actions.ts` redirects to `/groups/reports/{id}?saved=submitted`): add
   `&care={careEntriesCreated}` when it's above 0, and the report page's toast says "Report submitted ·
   {n} care entries saved" with *See them* (scrolls to and briefly outlines the section, `#care-from-report`).
