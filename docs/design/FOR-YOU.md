@@ -1,0 +1,145 @@
+# For you: the elder dashboard split in two (For you · Report status)
+
+Implementation spec for **For you** (Dashboard ▸ For you, `/`) and **Report status** (Dashboard ▸
+Report status, `/dashboard/reports`) for admins and elders (`smallGroups: all`). Today `/` is one
+page: *Waiting for your reply*, *Coming up*, *Needs follow-up*, the week and *My groups*. Read the
+cross-repo spec first: `../docs/specs/for-you.md` (workspace folder `members-management/docs/specs/`);
+its rules are referred to as *rule N*. After this work:
+
+- **For you** (`/`, where full roles land): the greeting, a one-line **week line** about this week
+  (linking to Report status), then *Waiting for your reply*, *Coming up* and *My groups* (only
+  groups the user leads), or an empty state when none of them has anything.
+- **Report status** (`/dashboard/reports`): the reports only, with *Needs follow-up*, the week (and
+  the church-wide no meeting controls) and the "No groups yet" card.
+- Leaders, deacons and plain users: nothing changes.
+
+**Decided:** everything in the cross-repo spec's *Rules* (don't reopen them), plus the design review
+notes: the week line is regular-weight text with bold counts; from `md` up a card (`card()`),
+below `md` full width with no rounded corners or side borders; *Report status →* is the existing
+`textLink()` (gold underline); the empty state is `EmptyState` (`as="h2"`, check-circle icon) with a
+*Report status* button to `/dashboard/reports`; Report status' breadcrumb home crumb stays
+`Nav.dashboard` ("Panel" in es; the canvas says "Inicio", the code's wins). Existing tokens and
+components only.
+
+**Depends on the API:** nothing new. auth-server and membership-management have nothing to do.
+
+Work through it **stage by stage**, one reviewable commit per stage, on the **`feature/for-you`**
+branch. Each stage must lint (`pnpm lint`), type-check (`pnpm exec tsc --noEmit`) and build
+(`pnpm build`), and work in light and dark, at 1440 / 1024 / 390, in English and Spanish, before the
+next one starts.
+
+- **Design (source of truth for look):** [Staff App canvas](https://claude.ai/artifact/PLs9gdHVcigkRSAWJrsKs1),
+  page "Dashboard & applications", row *Dashboard ▸ For you · admin and elder*.
+- **Boards:** `LeaderDashboard` with `page: forYou | reportStatus` and `forYou: items | empty |
+  noMeetingWeek`, `leads`; `ForYou-Elder`, `ForYou-Elder-Empty`, `ForYou-Elder-NoMeetingWeek`,
+  `ForYou-Elder-Leads`, `ForYou-Elder-Phone-Dark-ES`, `Sidebar-ForYou` (`dashForYou`); the
+  existing `LeaderDashboard-Elder*` boards now draw Report status.
+  Local mirror: `design-canvas/project/`.
+
+## Progress (handoff log)
+
+| Stage | Status | Commit |
+| --- | --- | --- |
+| 1. Report status moves to `/dashboard/reports` (rules 1–4, 10–12) | ⬜ | |
+| 2. For you at `/` (rules 5–9) | ⬜ | |
+
+### Decisions and deviations
+
+- (Filled in as the stages land.)
+
+## Token changes
+
+None.
+
+## The API
+
+No change. The week line reads `GET /small-group-reports/week` (no date) and
+`GET /small-group-reports/summary`, the calls Report status already makes.
+
+## Stage 1: Report status moves (`/dashboard/reports`)
+
+**Files:** `app/(app)/dashboard/reports/page.tsx` (new), `app/(app)/page.tsx`,
+`app/(app)/_components/groups-dashboard.tsx` (becomes `report-status-dashboard.tsx`),
+`app/(app)/_components/report-week/week-stepper.tsx`, `report-week-section.tsx`,
+`app/(app)/_components/prayer-dashboard.tsx`, `config/site.ts`, the four `revalidatePath("/")`
+call sites, `messages/{en,es}.json`.
+
+- **Route** (rule 3): `dashboard/reports/page.tsx` copies the `dashboard/staff` pattern:
+  `requirePermission({ smallGroups: ["all"] })` (`notFound()` otherwise), metadata from
+  `Nav.dashboardReportStatus`, `?week=` passed through to `parseWeekParam` exactly as today.
+- **Dashboard component** (rules 10, 12): `GroupsDashboard` is renamed `ReportStatusDashboard`
+  and loses *Waiting for your reply*, *Coming up* and *My groups*. Header: breadcrumbs
+  `[{ href: "/dashboard/reports", labelKey: "dashboardReportStatus" }]`, title *Report status*, no
+  greeting or date, description unchanged. The `GroupsDashboard` message namespace keeps its name.
+- **Menu** (rule 1): the full-role group lists `dashboardReportStatus` at `/dashboard/reports`. The
+  `/` item (*For you*) arrives in stage 2, so until then the full-role menu has no item for `/`
+  (see Decisions). Sidebar activeness is unchanged: `/` matches only `pathname === "/"`, every
+  other href matches itself and its sub-paths, so only one item is active.
+- **Links** (rule 11): the week stepper's `basePath` is `/dashboard/reports` and its
+  `basePath === "/"` prefetch special case goes away; Prayer & follow-up's *still to report* link
+  points full roles at `/dashboard/reports` (with `?week=` when not current), scoped roles stay on
+  `/`; `revalidatePath("/dashboard/reports")` sits next to every `revalidatePath("/")`.
+- **Old links** (rule 4): until stage 2, `/` keeps rendering the old page for full roles (no
+  redirect yet, or `?week=` would lose its page); in stage 2 `/?week=` redirects.
+
+## Stage 2: For you (`/`)
+
+**Files:** `app/(app)/page.tsx`, `app/(app)/_components/for-you-dashboard.tsx` (new),
+`waiting-for-reply-card.tsx`, `coming-up-card.tsx`, `leader-dashboard.tsx` (`MyGroupsSection`),
+`needs-follow-up-card.tsx` (`followUpItems` exported), `config/site.ts`,
+`messages/{en,es}.json`.
+
+- **Page** (rule 5): `/` for `full`: `?week=` present → `redirect("/dashboard/reports?week=…")`
+  (same value), otherwise For you. Metadata title for `full` = `Nav.dashboardForYou`.
+- **Order**: header (date eyebrow, greeting, `ForYouDashboard.description`), the week line, then
+  the three blocks, then the empty state.
+- **Rule 9 vs rule 6**: the blocks must show nothing different, yet the page has to know each
+  source's settled result. Approach: each block's data call moves into an exported loader
+  (`loadWaitingForReply()`, `loadComingUp()`, `loadMyGroups(ledOnly)`) returning a `Settled` (or,
+  for My groups, the same throw-as-today behaviour on the leader page); the block takes an optional
+  `data` promise and defaults to its own loader. The leader page passes nothing and renders exactly
+  as today. For you starts the three loaders itself, hands each block its promise (so each call is
+  made once) and passes the same promises to the empty-state component, which shows only when all
+  three answered and are empty.
+- **Week line** (rule 7): a component taking the week and summary settled promises. Counts come
+  from `week.groups` (`reported` = `submitted` + `notHeld`; `total` = all but `noMeetingDay`;
+  `due` = `notFiled`) and `followUpItems(summary).length` (the function *Needs follow-up* uses, so
+  `FOLLOW_UP_MIN_NOT_FILED` is shared). Zero parts are left out except *reported of total*.
+  Church-wide no meeting → the one-line message; no open groups → hidden; either call failed →
+  the fallback line. It never affects the empty state.
+- **Empty state** (rule 8): `EmptyState` (`as="h2"`) with the check-circle icon and an action
+  button (`buttonVariants`) to `/dashboard/reports`.
+- **Menu**: the full-role group gets `dashboardForYou` (`/`) first.
+
+## Copy
+
+| Namespace.key | English | Español |
+| --- | --- | --- |
+| `Nav.dashboardForYou` | For you | Para ti |
+| `ForYouDashboard.description` | What needs you, and how the groups are doing this week. | Lo que necesita tu atención y cómo van los grupos esta semana. |
+| `ForYouDashboard.weekReported` | This week: **{reported}** of **{total}** groups reported | Esta semana: **{reported}** de **{total}** grupos reportaron |
+| `ForYouDashboard.weekDue` | **{count}** due | **{count}** pendientes |
+| `ForYouDashboard.weekFollowUp` | **{count}** need follow-up | **{count}** necesitan seguimiento |
+| `ForYouDashboard.weekNoMeeting` | No meeting this week for any group. | Esta semana no hay reunión en ningún grupo. |
+| `ForYouDashboard.weekFallback` | See how the groups are doing this week. | Mira cómo van los grupos esta semana. |
+| `ForYouDashboard.weekLink` | Report status | Estado de reportes |
+| `ForYouDashboard.emptyTitle` | Nothing needs you right now | Nada necesita tu atención ahora |
+| `ForYouDashboard.emptyBody` | Replies waiting for you, your upcoming care plans and your groups show up here. | Aquí aparecen las respuestas que esperan por ti, tus próximos planes de cuidado y tus grupos. |
+| `ForYouDashboard.emptyAction` | Report status | Estado de reportes |
+| `GroupsDashboard.reportStatusTitle` | Report status | Estado de reportes |
+
+(ICU plurals on the counts; the link renders with a trailing arrow.)
+
+## Not in this spec
+
+- *Care needing attention* on For you (care Part 2, care rule 39).
+- Renaming the leaders' page to For you; choosing a landing page per user.
+
+## Design review checklist
+
+- [ ] Boards match in light and dark: week line card from `md`, full width below; empty state.
+- [ ] 1440 / 1024 / 390: nothing clipped, nothing scrolls sideways.
+- [ ] No color, font, radius or shadow literals in the changed files; no new `dark:` overrides.
+- [ ] English and Spanish both fit; no hard-coded strings.
+- [ ] Only one sidebar item active on `/` and `/dashboard/reports`.
+- [ ] `pnpm lint`, `pnpm exec tsc --noEmit` and `pnpm build` pass.
