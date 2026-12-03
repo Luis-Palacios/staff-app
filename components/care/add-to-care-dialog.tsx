@@ -6,7 +6,6 @@ import type { CareLogPerson } from "./care-log-form";
 
 import { Button, Input, Label, Modal, TextField } from "@heroui/react";
 import clsx from "clsx";
-import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
@@ -38,7 +37,6 @@ export function AddToCareDialog({
 }) {
   const t = useTranslations("Care.add");
   const tCare = useTranslations("Care");
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [rows, setRows] = useState<CareCaseRow[] | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
@@ -114,8 +112,8 @@ export function AddToCareDialog({
 
       if (result.ok) {
         onOpenChange(false);
+        // The action's revalidation already re-rendered the page.
         showToast(t("toast", { title: chosen.title }));
-        router.refresh();
       } else if (result.code === "people") {
         // The care's people must include everyone the item is about (422 `people`).
         setError(t("peopleMismatch"));

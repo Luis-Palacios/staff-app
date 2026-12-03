@@ -105,6 +105,7 @@ async function failure<T>(code: CareFailureCode): Promise<CareResult<T>> {
 
 /** The ids a source carries, to check before they are sent on. */
 function sourceIds(source: CareSourceInput): number[] {
+  // A crafted `kind` reaches the default and fails the id check (not found), never a 500.
   switch (source.kind) {
     case "attendance":
       return [
@@ -117,14 +118,28 @@ function sourceIds(source: CareSourceInput): number[] {
       return [source.conversationId];
     case "careLogEntry":
       return [source.entryId];
+    default:
+      return [Number.NaN];
   }
 }
 
 /**
  * A server action is a public endpoint: the ids are checked to be positive integers before they
  * reach a URL, the permission is checked here, then again by the API. A write that succeeds
- * refreshes the `(app)` layout, whose care counts (the sidebar and Needs attention) it may change.
+ * refreshes the `(app)` layout, whose care counts (the sidebar and Needs attention) it may change;
+ * that also re-renders the current page, so callers don't `router.refresh()` again. A write that
+ * took the caller's own access away (`canOpen: false`) refreshes only `/care`, where the client is
+ * about to go: re-rendering the care's page now would show not-found before it leaves.
  */
+function lostAccess(value: unknown): boolean {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "canOpen" in value &&
+    value.canOpen === false
+  );
+}
+
 async function run<T>(
   action: "view" | "create" | "update",
   call: () => Promise<T>,
@@ -139,7 +154,10 @@ async function run<T>(
   try {
     const value = await call();
 
-    if (options.write) revalidatePath("/", "layout");
+    if (options.write) {
+      if (lostAccess(value)) revalidatePath("/care");
+      else revalidatePath("/", "layout");
+    }
 
     return { ok: true, value };
   } catch (error) {
@@ -151,7 +169,13 @@ async function run<T>(
 export async function createCareAction(
   input: CareCreateInput,
 ): Promise<CareResult<CareCaseDetail>> {
-  return run("create", () => createCare(input), { write: true });
+  return run("create", () => createCare(input), {
+    ids: [
+      ...(input.owners ?? []),
+      ...(input.source ? sourceIds(input.source) : []),
+    ],
+    write: true,
+  });
 }
 
 /** *Edit care*: owners and `care: all` (the API answers 403 `owner` for anyone else). */
@@ -203,14 +227,17 @@ export async function removeCareOwnerAction(
   });
 }
 
-/** Opening a care marks it read (explicit, never on GET). Failing to mark it is not worth a message. */
+/**
+ * Opening a care marks it read (explicit, never on GET). Failing to mark it is not worth a message.
+ * Nothing is revalidated: that would re-render the page at once and drop the *New since you last
+ * looked* divider while the viewer reads it. The sidebar badge catches up on the next navigation.
+ */
 export async function markCareReadAction(id: number): Promise<void> {
   if (!Number.isSafeInteger(id) || id <= 0) return;
   if (await forbiddenUnless({ care: ["view"] })) return;
 
   try {
     await markCareRead(id);
-    revalidatePath("/", "layout");
   } catch {
     // The care stays unread until the next visit.
   }

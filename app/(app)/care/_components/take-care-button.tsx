@@ -35,10 +35,9 @@ export function TakeCareButton({
     const result = await takeCareAction(careId);
 
     if (result.ok) {
-      // On the care's own page it stays and refreshes; from a list it opens the care.
-      startTransition(() =>
-        stay ? router.refresh() : router.push(`/care/${careId}`),
-      );
+      // On the care's own page it stays (the action's revalidation re-rendered it); from a list
+      // it opens the care.
+      if (!stay) startTransition(() => router.push(`/care/${careId}`));
       if (stay) {
         setSaving(false);
         showToast(t("detail.toast.taken"));

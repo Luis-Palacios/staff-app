@@ -529,8 +529,8 @@ function FormBody({
             return;
           }
 
+          // The action's revalidation already re-rendered the page.
           showToast(t("toastSaved"));
-          router.refresh();
         } else {
           fail(result.code, result.message);
         }

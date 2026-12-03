@@ -17,7 +17,7 @@ import {
   TextField,
 } from "@heroui/react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { TakeCareButton } from "../../_components/take-care-button";
@@ -65,7 +65,6 @@ export function CareActionsBar({
   const t = useTranslations("Care.detail");
   const tCare = useTranslations("Care");
   const router = useRouter();
-  const [, startTransition] = useTransition();
   const [dialog, setDialog] = useState<
     "close" | "reopen" | "monitoring" | "open" | null
   >(null);
@@ -82,8 +81,8 @@ export function CareActionsBar({
       return;
     }
 
+    // The action's revalidation already re-rendered the page.
     showToast(message);
-    startTransition(() => router.refresh());
   }
 
   return (

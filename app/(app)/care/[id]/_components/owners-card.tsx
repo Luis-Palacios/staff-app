@@ -6,7 +6,7 @@ import type { Locale } from "@/lib/locale-shared";
 import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { Button, Input, Label, TextField } from "@heroui/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import {
@@ -46,7 +46,6 @@ export function OwnersCard({
   const locale = useLocale() as Locale;
   const timeZone = useChurchTimeZone();
   const router = useRouter();
-  const [, startTransition] = useTransition();
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const editable = canManage && !closed;
@@ -67,8 +66,8 @@ export function OwnersCard({
         return;
       }
 
+      // The action's revalidation already re-rendered the page.
       showToast(tDetail("toast.ownerRemoved", { name: owner.name }));
-      startTransition(() => router.refresh());
 
       return;
     }
@@ -93,7 +92,6 @@ export function OwnersCard({
         : undefined,
     );
     setPicking(false);
-    startTransition(() => router.refresh());
 
     return null;
   }
