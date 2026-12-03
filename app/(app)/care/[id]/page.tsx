@@ -21,6 +21,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { CareActionsBar } from "./_components/care-actions-bar";
 import { CareStream } from "./_components/care-stream";
+import { EditCareButton } from "./_components/edit-care-button";
 import { MarkCareRead } from "./_components/mark-care-read";
 import { OwnersCard } from "./_components/owners-card";
 
@@ -31,7 +32,8 @@ import { card } from "@/components/primitives";
 import { SourceLine } from "@/components/report-timeline/timeline-care-row";
 import { StaffAppPageHeader } from "@/components/staff-app-page-header";
 import { StatusBadge } from "@/components/status-badge";
-import { requirePermission } from "@/lib/auth/get-permissions";
+import { getPermissions, requirePermission } from "@/lib/auth/get-permissions";
+import { can } from "@/lib/auth/permissions";
 import { careStatusBadge, CHECK_IN_TONE } from "@/lib/care-format";
 import { churchDateOf, getChurchToday } from "@/lib/church-time";
 import {
@@ -70,7 +72,8 @@ export default async function CareDetailPage({
 
   if (!/^\d+$/.test(rawId)) notFound();
 
-  const [care, me, t, tCare, locale] = await Promise.all([
+  const [permissions, care, me, t, tCare, locale] = await Promise.all([
+    getPermissions(),
     getCare(Number(rawId)).catch((error: unknown) => {
       if (error instanceof ApiError && error.status === 404) notFound();
 
@@ -326,6 +329,13 @@ export default async function CareDetailPage({
                 {t(`aside.descriptions.${care.visibility}`)}
               </p>
             </div>
+            {care.canManage && (
+              <EditCareButton
+                care={care}
+                isElder={can(permissions, { care: ["all"] })}
+                today={today}
+              />
+            )}
           </aside>
         </div>
       </div>

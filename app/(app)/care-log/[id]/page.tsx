@@ -22,6 +22,7 @@ import { getMe } from "@/api/members-api/client";
 import { AddToCalendar } from "@/components/care/add-to-calendar";
 import { CareChip } from "@/components/care/care-chip";
 import { CareKindIcon } from "@/components/care/care-kind-icon";
+import { CareMenu } from "@/components/care/care-menu";
 import { EntryNotes } from "@/components/care/entry-notes";
 import { LogCareButton } from "@/components/care/log-care-button";
 import { card, title as titleStyles } from "@/components/primitives";
@@ -74,6 +75,7 @@ export default async function CareLogEntryPage({
     notFound();
   }
 
+  const tCare = await getTranslations("Care");
   const [entry, me, t, locale] = await Promise.all([
     getCareLogEntry(Number(rawId)).catch((error: unknown) => {
       if (error instanceof ApiError && error.status === 404) notFound();
@@ -267,6 +269,14 @@ export default async function CareLogEntryPage({
               target={{ type: "complete", entry }}
               today={today}
               variant="record"
+            />
+          )}
+          {canWrite && (
+            <CareMenu
+              ariaLabel={tCare("menu.entryLabel")}
+              className="max-md:size-11"
+              entry={entry}
+              today={today}
             />
           )}
         </div>

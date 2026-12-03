@@ -10,6 +10,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { AddToCalendar } from "@/components/care/add-to-calendar";
 import { CareChip } from "@/components/care/care-chip";
+import { CareMenu } from "@/components/care/care-menu";
 import { TimelineNotes } from "@/components/care/care-notes";
 import { CareKindIcon } from "@/components/care/care-kind-icon";
 import { LogCareButton } from "@/components/care/log-care-button";
@@ -89,6 +90,7 @@ export function TimelineCareRow({
   today?: string;
 }) {
   const t = useTranslations("CareLog");
+  const tCare = useTranslations("Care");
   const locale = useLocale() as Locale;
   const planned = entry.status === "planned";
   const title =
@@ -282,6 +284,12 @@ export function TimelineCareRow({
                 {canAddToCalendar(entry) && (
                   <AddToCalendar entry={entry} placement="bottom start" />
                 )}
+                <CareMenu
+                  ariaLabel={tCare("menu.entryLabel")}
+                  entry={entry}
+                  size="inline"
+                  today={today}
+                />
               </span>
             )}
         </div>

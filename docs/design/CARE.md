@@ -111,7 +111,7 @@ progress log below.
 | 0. Handoff (Part 2 brought up to date with the spec and the API) | ✅ | the commit "Update the care Part 2 handoff" |
 | 7. API types (`api/care-cases-api/`), the care log types' Part 2 changes, client, server actions, `Care` error messages | ✅ | `a66016a` |
 | 8. The Care page (tabs, filters, rows, *For prayer*, the *Calendar* tab) and the sidebar's *Care* item with its badge | ✅ | `ab1a1c5` |
-| 9. A care's page (stream, owners, check-in, *Add update*, *Take it*, *Close*, *Reopen*) and "Care: {title}" on the calendar panel and the entry page | ⬜ | |
+| 9. A care's page (stream, owners, check-in, *Add update*, *Take it*, *Close*, *Reopen*) and "Care: {title}" on the calendar panel and the entry page | ✅ | `e5984f5` |
 | 10. *Start care*, *Edit care*, *Add to care* and the care menu on every source | ⬜ | |
 | 11. *Care needing attention* on the dashboards, *Care started* on the timeline, "Care: {title}" chips | ⬜ | |
 | 12. Design review fixes (Part 2) | ⬜ | |
@@ -1179,6 +1179,20 @@ an elder, a leader with a care and a leader without.
   refreshed after `mark-read`, so the divider stays for that visit. Every link of the care shows as a
   source line under *What's going on*, not only the one it started from. The unread dot and sidebar badge
   catch up on the next navigation. A care's page needs `care: view`; *Add update* needs `care: update`.
+- *(Part 2, stage 10)* **Files:** `components/care/{care-form,add-to-care-dialog}.tsx` (the start/edit form and
+  the add dialog), `care-menu.tsx` (now *Log care*, *Start care*, *Add to care…*), `app/(app)/care/_components/start-care-button.tsx`
+  (the Care page header, `care: create`), `[id]/_components/edit-care-button.tsx` (the details card, `canManage`).
+  The `(app)` layout puts the signed-in user's member id in the user context (`useViewerMemberId`) for *I'll own it*.
+  `CareMenu` takes either a report `source` (as before) or an `entry`: for an entry the menu has no *Log care*,
+  shows only for an entry the viewer can edit that is not in a care, and is drawn on the timeline's `careLog`
+  rows and on the entry page. A source with no `input` (a queued draft's row) offers neither new item.
+- *(Part 2, stage 10)* **Deviations:** *Start care* from a report source prefills the people but not the
+  description (the source's text isn't known to the menu); from an entry it prefills the entry's text.
+  The check-in suggestion before there is a detail is the form's own 3 (urgent) / 14 days (`URGENT_DAYS`,
+  `OPEN_DAYS`), which match `checkInSuggestionDays`. The *owner grants access* hint is one fixed line
+  (the API only tells it after adding). *Add to care…* lists the viewer's open cares (`care: update`, 100
+  rows) and filters in the browser; the row has no `canUpdate`, so a care the viewer can't change fails
+  with the API's message when added. The people search reuses the care log's (`searchCareLogPeopleAction`).
 - *(Part 2, stage 9)* **Nullable visibility:** the entry page, the calendar panel and the timeline row show
   "Care: {title}" in place of the lock line when the viewer can open the care, and "Seen by whoever can open
   its care." when they can't (`CareLog.seenByCare`), never "leaders".

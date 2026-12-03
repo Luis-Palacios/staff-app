@@ -2,7 +2,7 @@ import type { UnreadCount } from "@/api/notifications-api/types";
 import type { ConversationsSignal } from "@/components/sidebar";
 
 import { getCareCounts } from "@/api/care-cases-api/client";
-import { getFeatures } from "@/api/members-api/client";
+import { getFeatures, getMe } from "@/api/members-api/client";
 import { getConversationCounts } from "@/api/conversations-api/client";
 import { getUnreadCount } from "@/api/notifications-api/client";
 import { requireStaffSession } from "@/api/auth-api/helpers/require-staff-session";
@@ -53,11 +53,16 @@ export default async function AppLayout({
 
   // A failed read hides the guest controls rather than the app.
   const features = await getFeatures().catch(() => ({ guestGroups: false }));
+  // The signed-in user's member (for *I'll own it* on *Start care*); `/me` is read once per request.
+  const memberId = await getMe()
+    .then((me) => me.member?.id ?? null)
+    .catch(() => null);
 
   return (
     <UserProvider
       churchTimeZone={getEnv().CHURCH_TIMEZONE}
       features={features}
+      memberId={memberId}
       permissions={session.permissions}
       user={session.user}
     >

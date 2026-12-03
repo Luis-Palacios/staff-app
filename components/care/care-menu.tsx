@@ -1,52 +1,164 @@
 "use client";
 
+import type { CareLogEntry } from "@/api/care-log-api/types";
+import type { CareFormSource } from "./care-form";
 import type { CareLogPerson, CareLogSourceInfo } from "./care-log-form";
+import type { ComponentType, SVGProps } from "react";
+import type { Locale } from "@/lib/locale-shared";
 
 import {
   EllipsisHorizontalIcon,
+  LinkIcon,
   PencilIcon,
 } from "@heroicons/react/24/outline";
 import { Dropdown } from "@heroui/react";
 import clsx from "clsx";
 import { useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
+import { AddToCareDialog } from "./add-to-care-dialog";
+import { CareFormDialog } from "./care-form";
 import { LogCareDialog } from "./log-care-button";
 
+import { CareIcon } from "@/components/icons";
+import { can } from "@/lib/auth/permissions";
+import { careTitleKey } from "@/lib/care-log-format";
+import { usePermissions, useViewerMemberId } from "@/lib/contexts/user-context";
+import { formatCalendarRowDate } from "@/lib/format-date";
+
+type Dialog = "log" | "start" | "add";
+
+interface Common {
+  /** "More actions for Lucía". */
+  ariaLabel: string;
+  today: string;
+  size?: "table" | "card" | "inline";
+  className?: string;
+}
+
+/** A report row, section or thread: *Log care*, *Start care* and *Add to care…*. */
+interface ForSource extends Common {
+  /** The *Log care* item's second line: "A call, message, meeting or visit about Lucía". */
+  description: string;
+  people: CareLogPerson[];
+  source: CareLogSourceInfo;
+  entry?: undefined;
+}
+
+/** A care log entry (the timeline's `careLog` rows and the entry page): *Start care* and *Add to care…*. */
+interface ForEntry extends Common {
+  entry: CareLogEntry;
+  description?: undefined;
+  people?: undefined;
+  source?: undefined;
+}
+
+function Item({
+  icon: Icon,
+  title,
+  description,
+  onAction,
+}: {
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  title: string;
+  description: string;
+  onAction: () => void;
+}) {
+  return (
+    <Dropdown.Item
+      className="min-h-0 items-start gap-3 rounded-[10px] px-3 py-2.5 data-focused:bg-surface-secondary data-hovered:bg-surface-secondary"
+      textValue={title}
+      onAction={onAction}
+    >
+      <Icon
+        aria-hidden="true"
+        className="mt-px size-[18px] shrink-0 text-heading"
+        strokeWidth={1.7}
+      />
+      <span className="flex flex-col gap-0.5">
+        <span className="text-[14.5px] font-semibold text-heading">
+          {title}
+        </span>
+        <span className="text-[12.5px] leading-[1.4] text-muted">
+          {description}
+        </span>
+      </span>
+    </Dropdown.Item>
+  );
+}
+
 /**
- * The ⋯ care menu of a report row, a section or a thread (the `CareMenu` board). Part 1 has one
- * item, *Log care*, which opens the care log form with *From* and the people filled in. Part 2
- * adds *Start care* and *Add to care…* to this same menu.
+ * The ⋯ care menu of a report row, a section, a thread or a care log entry (the `CareMenu` board).
+ * *Log care* opens the care log form with *From* and the people filled in. *Start care* (`care:
+ * create`) and *Add to care…* (`care: update`) take the same source into a care; for an entry they
+ * move it in (its author or `careLog: all`), and an entry already inside a care shows neither (409
+ * `in_care`; it has its "Care: {title}" chip instead). With nothing to offer the menu is not drawn.
  */
 export function CareMenu({
   ariaLabel,
   description,
   people,
   source,
+  entry,
   today,
   size = "table",
   className,
-}: {
-  /** "More actions for Lucía". */
-  ariaLabel: string;
-  /** The item's second line: "A call, message, meeting or visit about Lucía". */
-  description: string;
-  people: CareLogPerson[];
-  source: CareLogSourceInfo;
-  today: string;
-  size?: "table" | "card" | "inline";
-  className?: string;
-}) {
+}: ForSource | ForEntry) {
   const t = useTranslations("CareLog");
-  const [open, setOpen] = useState(false);
+  const tCare = useTranslations("Care");
+  const locale = useLocale() as Locale;
+  const permissions = usePermissions();
+  const viewerMemberId = useViewerMemberId();
+  const [dialog, setDialog] = useState<Dialog | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
-  function changeOpen(next: boolean) {
-    setOpen(next);
+  function changeDialog(next: Dialog | null) {
+    setDialog(next);
 
     // The menu has closed by now and took the focus with it: put it back on the ⋯ button.
-    if (!next) window.requestAnimationFrame(() => trigger.current?.focus());
+    if (next === null) {
+      window.requestAnimationFrame(() => trigger.current?.focus());
+    }
   }
+
+  // What *Start care* and *Add to care…* take in, and who it is about.
+  let careSource: CareFormSource | null = null;
+  let aboutPeople: CareLogPerson[] = people ?? [];
+  let text: string | undefined;
+
+  if (entry) {
+    // Only an entry the viewer wrote (or `careLog: all`, which `canEdit` covers) and that isn't in a care.
+    if (entry.canEdit && entry.visibility !== null && !entry.careCase) {
+      careSource = {
+        input: { kind: "careLogEntry", entryId: entry.id },
+        label: `${t(careTitleKey(entry))} · ${formatCalendarRowDate(entry.occurredOn, locale)}`,
+      };
+    }
+
+    aboutPeople = entry.people.flatMap((person) => {
+      const id = person.memberId ?? person.guestId;
+
+      return id === null
+        ? []
+        : [
+            {
+              type: person.memberId !== null ? "member" : "guest",
+              id,
+              name: person.name,
+            } as CareLogPerson,
+          ];
+    });
+    text = entry.text ?? undefined;
+  } else if (source?.input) {
+    careSource = { input: source.input, label: source.label };
+  }
+
+  const canLog = !entry;
+  const canStart =
+    careSource !== null && can(permissions, { care: ["create"] });
+  const canAdd = careSource !== null && can(permissions, { care: ["update"] });
+
+  if (!canLog && !canStart && !canAdd) return null;
 
   return (
     <>
@@ -71,36 +183,64 @@ export function CareMenu({
           offset={8}
           placement="bottom end"
         >
-          <Dropdown.Menu aria-label={t("log")} className="gap-0 p-1.5">
-            <Dropdown.Item
-              className="min-h-0 items-start gap-3 rounded-[10px] px-3 py-2.5 data-focused:bg-surface-secondary data-hovered:bg-surface-secondary"
-              textValue={t("log")}
-              onAction={() => setOpen(true)}
-            >
-              <PencilIcon
-                aria-hidden="true"
-                className="mt-px size-[18px] shrink-0 text-heading"
-                strokeWidth={1.7}
+          <Dropdown.Menu aria-label={ariaLabel} className="gap-0 p-1.5">
+            {canLog && (
+              <Item
+                description={description ?? ""}
+                icon={PencilIcon}
+                title={t("log")}
+                onAction={() => setDialog("log")}
               />
-              <span className="flex flex-col gap-0.5">
-                <span className="text-[14.5px] font-semibold text-heading">
-                  {t("log")}
-                </span>
-                <span className="text-[12.5px] leading-[1.4] text-muted">
-                  {description}
-                </span>
-              </span>
-            </Dropdown.Item>
+            )}
+            {canStart && (
+              <Item
+                description={tCare("menu.startDesc")}
+                icon={CareIcon}
+                title={tCare("menu.start")}
+                onAction={() => setDialog("start")}
+              />
+            )}
+            {canAdd && (
+              <Item
+                description={tCare("menu.addDesc")}
+                icon={LinkIcon}
+                title={tCare("menu.add")}
+                onAction={() => setDialog("add")}
+              />
+            )}
           </Dropdown.Menu>
         </Dropdown.Popover>
       </Dropdown.Root>
-      <LogCareDialog
-        open={open}
-        people={people}
-        source={source}
-        today={today}
-        onOpenChange={changeOpen}
-      />
+      {canLog && (
+        <LogCareDialog
+          open={dialog === "log"}
+          people={people}
+          source={source}
+          today={today}
+          onOpenChange={(open) => changeDialog(open ? "log" : null)}
+        />
+      )}
+      {dialog === "start" && careSource && (
+        <CareFormDialog
+          isElder={can(permissions, { care: ["all"] })}
+          mode={{
+            type: "start",
+            people: aboutPeople,
+            description: text,
+            source: careSource,
+          }}
+          today={today}
+          viewerMemberId={viewerMemberId}
+          onOpenChange={(open) => changeDialog(open ? "start" : null)}
+        />
+      )}
+      {dialog === "add" && careSource && (
+        <AddToCareDialog
+          people={aboutPeople}
+          source={careSource}
+          onOpenChange={(open) => changeDialog(open ? "add" : null)}
+        />
+      )}
     </>
   );
 }

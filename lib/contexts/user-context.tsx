@@ -12,6 +12,8 @@ interface CurrentUser {
   features: MeFeatures;
   /** The church's IANA time zone (`CHURCH_TIMEZONE`), for what has to leave the app as an instant. */
   churchTimeZone: string;
+  /** The member linked to the signed-in user, or null. */
+  memberId: number | null;
 }
 
 const UserContext = createContext<CurrentUser | null>(null);
@@ -21,13 +23,14 @@ export function UserProvider({
   permissions,
   features,
   churchTimeZone,
+  memberId,
   children,
 }: CurrentUser & {
   children: React.ReactNode;
 }) {
   return (
     <UserContext.Provider
-      value={{ user, permissions, features, churchTimeZone }}
+      value={{ user, permissions, features, churchTimeZone, memberId }}
     >
       {children}
     </UserContext.Provider>
@@ -56,6 +59,11 @@ export function usePermissions(): Permissions {
 /** The church's settings (`/me` features), to hide controls for a feature that is off. */
 export function useFeatures(): MeFeatures {
   return useUserContext().features;
+}
+
+/** The member linked to the signed-in user (null when there isn't one). */
+export function useViewerMemberId(): number | null {
+  return useUserContext().memberId;
 }
 
 /** The church's time zone: the one a plan's date and time are read in. */
