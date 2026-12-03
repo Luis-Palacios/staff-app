@@ -9,6 +9,9 @@ import type {
   CareLogListParams,
   CareLogPersonOption,
   CareLogUpdateInput,
+  ReportCareDraft,
+  ReportCareDraftInput,
+  ReportCareDraftReplaceInput,
 } from "@/api/care-log-api/types";
 
 import { authenticatedFetch } from "@/api/authenticated-fetch";
@@ -138,6 +141,62 @@ export function updateCareLogNote(
     method: "PATCH",
     body: { text },
   });
+}
+
+/**
+ * The caller's own entries queued on a report draft, oldest first (`careLog: create`); `[]` once the
+ * report is submitted. 409 `link` without a linked member, 404 for a report not visible as a draft.
+ */
+export function listReportCareDrafts(
+  reportId: number | string,
+): Promise<ReportCareDraft[]> {
+  return request<ReportCareDraft[]>(
+    `/small-group-reports/${reportId}/care-drafts`,
+  );
+}
+
+/** 201. 409 `link` / `submitted`; 422 `row`, `too_many` and the care log codes. */
+export function createReportCareDraft(
+  reportId: number | string,
+  input: ReportCareDraftInput,
+): Promise<ReportCareDraft> {
+  return request<ReportCareDraft>(
+    `/small-group-reports/${reportId}/care-drafts`,
+    { method: "POST", body: input },
+  );
+}
+
+/** Replaces every field of a queued entry (not a merge); 404 for another writer's draft. */
+export function updateReportCareDraft(
+  reportId: number | string,
+  draftId: number,
+  input: ReportCareDraftReplaceInput,
+): Promise<ReportCareDraft> {
+  return request<ReportCareDraft>(
+    `/small-group-reports/${reportId}/care-drafts/${draftId}`,
+    { method: "PATCH", body: input },
+  );
+}
+
+/** 204. */
+export function deleteReportCareDraft(
+  reportId: number | string,
+  draftId: number,
+): Promise<void> {
+  return request<void>(
+    `/small-group-reports/${reportId}/care-drafts/${draftId}`,
+    { method: "DELETE" },
+  );
+}
+
+/**
+ * Entries logged from a submitted report that the caller can see (`careLog: view` and
+ * `smallGroupReports: view`). 404 for a draft.
+ */
+export function listReportCareLog(
+  reportId: number | string,
+): Promise<CareLogEntry[]> {
+  return request<CareLogEntry[]>(`/small-group-reports/${reportId}/care-log`);
 }
 
 /** 204; the writer only. */

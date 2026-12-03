@@ -1105,7 +1105,23 @@
     "reportDraftInProgress": "A leader has started a draft for this date.",
     "reportAlreadySubmitted": "This report is already submitted.",
     "reportIncomplete": "Answer both questions for everyone before submitting.",
-    "reportDraftConversation": "Conversations can start once the report is submitted."
+    "reportDraftConversation": "Conversations can start once the report is submitted.",
+    "reportCareDraft": "A care entry queued on this report can’t be saved. Change or remove it, then submit.",
+    "reportCareDraftNamed": "{writer}’s care entry about {person} can’t be saved: {reason}. Change or remove it, then submit.",
+    "reportCareDraftDroppable": "{writer}’s care entry about {person} can’t be saved anymore. Submit without it?",
+    "careDraftReasons": {
+      "link": "their account isn’t linked to a member",
+      "not_visible": "they can’t see this report any more",
+      "people": "{person} isn’t available to them any more",
+      "kind_status": "that kind of care can’t be planned",
+      "date": "the date isn’t valid",
+      "text": "the note is missing or too long",
+      "others": "“Others involved” is too long",
+      "heard_from": "“Who told us” is missing or too long",
+      "meeting_mode": "the meeting’s place is missing",
+      "participants": "the people who took part aren’t valid",
+      "other": "it needs a change"
+    }
   },
   "ApplicationStatus": {
     "pending": "Pending",
@@ -2233,6 +2249,9 @@
       "reason": "The reason can be up to 500 characters.",
       "source": "That report or conversation isn’t available any more.",
       "visibility": "Choose who can see it.",
+      "submitted": "This report was submitted, so care can’t be added to it here any more. Log it from the care log instead.",
+      "row": "That person isn’t on this report’s attendance.",
+      "too_many": "You can queue up to 20 care entries on one report.",
       "not_planned": "This entry isn’t planned any more. Refresh the page.",
       "author": "Only whoever wrote this entry can change it.",
       "forbidden": "You don’t have permission to do this.",

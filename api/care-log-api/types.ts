@@ -9,9 +9,10 @@ export type CareLogKind =
   | "heard"
   | "note";
 
-/** Only call, meeting and visit can be planned (rule 6). */
+/** Only call, message, meeting and visit can be planned (rules 6 and 64). */
 export const PLANNABLE_KINDS: readonly CareLogKind[] = [
   "call",
+  "message",
   "meeting",
   "visit",
 ];
@@ -194,4 +195,59 @@ export type CareLogErrorCode =
   | "not_note_writer"
   | "note_exists"
   | "not_done"
-  | "no_participants";
+  | "no_participants"
+  // Queued entries on a report draft (Part 1d).
+  | "submitted"
+  | "row"
+  | "too_many";
+
+/** The row an entry is queued on (Part 1d): a member or a guest of the report's attendance. */
+export type ReportCareDraftRow = { memberId: number } | { guestId: number };
+
+/**
+ * An entry queued on a report draft (rule 65): the fields `POST /care-log` takes, kept until the
+ * report is submitted. Only its writer gets it back.
+ */
+export interface ReportCareDraft {
+  id: number;
+  row: ReportCareDraftRow;
+  kind: CareLogKind;
+  status: "done" | "planned";
+  meetingMode: CareLogMeetingMode | null;
+  occurredOn: string;
+  /** "HH:MM" */
+  occurredAtTime: string | null;
+  text: string | null;
+  heardFrom: string | null;
+  others: string | null;
+  visibility: CareLogVisibility;
+  people: CareLogPersonRef[];
+  participants: { memberId: number; name: string }[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Queue an entry: a care log create body without `source` (the row is the source), plus the row. */
+export type ReportCareDraftInput = Omit<CareLogCreateInput, "source"> & {
+  row: ReportCareDraftRow;
+};
+
+/** Replace a queued entry: the same fields, without `row` (a replace, not a merge). */
+export type ReportCareDraftReplaceInput = Omit<ReportCareDraftInput, "row">;
+
+/** What a submit with queued entries adds to the report (rule 66): the caller's own count. */
+export interface ReportSubmitResult {
+  careEntriesCreated: number;
+}
+
+/**
+ * The 422 `care_draft` body: a queued entry that can't be created. `droppable`: its writer can no
+ * longer fix it, so the submitter may *Submit without it* (`dropUnreachable`).
+ */
+export interface CareDraftFailure {
+  draftId: number;
+  writer: { memberId: number; name: string };
+  person: { memberId?: number | null; guestId?: number | null; name: string };
+  reason: string;
+  droppable: boolean;
+}

@@ -9,6 +9,9 @@ import type {
   CareLogErrorCode,
   CareLogPersonOption,
   CareLogUpdateInput,
+  ReportCareDraft,
+  ReportCareDraftInput,
+  ReportCareDraftReplaceInput,
 } from "@/api/care-log-api/types";
 import type { MemberOption } from "@/api/members-api/types";
 
@@ -24,6 +27,10 @@ import {
   createCareLogNote,
   deleteCareLogEntry,
   deleteCareLogNote,
+  createReportCareDraft,
+  deleteReportCareDraft,
+  listReportCareDrafts,
+  updateReportCareDraft,
   updateCareLogNote,
   searchCareLogPeople,
   updateCareLogEntry,
@@ -64,6 +71,9 @@ const API_CODES: ReadonlySet<string> = new Set<CareLogErrorCode>([
   "note_exists",
   "not_done",
   "no_participants",
+  "submitted",
+  "row",
+  "too_many",
 ]);
 
 /** The API's `code` (never its English `detail`), else the status. */
@@ -225,6 +235,40 @@ export async function deleteCareLogNoteAction(
 ): Promise<CareLogResult<null>> {
   return runNote(async () => {
     await deleteCareLogNote(id, noteId);
+
+    return null;
+  });
+}
+
+/** The caller's entries queued on a report draft (Part 1d). */
+export async function listReportCareDraftsAction(
+  reportId: number,
+): Promise<CareLogResult<ReportCareDraft[]>> {
+  return run(() => listReportCareDrafts(reportId));
+}
+
+/** *Add to report*: queues an entry on a row; it is created when the report is submitted. */
+export async function createReportCareDraftAction(
+  reportId: number,
+  input: ReportCareDraftInput,
+): Promise<CareLogResult<ReportCareDraft>> {
+  return run(() => createReportCareDraft(reportId, input));
+}
+
+export async function updateReportCareDraftAction(
+  reportId: number,
+  draftId: number,
+  input: ReportCareDraftReplaceInput,
+): Promise<CareLogResult<ReportCareDraft>> {
+  return run(() => updateReportCareDraft(reportId, draftId, input));
+}
+
+export async function deleteReportCareDraftAction(
+  reportId: number,
+  draftId: number,
+): Promise<CareLogResult<null>> {
+  return run(async () => {
+    await deleteReportCareDraft(reportId, draftId);
 
     return null;
   });

@@ -1,5 +1,6 @@
 "use server";
 
+import type { CareDraftFailure } from "@/api/care-log-api/types";
 import type {
   ReportInput,
   ReportList,
@@ -34,6 +35,7 @@ import {
 } from "@/app/(app)/groups/reports/_lib/report-schema";
 import {
   getApiErrorMessage,
+  getCareDraftFailure,
   getDraftStarter,
   getExistingReportId,
   getReportConflict,
@@ -58,6 +60,16 @@ export interface ReportFailure {
   conflict?: ReportConflict;
   /** Set with `kind: "draftInProgress"`: who started the draft that holds the date. */
   draftStartedBy?: string;
+  /**
+   * Set with `kind: "careDraft"`: the queued entry that blocked the submit. `message` already says
+   * so; `droppable` offers *Submit without it* (rule 67).
+   */
+  careDraft?: {
+    draftId: number;
+    writerMemberId: number;
+    person: { memberId: number | null; guestId: number | null };
+    droppable: boolean;
+  };
 }
 
 /** A created report or draft; the editor keeps the id and version for the next save. */
@@ -94,6 +106,46 @@ function isRetryable(error: unknown): boolean {
   return error.status >= 500 || error.status === 429;
 }
 
+const CARE_DRAFT_REASONS: ReadonlySet<string> = new Set([
+  "link",
+  "not_visible",
+  "people",
+  "kind_status",
+  "date",
+  "text",
+  "others",
+  "heard_from",
+  "meeting_mode",
+  "participants",
+]);
+
+/** "{writer}'s care entry about {person} can't be saved: {reason}", or the droppable wording. */
+async function careDraftMessage(failure: CareDraftFailure): Promise<string> {
+  const t = await getTranslations("ApiErrors");
+  const values = { writer: failure.writer.name, person: failure.person.name };
+
+  if (failure.droppable) return t("reportCareDraftDroppable", values);
+
+  const reason = CARE_DRAFT_REASONS.has(failure.reason)
+    ? (failure.reason as
+        | "link"
+        | "not_visible"
+        | "people"
+        | "kind_status"
+        | "date"
+        | "text"
+        | "others"
+        | "heard_from"
+        | "meeting_mode"
+        | "participants")
+    : "other";
+
+  return t("reportCareDraftNamed", {
+    ...values,
+    reason: t(`careDraftReasons.${reason}`, { person: failure.person.name }),
+  });
+}
+
 async function toFailure(
   error: unknown,
   meetingDate: string,
@@ -106,10 +158,24 @@ async function toFailure(
   const existingReportHeld = isExistingReportHeld(error);
   const conflict = getReportConflict(error);
   const draftStartedBy = getDraftStarter(error);
+  const careDraft = getCareDraftFailure(error);
 
   return {
     ok: false,
-    message: await getApiErrorMessage(error, { date: meetingDate }),
+    message: careDraft
+      ? await careDraftMessage(careDraft)
+      : await getApiErrorMessage(error, { date: meetingDate }),
+    ...(careDraft && {
+      careDraft: {
+        draftId: careDraft.draftId,
+        writerMemberId: careDraft.writer.memberId,
+        person: {
+          memberId: careDraft.person.memberId ?? null,
+          guestId: careDraft.person.guestId ?? null,
+        },
+        droppable: careDraft.droppable,
+      },
+    }),
     ...(kind
       ? { kind }
       : isRetryable(error)
@@ -261,19 +327,29 @@ export async function submitReportAction(
   id: number,
   groupId: number,
   version: number,
+  dropUnreachable = false,
 ): Promise<ReportFailure> {
   const forbidden = await forbiddenUnless({ smallGroupReports: ["create"] });
 
   if (forbidden) return toFailure(forbidden, "");
 
+  let careEntries = 0;
+
   try {
-    await submitSmallGroupReport(id, version);
+    ({ careEntriesCreated: careEntries } = await submitSmallGroupReport(
+      id,
+      version,
+      dropUnreachable,
+    ));
   } catch (error) {
     return toFailure(error, "");
   }
 
   revalidateReports(groupId, id);
-  redirect(`/groups/reports/${id}?saved=submitted`);
+  // The toast counts the submitter's own entries (rule 66).
+  redirect(
+    `/groups/reports/${id}?saved=submitted${careEntries > 0 ? `&care=${careEntries}` : ""}`,
+  );
 }
 
 /** Leaving the editor (Done, Back to My reports): the lists and the report show the saved state. */

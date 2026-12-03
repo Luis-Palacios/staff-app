@@ -1105,7 +1105,23 @@
     "reportDraftInProgress": "Un líder ya empezó un borrador para esta fecha.",
     "reportAlreadySubmitted": "Este reporte ya se envió.",
     "reportIncomplete": "Responde las dos preguntas de cada persona antes de enviar.",
-    "reportDraftConversation": "Las conversaciones pueden empezar cuando el reporte se envíe."
+    "reportDraftConversation": "Las conversaciones pueden empezar cuando el reporte se envíe.",
+    "reportCareDraft": "Un registro de cuidado de este reporte no se puede guardar. Cámbialo o quítalo y vuelve a enviar.",
+    "reportCareDraftNamed": "El registro de cuidado de {writer} sobre {person} no se puede guardar: {reason}. Cámbialo o quítalo y vuelve a enviar.",
+    "reportCareDraftDroppable": "El registro de cuidado de {writer} sobre {person} ya no se puede guardar. ¿Enviar sin él?",
+    "careDraftReasons": {
+      "link": "su cuenta no está vinculada a un miembro",
+      "not_visible": "ya no puede ver este reporte",
+      "people": "{person} ya no está disponible para esa persona",
+      "kind_status": "ese tipo de cuidado no se puede programar",
+      "date": "la fecha no es válida",
+      "text": "falta la nota o es demasiado larga",
+      "others": "«Otras personas» es demasiado largo",
+      "heard_from": "«Quién nos contó» falta o es demasiado largo",
+      "meeting_mode": "falta el lugar de la reunión",
+      "participants": "las personas que participaron no son válidas",
+      "other": "necesita un cambio"
+    }
   },
   "ApplicationStatus": {
     "pending": "Pendiente",
@@ -2233,6 +2249,9 @@
       "reason": "El motivo puede tener hasta 500 caracteres.",
       "source": "Ese reporte o esa conversación ya no está disponible.",
       "visibility": "Elige quién puede verlo.",
+      "submitted": "Este reporte ya se envió, así que no puedes agregarle cuidado desde aquí. Regístralo desde el registro de cuidado.",
+      "row": "Esa persona no está en la asistencia de este reporte.",
+      "too_many": "Puedes dejar hasta 20 registros de cuidado en un mismo reporte.",
       "not_planned": "Este registro ya no está programado. Actualiza la página.",
       "author": "Solo quien escribió este registro puede cambiarlo.",
       "forbidden": "No tienes permiso para hacer esto.",

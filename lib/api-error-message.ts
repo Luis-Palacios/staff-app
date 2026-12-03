@@ -1,5 +1,7 @@
 import "server-only";
 
+import type { CareDraftFailure } from "@/api/care-log-api/types";
+
 import { getTranslations } from "next-intl/server";
 
 import { ApiError } from "@/api/api-client";
@@ -25,7 +27,9 @@ export type ReportErrorKind =
   /** 422 `incomplete`: submit with an answer missing (rule 5). */
   | "incomplete"
   /** 409 on a conversation write to a draft (rule 16). */
-  | "draftConversation";
+  | "draftConversation"
+  /** 422 `care_draft` on submit: a queued care entry can't be created (rule 66). */
+  | "careDraft";
 
 /** Matched on status and a phrase of `detail`, never shown. Null for any other error. */
 export function getReportErrorKind(error: unknown): ReportErrorKind | null {
@@ -45,6 +49,11 @@ export function getReportErrorKind(error: unknown): ReportErrorKind | null {
   }
 
   if (error.status === 422) {
+    // Its `detail` can mention anything (text, people), so the code decides first.
+    if ((error.body as { code?: unknown } | null)?.code === "care_draft") {
+      return "careDraft";
+    }
+
     // "Too many items or tags in {section}" and "{section} is too long: items can be up to…" first:
     // the tag texts below ("Unknown person to tag", "is inactive and can't be tagged") differ.
     if (detail.includes("too many items") || detail.includes("items can be")) {
@@ -98,6 +107,40 @@ export function getReportConflict(error: unknown): ReportConflict | null {
         : null,
     lastEditedAt:
       typeof body?.lastEditedAt === "string" ? body.lastEditedAt : null,
+  };
+}
+
+/** The 422 `care_draft` body (which queued entry can't be created, and why); null for any other error. */
+export function getCareDraftFailure(error: unknown): CareDraftFailure | null {
+  if (getReportErrorKind(error) !== "careDraft") return null;
+
+  const body = (error as ApiError).body as Record<string, unknown> | null;
+  const writer = body?.writer as { memberId?: unknown; name?: unknown } | null;
+  const person = body?.person as {
+    memberId?: unknown;
+    guestId?: unknown;
+    name?: unknown;
+  } | null;
+
+  if (
+    typeof body?.draftId !== "number" ||
+    typeof writer?.memberId !== "number" ||
+    typeof writer.name !== "string" ||
+    typeof person?.name !== "string"
+  ) {
+    return null;
+  }
+
+  return {
+    draftId: body.draftId,
+    writer: { memberId: writer.memberId, name: writer.name },
+    person: {
+      memberId: typeof person.memberId === "number" ? person.memberId : null,
+      guestId: typeof person.guestId === "number" ? person.guestId : null,
+      name: person.name,
+    },
+    reason: typeof body.reason === "string" ? body.reason : "",
+    droppable: body.droppable === true,
   };
 }
 
@@ -168,6 +211,8 @@ export async function getApiErrorMessage(
         return t("reportIncomplete");
       case "draftConversation":
         return t("reportDraftConversation");
+      case "careDraft":
+        return t("reportCareDraft");
     }
   }
 

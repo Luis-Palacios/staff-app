@@ -22,6 +22,7 @@ import type {
   TaggablePerson,
   TimelineParams,
 } from "@/api/small-groups-api/types";
+import type { ReportSubmitResult } from "@/api/care-log-api/types";
 
 import { cache } from "react";
 
@@ -309,11 +310,15 @@ export function updateSmallGroupReport(
 export function submitSmallGroupReport(
   id: number | string,
   version: number,
-): Promise<ReportDetail> {
-  return authenticatedFetch<ReportDetail>(
+  dropUnreachable = false,
+): Promise<ReportDetail & ReportSubmitResult> {
+  return authenticatedFetch<ReportDetail & ReportSubmitResult>(
     getEnv().APPLICATIONS_MEMBERSHIP_API_URL,
     `${reportPath(id)}/submit`,
-    { method: "POST", body: { version } },
+    {
+      method: "POST",
+      body: dropUnreachable ? { version, dropUnreachable } : { version },
+    },
   );
 }
 
