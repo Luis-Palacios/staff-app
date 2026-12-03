@@ -2283,7 +2283,7 @@
       "rowAria": "Registrar cuidado para {name}",
       "step": "Registrar cuidado para {name}",
       "stepHeading": "Registro de cuidado",
-      "tip": "Una llamada, mensaje o visita, hecha o programada. Se guarda al enviar el reporte; hasta entonces solo tú la ves.",
+      "tip": "Una llamada, mensaje o visita, hecha o programada. Se guarda al enviar el reporte; hasta entonces solo tú lo ves.",
       "chip": "{title} · {when}",
       "chipSuffix": "Se guarda al enviar",
       "chipAria": "Cambiar: {title}, {when}",
@@ -2308,6 +2308,9 @@
       "addAll": "Agregar todo al calendario (.ics)",
       "toast": "Reporte enviado · {count, plural, one {# registro de cuidado guardado} other {# registros de cuidado guardados}}",
       "seeThem": "Verlos",
+      "dropOthers": "También se deja fuera cualquier otro registro de cuidado que ya no se pueda guardar.",
+      "loadFailed": "No se pudieron cargar tus registros de cuidado en espera.",
+      "retry": "Reintentar",
       "dropTitle": "¿Enviar sin este registro de cuidado?",
       "submitWithout": "Enviar sin él"
     },

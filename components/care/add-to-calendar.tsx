@@ -299,7 +299,7 @@ export function AddAllToCalendar({
   return (
     <div className="flex flex-col gap-1.5 sm:items-end">
       <button
-        className="flex h-9 items-center gap-[7px] rounded-[10px] border border-field-border bg-surface px-3 text-[13.5px] font-semibold text-heading hover:bg-surface-secondary"
+        className="flex h-11 items-center gap-[7px] rounded-[10px] border border-field-border bg-surface px-3 text-[13.5px] font-semibold text-heading hover:bg-surface-secondary"
         type="button"
         onClick={download}
       >

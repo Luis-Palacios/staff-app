@@ -24,6 +24,7 @@ import { listReportCareDraftsAction } from "@/app/(app)/_actions/care-log-action
 import { firstName, personKey } from "@/app/(app)/groups/reports/_lib/person";
 import { CareKindIcon } from "@/components/care/care-kind-icon";
 import { CareLogForm } from "@/components/care/care-log-form";
+import { showToast } from "@/components/toast-host";
 import { LogCareDialog } from "@/components/care/log-care-button";
 import {
   formatCalendarShortWeekdayDate,
@@ -41,6 +42,9 @@ interface ReportCareValue {
   open: (person: RowPerson, draft?: ReportCareDraft) => void;
   /** The queued entry a submit refused (422 `care_draft`): its chip says why. */
   blocked: { draftId: number; message: string } | null;
+  /** The queue couldn't be read: the chips may be missing, so say so and offer a retry. */
+  loadFailed: boolean;
+  retry: () => void;
 }
 
 const ReportCareContext = createContext<ReportCareValue | null>(null);
@@ -62,6 +66,7 @@ function rowKey(row: ReportCareDraftRow): string {
  */
 export function ReportCareProvider({
   enabled,
+  linked,
   submitted,
   reportId,
   meetingDate,
@@ -76,10 +81,12 @@ export function ReportCareProvider({
   blocked?: { draftId: number; message: string } | null;
   /** Called after the blocked entry's chip was scrolled to, and when it is changed or removed. */
   onBlockedHandled?: () => void;
-  /** The number of queued entries, for the submit dialog. */
-  onQueueChange?: (count: number) => void;
-  /** `careLog: create` and a linked member. */
+  /** The ids of the queued entries, for the submit dialog and for finding a refused one. */
+  onQueueChange?: (ids: number[]) => void;
+  /** `careLog: create`. */
   enabled: boolean;
+  /** The viewer has a linked member; without one *Log care* only says to link the account. */
+  linked: boolean;
   submitted: boolean;
   /** Null until a new report has its first save. */
   reportId: number | null;
@@ -98,32 +105,70 @@ export function ReportCareProvider({
   const active = enabled && reportId !== null;
   const mode = submitted ? "direct" : "queue";
 
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloads, setReloads] = useState(0);
+
   useEffect(() => {
-    if (!active || submitted || reportId === null) return;
+    // Without a linked member the API answers 409 `link`: there is nothing to read.
+    if (!active || !linked || submitted || reportId === null) return;
 
     let cancelled = false;
 
     void listReportCareDraftsAction(reportId).then((result) => {
-      // A failure leaves the list empty: the chips are a convenience, the queue is on the server.
-      if (!cancelled && result.ok) setDrafts(result.value);
+      if (cancelled) return;
+
+      setLoadFailed(!result.ok);
+
+      // Merged by id, not replaced: an entry queued while this read was on its way stays.
+      if (result.ok) {
+        setDrafts((current) => {
+          const known = new Set(current.map((draft) => draft.id));
+
+          return [
+            ...result.value.filter((draft) => !known.has(draft.id)),
+            ...current,
+          ].sort((a, b) => a.id - b.id);
+        });
+      }
     });
 
     return () => {
       cancelled = true;
     };
-  }, [active, submitted, reportId]);
+  }, [active, linked, submitted, reportId, reloads]);
 
-  const open = useCallback((person: RowPerson, draft?: ReportCareDraft) => {
-    setTarget({ person, draft });
-  }, []);
+  const retry = useCallback(() => setReloads((count) => count + 1), []);
+  const open = useCallback(
+    (person: RowPerson, draft?: ReportCareDraft) => {
+      // Rule 7: care needs a linked member; say so instead of opening a form that would fail.
+      if (!linked) {
+        showToast(t("errors.link"));
+
+        return;
+      }
+
+      setTarget({ person, draft });
+    },
+    [linked, t],
+  );
   const value = useMemo<ReportCareValue | null>(
-    () => (active ? { mode, drafts, open, blocked } : null),
-    [active, mode, drafts, open, blocked],
+    () =>
+      active
+        ? {
+            mode,
+            drafts,
+            open,
+            blocked,
+            loadFailed: loadFailed && !submitted,
+            retry,
+          }
+        : null,
+    [active, mode, drafts, open, blocked, loadFailed, submitted, retry],
   );
 
   useEffect(() => {
-    onQueueChange?.(drafts.length);
-  }, [drafts.length, onQueueChange]);
+    onQueueChange?.(drafts.map((draft) => draft.id));
+  }, [drafts, onQueueChange]);
 
   // A refused submit: bring the entry that failed into view.
   const blockedId = blocked?.draftId ?? null;
@@ -207,6 +252,33 @@ export function ReportCareProvider({
   );
 }
 
+/** Shown when the queue couldn't be read, so an empty row is never taken for "nothing queued". */
+export function ReportCareLoadNote({ className }: { className?: string }) {
+  const care = useReportCare();
+  const t = useTranslations("CareLog");
+
+  if (!care?.loadFailed) return null;
+
+  return (
+    <p
+      className={clsx(
+        "flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted",
+        className,
+      )}
+      role="status"
+    >
+      {t("fromReport.loadFailed")}
+      <button
+        className="min-h-11 font-semibold text-link underline decoration-gold-500 underline-offset-4"
+        type="button"
+        onClick={care.retry}
+      >
+        {t("fromReport.retry")}
+      </button>
+    </p>
+  );
+}
+
 /** The drafts queued on one row. */
 export function useRowDrafts(person: Pick<Person, "type" | "id">) {
   const care = useReportCare();
@@ -276,7 +348,7 @@ export function ReportCareChips({
                 "flex w-full items-center gap-2.5 border text-left outline-none focus-visible:shadow-[var(--shadow-focus)]",
                 variant === "card"
                   ? "rounded-xl px-3.5 py-3"
-                  : "min-h-9 rounded-full px-3 text-[13px]",
+                  : "min-h-11 rounded-full px-3 text-[13px]",
                 refused
                   ? "border-solid border-danger bg-danger-soft text-danger-soft-foreground"
                   : planned

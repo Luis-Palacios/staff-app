@@ -104,6 +104,7 @@ progress log below.
 | 1d.2 API types, client and server actions (queued entries, a report's entries) | ✅ | `30886cd` |
 | 1d.3 *Log care* in the report editor | ✅ (also holds the editor's submit-side changes: care tile, `care_draft` handling, *Submit without it*) | `58e5729` |
 | 1d.4 Submit, and *Care from this report* | ✅ (report page section, toast, *Add all*; not browser-checked) | `6bf6364` |
+| Review fixes (Part 1d): refused-entry fallback, queue read errors and merge, 44 px targets, *Log care* without a linked member, parallel report reads, empty-section hint, droppable wording, Spanish tip | ✅ | the commit "fix(care-log): Part 1d review notes" |
 | 1d.5 Design review fixes (Part 1d) | ⬜ | |
 | **Part 2, branch `feature/care`** | | |
 | 7. API types, client and server actions (care) | ⬜ | |
@@ -763,8 +764,9 @@ before calling (`forbiddenUnless`), as the care log actions do. `getApiErrorMess
 
 ## Stage 1d.3: *Log care* in the report editor
 
-- **Where:** only while the report is a **draft**, for a viewer with `careLog: create` and a linked
-  member, on every attendance row, members and guests:
+- **Where:** only while the report is a **draft**, for a viewer with `careLog: create`
+  (rule 65), on every attendance row, members and guests. Without a linked member *Log care* still shows
+  and says "Link your account to a member to log care." (rule 7) instead of opening the form:
   - **One person at a time** (`person-step.tsx`): under the note, a *Care log* heading with the queued
     entries (one card each: kind icon, "Call planned · Mon, Oct 19, 6:30 PM", "Saved when you submit",
     a pencil) and a dashed *Log care for {first name}* button, then the one-line tip.
@@ -836,6 +838,16 @@ per plan, right times), a planned message end to end.
   `report-care-section.tsx` (server), its toast `report-care-toast.tsx`. All copy is `CareLog.fromReport.*`
   (a client namespace already); the submit refusal wording is `ApiErrors.reportCareDraft*` /
   `careDraftReasons`.
+- *(Part 1d, review)* **A refused entry** gets its reason on the chip only when the viewer is the writer
+  *and* the chip exists (the editor tracks the queued ids); otherwise the footer banner says it.
+- *(Part 1d, review)* **The queue read** can fail: a note "Couldn't load your queued care entries." with
+  *Try again* shows in the list and the person step. The read is merged by id with what was queued
+  meanwhile, never replacing it. A viewer with no linked member makes no read.
+- *(Part 1d, review)* **No linked member:** *Log care* shows for `careLog: create` and answers with the
+  existing `CareLog.errors.link` toast. The report page's empty hint follows `careToday` (the same
+  condition as the row *Log care*), and its two reads run in parallel.
+- *(Part 1d, review)* The droppable confirm adds "Any other care entry that can't be saved anymore is left
+  out too."; list chips, *Add all* are 44 px tall; Spanish tip and note agree ("solo tú lo ves").
 - *(Part 1d)* **Not shown until the report exists.** A new report has no id before its first save, and the
   queue needs one, so *Log care* appears once the draft is saved (the first change after group and date).
 - *(Part 1d)* **A plan's date.** Rule 65 says a planned entry has no default date; the form still starts a

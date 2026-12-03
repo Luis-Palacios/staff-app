@@ -25,6 +25,7 @@ import {
 import {
   ReportCareButton,
   ReportCareChips,
+  ReportCareLoadNote,
   useReportCare,
 } from "./report-care";
 import { YesNoButtons } from "./yes-no-buttons";
@@ -260,6 +261,7 @@ export function PersonStep({
               <h3 className="text-[15px] font-semibold text-heading">
                 {tCare("fromReport.stepHeading")}
               </h3>
+              <ReportCareLoadNote />
               <ReportCareChips person={careRow} variant="card" />
               <ReportCareButton person={careRow} variant="step" />
               {care.mode === "queue" && (

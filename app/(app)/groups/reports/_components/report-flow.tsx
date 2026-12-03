@@ -264,7 +264,8 @@ export function ReportFlow({
   // Care queued on the draft (rule 65): how many, for the submit dialog; the entry a submit
   // refused and its reason; and the *Submit without it?* question of an entry nobody can fix.
   const permissions = usePermissions();
-  const [careCount, setCareCount] = useState(0);
+  const [careIds, setCareIds] = useState<number[]>([]);
+  const careCount = careIds.length;
   const [careBlocked, setCareBlocked] = useState<{
     draftId: number;
     message: string;
@@ -704,13 +705,20 @@ export function ReportFlow({
       if (result.kind === "careDraft" && result.careDraft) {
         // The report stays a draft (rule 67). Nobody can fix a droppable entry: ask first.
         if (result.careDraft.droppable) {
-          setCareDropMessage(result.message);
+          setCareDropMessage(
+            `${result.message} ${tCare("fromReport.dropOthers")}`,
+          );
           setDialog("careDrop");
 
           return;
         }
 
-        if (result.careDraft.writerMemberId === memberId) {
+        // Its chip must exist to carry the reason (the queue read may have failed): else the
+        // footer banner below says it.
+        if (
+          result.careDraft.writerMemberId === memberId &&
+          careIds.includes(result.careDraft.draftId)
+        ) {
           // Show the reason on its chip, in the list where every row is in view.
           setStep(listStep);
           setCareBlocked({
@@ -926,8 +934,8 @@ export function ReportFlow({
     careCount > 0
       ? ` ${tCare("fromReport.submitNote", { count: careCount })}`
       : "";
-  const careEnabled =
-    memberId !== null && can(permissions, { careLog: ["create"] });
+  // Rule 65: whoever may create care sees *Log care*; without a linked member it explains why not.
+  const careEnabled = can(permissions, { careLog: ["create"] });
   // Who else sees the draft and loses it with a discard: the group's leaders and co-leaders on
   // the list, and whoever started it (rule 14), but not the viewer.
   const draftViewers = new Map<number, string>();
@@ -1187,12 +1195,13 @@ export function ReportFlow({
       blocked={careBlocked}
       enabled={careEnabled}
       groupName={group.name}
+      linked={memberId !== null}
       meetingDate={date}
       reportId={savedId}
       submitted={submitted}
       today={today}
       onBlockedHandled={() => setCareBlocked(null)}
-      onQueueChange={setCareCount}
+      onQueueChange={setCareIds}
     >
       {/* Typing waits for a pause; leaving the field sends it at once (rule 6). */}
       <div

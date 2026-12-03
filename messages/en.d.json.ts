@@ -2311,6 +2311,9 @@ declare const messages: {
       "addAll": "Add all to calendar (.ics)",
       "toast": "Report submitted · {count, plural, one {# care entry saved} other {# care entries saved}}",
       "seeThem": "See them",
+      "dropOthers": "Any other care entry that can’t be saved anymore is left out too.",
+      "loadFailed": "Couldn’t load your queued care entries.",
+      "retry": "Try again",
       "dropTitle": "Submit without this care entry?",
       "submitWithout": "Submit without it"
     },

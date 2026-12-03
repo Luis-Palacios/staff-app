@@ -133,29 +133,17 @@ export default async function ReportDetailPage({
   // *Care from this report* (rules 69–71): the entries sourced here that the viewer can see. A
   // failed read hides the section rather than failing the report.
   let careEntries: CareLogEntry[] | null = null;
-
-  if (can(userPermissions, { careLog: ["view"] })) {
-    try {
-      careEntries = await listReportCareLog(report.id);
-    } catch {
-      careEntries = null;
-    }
-  }
-
-  const canLogCare =
-    permissions.canEdit &&
-    me.member !== null &&
-    can(userPermissions, { careLog: ["create"] });
+  // The empty section's hint goes to whoever has *Log care* on this report's rows (rule 70).
+  const canLogCare = careToday !== undefined;
   // The submitter's own count, from the redirect after a submit (rule 68).
   const careSaved = /^[1-9]\d{0,3}$/.test(care ?? "") ? Number(care) : 0;
 
-  if (canConverse) {
-    try {
-      conversations = await listReportConversations(report.id);
-    } catch {
-      conversations = null;
-    }
-  }
+  [careEntries, conversations] = await Promise.all([
+    can(userPermissions, { careLog: ["view"] })
+      ? listReportCareLog(report.id).catch(() => null)
+      : null,
+    canConverse ? listReportConversations(report.id).catch(() => null) : null,
+  ]);
 
   // `?person=` (a member), `?guest=` or `?section=`: the panel. A person wins over a section, and a
   // member over a guest. A person with a thread but no row (edited off the report), or a section

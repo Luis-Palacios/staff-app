@@ -37,6 +37,7 @@ import {
 import {
   ReportCareButton,
   ReportCareChips,
+  ReportCareLoadNote,
   useReportCare,
 } from "./report-care";
 import { YesNoButtons } from "./yes-no-buttons";
@@ -462,6 +463,7 @@ export function ReportListStep({
 
   return (
     <div className="flex flex-col gap-5">
+      <ReportCareLoadNote />
       {/* `overflow-clip`, not `overflow-hidden`: both round the corners, but `hidden` makes the
           card its own scroll box, and then the headers below would never stick to the page. */}
       <section
