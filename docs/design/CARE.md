@@ -113,8 +113,8 @@ progress log below.
 | 8. The Care page (tabs, filters, rows, *For prayer*, the *Calendar* tab) and the sidebar's *Care* item with its badge | ✅ | `ab1a1c5` |
 | 9. A care's page (stream, owners, check-in, *Add update*, *Take it*, *Close*, *Reopen*) and "Care: {title}" on the calendar panel and the entry page | ✅ | `e5984f5` |
 | 10. *Start care*, *Edit care*, *Add to care* and the care menu on every source | ✅ | `32a31f5` |
-| 11. *Care needing attention* on the dashboards, *Care started* on the timeline, "Care: {title}" chips | ⬜ | |
-| 12. Design review fixes (Part 2) | ⬜ | |
+| 11. *Care needing attention* on the dashboards, *Care started* on the timeline, "Care: {title}" chips | ✅ | `ed2a627` |
+| 12. Design review fixes (Part 2) | ✅ | (this commit; the hash is ticked in a follow-up) |
 
 ### Browser checks (Part 1)
 
@@ -1209,6 +1209,52 @@ an elder, a leader with a care and a leader without.
 - *(Part 2, stage 9)* **Nullable visibility:** the entry page, the calendar panel and the timeline row show
   "Care: {title}" in place of the lock line when the viewer can open the care, and "Seen by whoever can open
   its care." when they can't (`CareLog.seenByCare`), never "leaders".
+
+- *(Part 2, stage 12)* **Review pass (code only, no browser):** no color, font, radius or shadow literals
+  and no new `dark:` overrides in the diff against `main` (greps clean); `react/jsx-no-literals` clean;
+  `pnpm lint` and `pnpm exec tsc --noEmit` pass (the one `member-form.tsx` import-order warning is old).
+  Spanish for *monitoring* follows the board (*En observación*), also on the status button.
+  **`pnpm build` could not run in the subagent's sandbox:** Next failed to load its SWC native binding
+  (`ERR_SWC_NATIVE_CACHE`, the cache folder's ACL), before compiling anything. Run it in the main session.
+- *(Part 2, stage 12)* **Open points for the review:** a closed care still shows *Edit care* to its manager
+  (the API decides); *Add to care…* has no per-care `canUpdate` to filter on; `sidebar` and the list's
+  badge refresh on navigation, not when a care is read.
+
+### Browser checks (Part 2)
+
+Run as `/browser-check` after the merge of stage 12, against the seeded cares, as an elder, a leader who
+owns a care, and a leader with none. Writes are allowed locally. Each check at 1440, 1024 and 390 px, in
+English and Spanish where text matters, and in light and dark once.
+
+1. **Sidebar:** *Care* is above the calendar's old place, with the gold badge (own cares overdue or due).
+   *Care calendar* is gone; the *Calendar* tab at `/care/calendar` works and the tab strip shows on both.
+2. **Care page:** the five tabs and their counts; *Mine*, *Urgent only* and the group filter change the URL
+   and the rows; *For prayer* lists the summaries; the empty states read right; *Start care* is there only
+   with `care: create`.
+3. **Care row:** unread dot and bold title, *Urgent*, the status pill, the check-in pill (overdue red, due
+   amber, later quiet), owners or *Needs an owner* with *Take it*; the right column stacks below `md`.
+4. **A care's page:** header (status, urgent, who can see it, people link to their timeline), banners
+   (overdue, due, needs owner, closed with its note), *What's going on*, the prayer card, updates newest
+   first with the *New since you last looked* divider on a second visit, entries and events, deleted-entry
+   stubs, the aside (check-in, owners, who can see it, *Edit care*).
+5. **Actions:** *Take it*, *Mark as monitoring/open*, *Close care* (needs a note) and *Reopen* (asks for a
+   date), *Add owner* (and its toast when it grants access) and removing one; as a non-owner none of the
+   manager buttons shows.
+6. **Add update:** inside a care the form has no visibility section, *About* is limited to the care's people,
+   an owner sees *Next check-in* (suggested 3 or 14 days) and the care's date moves; a non-owner doesn't see
+   it. The With audience warning compares against the care.
+7. **Start care:** from the Care page, from a report row, a section, a thread, Prayer & follow-up and an
+   entry (timeline and entry page): *From* card, nothing chosen for visibility, *I'll own it*, owner picker
+   leaves out the people it's about, a leader's *Elders and owners* warning, the move warning for an entry,
+   the redirect to the new care. *Edit care* sends only what changed.
+8. **Add to care…:** lists the open cares, those about the same people first; linking a row, a section and an
+   entry; an entry already in a care shows its chip and no menu items.
+9. **Chips and dashboards:** "Care: {title}" on report rows, sections, the conversation panel, Prayer &
+   follow-up, *Care from this report*, the entry page and the calendar panel; *Care needing attention* above
+   *Waiting for your reply* on the leader dashboard and the elder For you page, hidden when empty; the
+   timeline's *Care started* and *Care closed* rows and the *Care* chip count.
+10. **Access:** a leader without access to a care sees none of it (list, counts, chips, timeline, its URL is
+    the not-found page); a queued draft's row in the report editor has no *Start care*.
 
 ## Copy (Part 2)
 
