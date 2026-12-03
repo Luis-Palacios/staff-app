@@ -41,7 +41,7 @@ next one starts.
 | Stage | Status | Commit |
 | --- | --- | --- |
 | 1. Report status moves to `/dashboard/reports` (rules 1–4, 10–12) | ✅ | `4001048` |
-| 2. For you at `/` (rules 5–9) | ✅ | (this commit) |
+| 2. For you at `/` (rules 5–9) | ✅ | `50a9798` |
 
 ### Decisions and deviations
 
