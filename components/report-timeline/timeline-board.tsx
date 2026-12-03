@@ -157,17 +157,19 @@ export function TimelineBoard({
   // Care log entries show under All and under Care; the other chips are about reports.
   const entries = timeline.entries.filter((entry) => {
     if (type === "all") return true;
-    if (type === "care") return entry.kind === "careLog";
+    if (type === "care")
+      return entry.kind === "careLog" || entry.kind === "care";
     if (entry.kind !== "report") return false;
     if (type === "notes") return entry.report.observation !== null;
 
     return entry.report.items.some((item) => item.section === type);
   });
   const reportCount = entries.filter(({ kind: k }) => k === "report").length;
-  const { careLog, ...reportCounts } = timeline.counts;
+  const { careLog, care: careStarts, ...reportCounts } = timeline.counts;
   const typeCounts: Record<Exclude<TypeFilter, "all">, number> = {
     ...reportCounts,
-    care: careLog,
+    // The Care chip counts the care log's entries and the cares started or closed.
+    care: careLog + careStarts,
   };
   const types = care ? [...TYPES, "care" as const] : TYPES;
   const typeLabel: Record<TypeFilter, string> = {

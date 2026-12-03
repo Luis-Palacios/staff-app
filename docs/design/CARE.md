@@ -112,7 +112,7 @@ progress log below.
 | 7. API types (`api/care-cases-api/`), the care log types' Part 2 changes, client, server actions, `Care` error messages | ✅ | `a66016a` |
 | 8. The Care page (tabs, filters, rows, *For prayer*, the *Calendar* tab) and the sidebar's *Care* item with its badge | ✅ | `ab1a1c5` |
 | 9. A care's page (stream, owners, check-in, *Add update*, *Take it*, *Close*, *Reopen*) and "Care: {title}" on the calendar panel and the entry page | ✅ | `e5984f5` |
-| 10. *Start care*, *Edit care*, *Add to care* and the care menu on every source | ⬜ | |
+| 10. *Start care*, *Edit care*, *Add to care* and the care menu on every source | ✅ | `32a31f5` |
 | 11. *Care needing attention* on the dashboards, *Care started* on the timeline, "Care: {title}" chips | ⬜ | |
 | 12. Design review fixes (Part 2) | ⬜ | |
 
@@ -1193,6 +1193,19 @@ an elder, a leader with a care and a leader without.
   (the API only tells it after adding). *Add to care…* lists the viewer's open cares (`care: update`, 100
   rows) and filters in the browser; the row has no `canUpdate`, so a care the viewer can't change fails
   with the API's message when added. The people search reuses the care log's (`searchCareLogPeopleAction`).
+- *(Part 2, stage 11)* **Files:** `app/(app)/_components/care-needing-attention-card.tsx` (read by `loadCareAttention`,
+  started by For you so its empty state knows the card answered, and by the leader dashboard through the card's own
+  default), `components/report-timeline/timeline-care-started-row.tsx`, `components/care/{care-chip,care-chips}.tsx`,
+  `lib/care-linked.ts` (`caresForPerson`, `caresForSection`). The card is above *Waiting for your reply* on both
+  dashboards, 3 rows with the `total` as the gold count, and counts toward For you's empty state.
+  The timeline gets `TimelineCareEntry` (`kind: "care"`, `event`, `care`), `counts.care` (0 from an older API) and the
+  *Care* chip counts `careLog + care`; the chip also lists the `care` rows. Chips: the report page reads
+  `GET /care-cases/linked` once for the report (`care: view`; a failure shows none) and the attendance rows (person or
+  thread), the sections (section or thread), the conversation panel and Prayer & follow-up (one lookup for the week's
+  reports, at most 100) show them; Part 1d's *Care from this report* rows show `entry.careCase`.
+- *(Part 2, stage 11)* **Deviations:** the linked lookup anchors to a section, not an item, so the chip sits under the
+  section's title and not on each item. A link whose anchor is a conversation shows on the row or section the thread
+  belongs to. The timeline's *Recent activity* preview shows the `care` row too (no Open care difference).
 - *(Part 2, stage 9)* **Nullable visibility:** the entry page, the calendar panel and the timeline row show
   "Care: {title}" in place of the lock line when the viewer can open the care, and "Seen by whoever can open
   its care." when they can't (`CareLog.seenByCare`), never "leaders".

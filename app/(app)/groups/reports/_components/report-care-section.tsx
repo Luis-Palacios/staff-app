@@ -11,6 +11,7 @@ import {
   AddAllToCalendar,
   AddToCalendar,
 } from "@/components/care/add-to-calendar";
+import { CareChip } from "@/components/care/care-chip";
 import { CareKindIcon } from "@/components/care/care-kind-icon";
 import { card, title } from "@/components/primitives";
 import { StatusBadge } from "@/components/status-badge";
@@ -150,6 +151,7 @@ export function ReportCareSection({
                         {t("visiblePrivate")}
                       </span>
                     )}
+                    {entry.careCase && <CareChip care={entry.careCase} />}
                   </span>
                   {people.length > 0 && (
                     <span className="text-[13.5px] text-foreground">

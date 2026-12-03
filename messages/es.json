@@ -2161,6 +2161,12 @@
     "showReports": "Ver {count, plural, one {# reporte} other {# reportes}}",
     "errorRange": "Elige un rango de hasta 2 años que no termine en el futuro.",
     "statusChange": "Cambio de estado",
+    "careSide": "Acompañamiento",
+    "careStarted": "Acompañamiento iniciado",
+    "careClosed": "Acompañamiento cerrado",
+    "careOwners": "Responsable: {names}",
+    "openCare": "Abrir acompañamiento",
+    "openCareAria": "Abrir el acompañamiento: {title}",
     "markedInactive": "Marcado como inactivo",
     "reactivated": "Reactivado",
     "statusBy": "por {name}",
@@ -2546,6 +2552,10 @@
     "rowAriaUnread": ", sin leer",
     "listFailed": "No pudimos cargar esta lista. Inténtalo de nuevo en un momento.",
     "startCare": "Iniciar acompañamiento",
+    "dashboard": {
+      "title": "Acompañamientos que requieren atención",
+      "all": "Todos los acompañamientos"
+    },
     "menu": {
       "start": "Iniciar acompañamiento",
       "startDesc": "Acompañar a alguien en el tiempo, con responsables y revisiones",

@@ -376,6 +376,7 @@ const TIMELINE_KINDS: ReadonlySet<string> = new Set<TimelineEntry["kind"]>([
   "report",
   "status",
   "careLog",
+  "care",
 ]);
 
 /**
@@ -392,8 +393,8 @@ export function readTimeline(timeline: PersonTimeline): PersonTimeline {
     to,
     earliestDate,
     groups,
-    // `careLog` is 0 from an API that predates it.
-    counts: { ...counts, careLog: counts.careLog ?? 0 },
+    // `careLog` and `care` are 0 from an API that predates them.
+    counts: { ...counts, careLog: counts.careLog ?? 0, care: counts.care ?? 0 },
     entries: entries.filter((entry) => TIMELINE_KINDS.has(entry.kind)),
   };
 }

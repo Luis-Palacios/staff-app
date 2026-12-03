@@ -1,3 +1,4 @@
+import type { CareLinkedItem } from "@/api/care-cases-api/types";
 import type { CareLogEntry } from "@/api/care-log-api/types";
 import type { ReportConversations } from "@/api/conversations-api/types";
 import type { Locale } from "@/lib/locale-shared";
@@ -26,6 +27,7 @@ import { ReportSummaryTiles } from "../_components/report-summary-tiles";
 import { loadReport } from "../_lib/load-report";
 import { personKey } from "../_lib/person";
 
+import { listLinkedCares } from "@/api/care-cases-api/client";
 import { listReportCareLog } from "@/api/care-log-api/client";
 import {
   getConversation,
@@ -53,6 +55,7 @@ import {
   formatCalendarShortDate,
   formatCalendarShortWeekdayDate,
 } from "@/lib/format-date";
+import { caresForPerson, caresForSection } from "@/lib/care-linked";
 import { personFocusKey } from "@/lib/conversation-format";
 import { getEnv } from "@/lib/env/server";
 import {
@@ -138,11 +141,17 @@ export default async function ReportDetailPage({
   // The submitter's own count, from the redirect after a submit (rule 68).
   const careSaved = /^[1-9]\d{0,3}$/.test(care ?? "") ? Number(care) : 0;
 
-  [careEntries, conversations] = await Promise.all([
+  let linkedCares: CareLinkedItem[] = [];
+
+  [careEntries, conversations, linkedCares] = await Promise.all([
     can(userPermissions, { careLog: ["view"] })
       ? listReportCareLog(report.id).catch(() => null)
       : null,
     canConverse ? listReportConversations(report.id).catch(() => null) : null,
+    // "Care: {title}" chips (rule 37): only cares the viewer can open; a failed read shows none.
+    can(userPermissions, { care: ["view"] })
+      ? listLinkedCares([report.id]).catch((): CareLinkedItem[] => [])
+      : [],
   ]);
 
   // `?person=` (a member), `?guest=` or `?section=`: the panel. A person wins over a section, and a
@@ -209,6 +218,7 @@ export default async function ReportDetailPage({
                 }
               : null,
           }}
+          cares={caresForPerson(linkedCares, target, thread?.id)}
           emailsEnabled={emailsEnabled}
           initialThread={thread}
           labels={{
@@ -243,6 +253,7 @@ export default async function ReportDetailPage({
               reportSectionItems(report, key),
             ),
           }}
+          cares={caresForSection(linkedCares, sectionKey, thread?.id)}
           emailsEnabled={emailsEnabled}
           initialThread={thread}
           returnFocusSelector={`[data-conversation-section="${sectionKey}"]`}
@@ -381,6 +392,7 @@ export default async function ReportDetailPage({
         activeSection={panel ? (sectionKey ?? undefined) : undefined}
         careToday={careToday}
         conversations={conversations}
+        linkedCares={linkedCares}
         report={report}
       />
       <ReportAttendanceCard
@@ -390,6 +402,7 @@ export default async function ReportDetailPage({
         joinedByPerson={joinedByPerson}
         linkGuests={can(userPermissions, { guests: ["view"] })}
         linkMembers={access === "full"}
+        linkedCares={linkedCares}
         report={report}
       />
 

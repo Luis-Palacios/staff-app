@@ -16,6 +16,7 @@ import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Greeting, TodayDate } from "./dashboard-greeting";
+import { CareNeedingAttentionCard } from "./care-needing-attention-card";
 import { ComingUpCard } from "./coming-up-card";
 import { WaitingForReplyCard } from "./waiting-for-reply-card";
 
@@ -372,6 +373,9 @@ export async function LeaderDashboard({ firstName }: { firstName: string }) {
           />
         }
       />
+      <Suspense fallback={null}>
+        <CareNeedingAttentionCard />
+      </Suspense>
       <Suspense fallback={null}>
         <WaitingForReplyCard />
       </Suspense>

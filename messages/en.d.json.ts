@@ -2164,6 +2164,12 @@ declare const messages: {
     "showReports": "Show {count, plural, one {# report} other {# reports}}",
     "errorRange": "Pick a range of up to 2 years that doesn’t end in the future.",
     "statusChange": "Status change",
+    "careSide": "Care",
+    "careStarted": "Care started",
+    "careClosed": "Care closed",
+    "careOwners": "Owner: {names}",
+    "openCare": "Open care",
+    "openCareAria": "Open the care: {title}",
     "markedInactive": "Marked inactive",
     "reactivated": "Reactivated",
     "statusBy": "by {name}",
@@ -2549,6 +2555,10 @@ declare const messages: {
     "rowAriaUnread": ", unread",
     "listFailed": "We couldn’t load this list. Try again in a moment.",
     "startCare": "Start care",
+    "dashboard": {
+      "title": "Care needing attention",
+      "all": "All care"
+    },
     "menu": {
       "start": "Start care",
       "startDesc": "Walk with someone over time, with owners and check-ins",

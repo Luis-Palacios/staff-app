@@ -2,6 +2,7 @@ import type {
   ReportSectionKey,
   ReportSharedEntry,
 } from "@/api/small-groups-api/types";
+import type { CareLinkedItem } from "@/api/care-cases-api/types";
 
 import { Suspense } from "react";
 import { LinkIcon, UserGroupIcon } from "@heroicons/react/24/outline";
@@ -21,6 +22,7 @@ import { StillToReportNote } from "./prayer/still-to-report-note";
 import { WeekStepper } from "./report-week/week-stepper";
 import { weekTitle } from "./report-week/week-title";
 
+import { listLinkedCares } from "@/api/care-cases-api/client";
 import { getMe } from "@/api/members-api/client";
 import {
   getSmallGroupReportShared,
@@ -121,11 +123,19 @@ async function PrayerWeek({
   const careToday = can(permissions, { careLog: ["create"] })
     ? shared.today
     : undefined;
+  // "Care: {title}" chips (rule 37): the cares these reports' sections belong to, which the viewer can
+  // open. Capped at the lookup's 100 ids; a failed read shows no chips.
+  const linkedCares = can(permissions, { care: ["view"] })
+    ? await listLinkedCares(
+        entries.slice(0, 100).map((entry) => entry.reportId),
+      ).catch((): CareLinkedItem[] => [])
+    : [];
   const panel =
     open && openEntry
       ? await prayerPanel({
           careToday,
           entry: openEntry,
+          linkedCares,
           section: open.section,
           linked: me.member !== null,
           closeHref: pageHref,
@@ -141,6 +151,7 @@ async function PrayerWeek({
         conversationHref: conversationHref(key),
         entries: bySection[key],
         isCurrentWeek,
+        linkedCares,
         scoped,
         section: key,
         weekEnd,

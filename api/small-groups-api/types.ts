@@ -411,10 +411,25 @@ export interface TimelineCareLogEntry {
   entry: CareLogEntry;
 }
 
+/** A care about the person that started or closed on `date` (care spec Part 2, rule 13). */
+export interface TimelineCareEntry {
+  kind: "care";
+  date: string;
+  event: "started" | "closed";
+  care: {
+    id: number;
+    title: string;
+    status: "open" | "monitoring" | "closed";
+    visibility: "private" | "peoplesLeaders" | "allLeaders";
+    owners: { memberId: number; name: string }[];
+  };
+}
+
 export type TimelineEntry =
   | TimelineReportEntry
   | TimelineStatusEntry
-  | TimelineCareLogEntry;
+  | TimelineCareLogEntry
+  | TimelineCareEntry;
 
 export interface PersonTimeline {
   person: Person;
@@ -433,6 +448,8 @@ export interface PersonTimeline {
     followUp: number;
     /** Care log entries the viewer can see; plans after today always count. */
     careLog: number;
+    /** Care started or closed entries (Part 2); the *Care* chip adds it to `careLog`. */
+    care: number;
   };
   /** Newest first, every kind this app knows; `readTimeline` drops the rest. */
   entries: TimelineEntry[];

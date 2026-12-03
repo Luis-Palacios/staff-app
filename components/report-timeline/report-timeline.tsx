@@ -7,6 +7,7 @@ import type { OpenGroups } from "@/lib/auth/permissions";
 import { Fragment } from "react";
 
 import { TimelineCareRow } from "./timeline-care-row";
+import { TimelineCareStartedRow } from "./timeline-care-started-row";
 import { TimelineMonth } from "./timeline-month";
 import { TimelineRow, TimelineStatusRow } from "./timeline-row";
 
@@ -42,6 +43,8 @@ function Entry({
       return (
         <TimelineStatusRow compact={compact} entry={entry} person={person} />
       );
+    case "care":
+      return <TimelineCareStartedRow compact={compact} entry={entry} />;
     case "careLog":
       return (
         <TimelineCareRow
@@ -61,6 +64,8 @@ function entryKey(entry: TimelineEntry, index: number): string {
       return `report-${entry.report.reportId}`;
     case "careLog":
       return `care-log-${entry.entry.id}`;
+    case "care":
+      return `care-${entry.care.id}-${entry.event}`;
     default:
       return `status-${entry.date}-${index}`;
   }
@@ -69,7 +74,8 @@ function entryKey(entry: TimelineEntry, index: number): string {
 function countKinds(entries: TimelineEntry[]) {
   return {
     reports: entries.filter(({ kind }) => kind === "report").length,
-    care: entries.filter(({ kind }) => kind === "careLog").length,
+    care: entries.filter(({ kind }) => kind === "careLog" || kind === "care")
+      .length,
   };
 }
 

@@ -1,3 +1,4 @@
+import type { CareLinkedItem, CareRef } from "@/api/care-cases-api/types";
 import type {
   ReportItem,
   ReportSectionKey,
@@ -16,7 +17,9 @@ import { SectionConversationLink } from "./section-conversation-link";
 import { whatsappEntryText } from "./whatsapp-text";
 
 import { ReportItemList } from "@/app/(app)/groups/reports/_components/report-item-list";
+import { CareChips } from "@/components/care/care-chips";
 import { CareMenu } from "@/components/care/care-menu";
+import { caresForSection } from "@/lib/care-linked";
 import { taggedPeople } from "@/lib/care-log-source";
 import { GuestsBadge } from "@/components/guests-badge";
 import { textLink } from "@/components/primitives";
@@ -83,9 +86,12 @@ export async function buildPrayerSection({
   conversationHref,
   activeReportId,
   careToday,
+  linkedCares = [],
 }: {
   /** The church's today when the viewer can log care (`careLog: create`); the audience is the thread's. */
   careToday?: string;
+  /** Links to the cares the viewer can open, for the reports listed (`GET /care-cases/linked`). */
+  linkedCares?: CareLinkedItem[];
   section: ReportSectionKey;
   entries: { entry: ReportSharedEntry; items: ReportItem[] }[];
   /** The week, for *Copy all*'s title. */
@@ -155,6 +161,11 @@ export async function buildPrayerSection({
       node: (
         <PrayerEntry
           careToday={conversationHref(entry) ? careToday : undefined}
+          cares={caresForSection(
+            linkedCares.filter((link) => link.reportId === entry.reportId),
+            section,
+            entry.conversations[section]?.id,
+          )}
           conversationHref={conversationHref(entry)}
           copyTitle={copyTitle}
           entry={entry}
@@ -182,7 +193,10 @@ export function PrayerEntry({
   conversationHref,
   focused,
   careToday,
+  cares,
 }: {
+  /** The cares this section of the report belongs to, only ones the viewer can open (rule 37). */
+  cares?: CareRef[];
   /** The church's today, set when the viewer may log care here: the entry gets the ⋯ care menu. */
   careToday?: string;
   entry: ReportSharedEntry;
@@ -234,6 +248,7 @@ export function PrayerEntry({
           nameItems={allItems(entry)}
           textClassName="max-w-[72ch] text-[15.5px]"
         />
+        {cares && <CareChips cares={cares} />}
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
           {copyTitle && (
             <CopyForWhatsApp

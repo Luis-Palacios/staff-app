@@ -9,6 +9,7 @@ import type {
   ReportItem,
   ReportSectionKey,
 } from "@/api/small-groups-api/types";
+import type { CareRef } from "@/api/care-cases-api/types";
 import type { ConversationResult } from "@/app/(app)/groups/reports/_actions/conversation-actions";
 
 import {
@@ -44,6 +45,7 @@ import {
   reopenConversationAction,
   resolveConversationAction,
 } from "@/app/(app)/groups/reports/_actions/conversation-actions";
+import { CareChips } from "@/components/care/care-chips";
 import { CareMenu } from "@/components/care/care-menu";
 import { initialsOf } from "@/components/initials-avatar";
 import { taggedPeople } from "@/lib/care-log-source";
@@ -195,7 +197,10 @@ export function ConversationPanel({
   viewFullReportHref,
   labels,
   careToday,
+  cares,
 }: {
+  /** The cares this row, section or thread belongs to ("Care: {title}" chips); only ones the viewer can open. */
+  cares?: CareRef[];
   /**
    * The church's today, set when the viewer may log care: the header gets the ⋯ care menu, with
    * this thread (or attendance row, or section) as its source.
@@ -557,6 +562,7 @@ export function ConversationPanel({
               {" · "}
               {t("reportFor", { date: meetingDate })}
             </span>
+            {cares && cares.length > 0 && <CareChips cares={cares} />}
             {viewFullReportHref && (
               <NextLink
                 className={textLink({

@@ -1,3 +1,4 @@
+import type { CareLinkedItem } from "@/api/care-cases-api/types";
 import type { ReportConversations } from "@/api/conversations-api/types";
 import type {
   ReportAttendance,
@@ -16,10 +17,12 @@ import { ReportAttendanceTable } from "./report-attendance-table";
 
 import { formatChurchSunday } from "@/app/(app)/groups/reports/_lib/format-church-sunday";
 import { personKey } from "@/app/(app)/groups/reports/_lib/person";
+import { CareChips } from "@/components/care/care-chips";
 import { CareMenu } from "@/components/care/care-menu";
 import { InitialsAvatar } from "@/components/initials-avatar";
 import { card, title } from "@/components/primitives";
 import { StatusBadge } from "@/components/status-badge";
+import { caresForPerson } from "@/lib/care-linked";
 import { personAnchor } from "@/lib/conversation-format";
 import {
   formatCalendarDate,
@@ -72,7 +75,10 @@ export async function ReportAttendanceCard({
   conversations,
   activePersonKey,
   careToday,
+  linkedCares = [],
 }: {
+  /** The report's links to cares the viewer can open (`GET /care-cases/linked`). */
+  linkedCares?: CareLinkedItem[];
   report: SubmittedReportDetail;
   /** Active membership start dates by `personKey`, to say "In the group since" for new people. */
   joinedByPerson: Record<string, string>;
@@ -141,6 +147,23 @@ export async function ReportAttendanceCard({
     total: personSummaries.length,
     needsMyReply: personSummaries.filter(({ summary }) => summary.needsMyReply)
       .length,
+  };
+  // The sub line with the person's "Care: {title}" chips (rule 37), for the table and the blocks.
+  const subWithCare = (person: ReportAttendance) => {
+    const cares = caresForPerson(
+      linkedCares,
+      person.person,
+      summaryByPerson.get(personKey(person.person))?.id,
+    );
+
+    return cares.length === 0 ? (
+      subLine(person)
+    ) : (
+      <span className="flex flex-col items-start gap-1.5">
+        <span>{subLine(person)}</span>
+        <CareChips cares={cares} />
+      </span>
+    );
   };
   const conversationFor = (
     person: ReportAttendance,
@@ -295,7 +318,7 @@ export async function ReportAttendanceCard({
             key: personKey(person.person),
             name: person.person.name,
             href: hrefFor(person),
-            sub: subLine(person),
+            sub: subWithCare(person),
             attendedGroup: person.attendedGroup,
             attendedChurch: person.attendedChurch,
             observation: person.observation,
@@ -353,7 +376,7 @@ export async function ReportAttendanceCard({
                     <span className={nameClass}>{person.person.name}</span>
                   )}
                   <span className="text-[12.5px] text-muted">
-                    {subLine(person)}
+                    {subWithCare(person)}
                   </span>
                 </div>
                 {showConversations && conversationFor(person, "card")}

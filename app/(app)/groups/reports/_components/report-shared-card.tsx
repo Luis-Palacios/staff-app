@@ -1,3 +1,4 @@
+import type { CareLinkedItem } from "@/api/care-cases-api/types";
 import type { ReportConversations } from "@/api/conversations-api/types";
 import type { Locale } from "@/lib/locale-shared";
 import type {
@@ -16,8 +17,10 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ConversationIndicator } from "./conversation-indicator";
 import { ReportItemList } from "./report-item-list";
 
+import { CareChips } from "@/components/care/care-chips";
 import { CareMenu } from "@/components/care/care-menu";
 import { card, title } from "@/components/primitives";
+import { caresForSection } from "@/lib/care-linked";
 import { taggedPeople } from "@/lib/care-log-source";
 import { formatCalendarShortWeekdayDate } from "@/lib/format-date";
 import { REPORT_SECTION_KEYS, reportSectionItems } from "@/lib/report-sections";
@@ -43,7 +46,10 @@ export async function ReportSharedCard({
   conversations,
   activeSection,
   careToday,
+  linkedCares = [],
 }: {
+  /** The report's links to cares the viewer can open (`GET /care-cases/linked`). */
+  linkedCares?: CareLinkedItem[];
   report: ReportDetail;
   conversations: ReportConversations | null;
   /** The section whose panel is open: the gold edge. */
@@ -167,6 +173,9 @@ export async function ReportSharedCard({
                   </span>
                 )}
               </div>
+              <CareChips
+                cares={caresForSection(linkedCares, key, summary?.id)}
+              />
               {items.length > 0 ? (
                 <ReportItemList
                   items={items}

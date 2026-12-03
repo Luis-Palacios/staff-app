@@ -13,6 +13,10 @@ import NextLink from "next/link";
 import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import {
+  CareNeedingAttentionCard,
+  loadCareAttention,
+} from "./care-needing-attention-card";
 import { Greeting, TodayDate } from "./dashboard-greeting";
 import { loadComingUp, ComingUpCard } from "./coming-up-card";
 import { loadMyGroups, MyGroupsSection } from "./leader-dashboard";
@@ -118,21 +122,26 @@ async function WeekLine({
  * source is never "nothing" (rule 9), so it keeps the state away.
  */
 async function ForYouEmpty({
+  care,
   waiting,
   comingUp,
   myGroups,
 }: {
+  care: ReturnType<typeof loadCareAttention>;
   waiting: ReturnType<typeof loadWaitingForReply>;
   comingUp: ReturnType<typeof loadComingUp>;
   myGroups: Promise<Settled<MyGroupsData>>;
 }) {
-  const [inbox, plans, groups, t] = await Promise.all([
+  const [careList, inbox, plans, groups, t] = await Promise.all([
+    care,
     waiting,
     comingUp,
     myGroups,
     getTranslations("ForYouDashboard"),
   ]);
   const empty =
+    careList.ok &&
+    (careList.value === null || careList.value.items.length === 0) &&
     inbox.ok &&
     (inbox.value === null || inbox.value.items.length === 0) &&
     plans.ok &&
@@ -180,6 +189,7 @@ export async function ForYouDashboard({ firstName }: { firstName: string }) {
   const week = settle(getSmallGroupReportWeek());
   const summary = settle(getSmallGroupReportSummary());
   const waiting = loadWaitingForReply();
+  const careAttention = loadCareAttention();
   const comingUp = loadComingUp();
   const myGroups = settle(loadMyGroups(true));
 
@@ -204,6 +214,9 @@ export async function ForYouDashboard({ firstName }: { firstName: string }) {
         <WeekLine summary={summary} week={week} />
       </Suspense>
       <Suspense fallback={null}>
+        <CareNeedingAttentionCard data={careAttention} />
+      </Suspense>
+      <Suspense fallback={null}>
         <WaitingForReplyCard data={waiting} />
       </Suspense>
       <Suspense fallback={null}>
@@ -214,6 +227,7 @@ export async function ForYouDashboard({ firstName }: { firstName: string }) {
       </Suspense>
       <Suspense fallback={null}>
         <ForYouEmpty
+          care={careAttention}
           comingUp={comingUp}
           myGroups={myGroups}
           waiting={waiting}

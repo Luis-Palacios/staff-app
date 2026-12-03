@@ -1,3 +1,4 @@
+import type { CareLinkedItem } from "@/api/care-cases-api/types";
 import type {
   ReportSectionKey,
   ReportSharedEntry,
@@ -12,6 +13,7 @@ import { getConversationEmailsAvailable } from "@/api/notifications-api/client";
 import { getSmallGroupReport } from "@/api/small-groups-api/client";
 import { isSubmitted } from "@/api/small-groups-api/types";
 import { ConversationPanel } from "@/app/(app)/groups/reports/_components/conversation-panel";
+import { caresForSection } from "@/lib/care-linked";
 import { getEnv } from "@/lib/env/server";
 import { formatCalendarShortWeekdayDate } from "@/lib/format-date";
 
@@ -26,9 +28,12 @@ export async function prayerPanel({
   linked,
   closeHref,
   careToday,
+  linkedCares = [],
 }: {
   /** The church's today when the viewer may log care: the panel header gets the ⋯ care menu. */
   careToday?: string;
+  /** Links to the cares the viewer can open, for the week's reports. */
+  linkedCares?: CareLinkedItem[];
   /** The week's entry for `?report=`. */
   entry: ReportSharedEntry;
   section: ReportSectionKey;
@@ -64,6 +69,11 @@ export async function prayerPanel({
         nameItems: Object.values(entry.sections).flat(),
       }}
       careToday={careToday}
+      cares={caresForSection(
+        linkedCares.filter((link) => link.reportId === entry.reportId),
+        section,
+        thread?.id,
+      )}
       closeHref={closeHref}
       emailsEnabled={emailsEnabled}
       groupName={entry.smallGroup.name}
