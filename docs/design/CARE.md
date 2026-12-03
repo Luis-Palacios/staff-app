@@ -100,10 +100,10 @@ progress log below.
 | PR review fixes (#120): cancel focus after `?note=add`, only `note` dropped from the URL, field read-only while saving, panel heading id | ✅ | the commit "fix(care-log): #120 review notes" |
 | **Part 1d, branch `feature/care-log-from-report`** (planned messages, care from the report editor; spec rules 6, 48, 64–72) | | |
 | 0. Handoff (Part 1d section) | ✅ | the commit "docs(care): add the Part 1d handoff (care from the report editor)" |
-| 1d.1 Planned messages | ⬜ | |
-| 1d.2 API types, client and server actions (queued entries, a report's entries) | ⬜ | |
-| 1d.3 *Log care* in the report editor | ⬜ | |
-| 1d.4 Submit, and *Care from this report* | ⬜ | |
+| 1d.1 Planned messages | ✅ | `089de1c` |
+| 1d.2 API types, client and server actions (queued entries, a report's entries) | ✅ | `30886cd` |
+| 1d.3 *Log care* in the report editor | ✅ (also holds the editor's submit-side changes: care tile, `care_draft` handling, *Submit without it*) | `58e5729` |
+| 1d.4 Submit, and *Care from this report* | ✅ (report page section, toast, *Add all*; not browser-checked) | `6bf6364` |
 | 1d.5 Design review fixes (Part 1d) | ⬜ | |
 | **Part 2, branch `feature/care`** | | |
 | 7. API types, client and server actions (care) | ⬜ | |
@@ -731,6 +731,9 @@ The writer reads "{name} (you)" / "{name} (tú)" with the existing `CareLog.entr
 
 # Part 1d (branch `feature/care-log-from-report`)
 
+<!-- Decisions and deviations (Part 1d) sit at the end of this section, before *Copy (Part 1d)*. -->
+
+
 Spec: `../docs/specs/care.md` rules 6, 48 and 64–72 (Part 1d). API:
 `membership-management/docs/CARE-API-HANDOFF.md` "Part 1d" (same branch name; **build after its stages
 1d.1–1d.3 are merged or at least reviewed**, since the queued-entry shapes come from there). auth-server
@@ -823,6 +826,41 @@ from both editor modes as a leader, as a co-leader on the same draft (sees nothi
 submit (entries appear on the timeline, the calendar and the report section; the toast count is the
 submitter's own), a submit failing on a queued entry, *Add all to calendar* (open the `.ics`: one event
 per plan, right times), a planned message end to end.
+
+## Decisions and deviations (Part 1d)
+
+- *(Part 1d)* **Where the code is.** The queue lives in `app/(app)/groups/reports/_components/report-care.tsx`
+  (a provider the editor wraps itself in, the chips, the *Log care* buttons); the form is `CareLogForm`
+  with a new `queue` prop (`CareLogQueue`), not a new source kind: `CareLogSourceInfo.input` became
+  optional and the *From* card gets a plain-text label. The report page section is
+  `report-care-section.tsx` (server), its toast `report-care-toast.tsx`. All copy is `CareLog.fromReport.*`
+  (a client namespace already); the submit refusal wording is `ApiErrors.reportCareDraft*` /
+  `careDraftReasons`.
+- *(Part 1d)* **Not shown until the report exists.** A new report has no id before its first save, and the
+  queue needs one, so *Log care* appears once the draft is saved (the first change after group and date).
+- *(Part 1d)* **A plan's date.** Rule 65 says a planned entry has no default date; the form still starts a
+  plan at today (its date picker has no empty state), as for any plan. A done entry starts at the meeting
+  date, and switching back from *planned* to *done* restores it.
+- *(Part 1d)* **Chip text** reads "Planned call · Mon, Oct 19, 6:30 PM" (the planned title) and, for a
+  done entry, "Call · Mon, Oct 19", not the handoff's "Call planned"; Spanish needs a gendered form
+  otherwise ("Mensaje programado").
+- *(Part 1d)* **A submitted report being edited** uses `LogCareDialog` as the report page does (creates at
+  once, source = the attendance row, linked *From* card); no chips.
+- *(Part 1d)* **A refused submit** (`care_draft`, not droppable): when the writer is the viewer, the editor
+  goes to the list, scrolls to that entry's chip and says the reason under it (danger look), cleared when
+  the entry is changed or removed. When the writer is someone else the message is the footer banner.
+  `droppable` opens a confirm with *Submit without it* (`dropUnreachable: true`) and *Keep editing*.
+- *(Part 1d)* **Care tile and sentence** go in the submit confirm and the leave prompt (both use
+  `submitSummary`); the summary grid is 4 columns from `sm` with 4 tiles (2 on a phone).
+- *(Part 1d)* **"from her row / his row"** has no gender in the data, so rows read "from their row" /
+  "desde su fila"; sections read Prayer, Praise, Follow-up / Oración, Alabanza, Seguimiento.
+- *(Part 1d)* **Message in a calendar** is titled "Message · {name}" ("Mensaje · …"): the kind label
+  `CareLog.kinds.message` is the plural "Messages", so `calendar.kindMessage` was added.
+- *(Part 1d, API)* `too_many` is 20 entries per writer per report (the API handoff), so its message says 20.
+  The `care_draft` `reason` is never `retry`. A 404 on a queue write (report deleted meanwhile) shows the
+  form's existing *notFound* banner.
+- *(Part 1d)* **Not done / not checked:** nothing was run in a browser (stage 1d.5). The queue's *Add to
+  report* shows no toast of its own; the chip appearing is the confirmation.
 
 ## Copy (Part 1d)
 
