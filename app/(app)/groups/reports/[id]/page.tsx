@@ -1,3 +1,4 @@
+import type { CareLogEntry } from "@/api/care-log-api/types";
 import type { ReportConversations } from "@/api/conversations-api/types";
 import type { Locale } from "@/lib/locale-shared";
 import type { ReactNode } from "react";
@@ -18,11 +19,14 @@ import { ConversationPanel } from "../_components/conversation-panel";
 import { DeleteReportDialog } from "../_components/delete-report-dialog";
 import { NoMeetingDetail } from "../_components/no-meeting-detail";
 import { ReportAttendanceCard } from "../_components/report-attendance-card";
+import { ReportCareSection } from "../_components/report-care-section";
+import { ReportCareToast } from "../_components/report-care-toast";
 import { ReportSharedCard } from "../_components/report-shared-card";
 import { ReportSummaryTiles } from "../_components/report-summary-tiles";
 import { loadReport } from "../_lib/load-report";
 import { personKey } from "../_lib/person";
 
+import { listReportCareLog } from "@/api/care-log-api/client";
 import {
   getConversation,
   getSectionConversation,
@@ -64,6 +68,7 @@ export default async function ReportDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{
     saved?: string;
+    care?: string;
     person?: string;
     guest?: string;
     section?: string | string[];
@@ -73,7 +78,7 @@ export default async function ReportDetailPage({
 
   if (access === "none") notFound();
 
-  const [{ id }, { saved, person, guest, section }, t, locale] =
+  const [{ id }, { saved, care, person, guest, section }, t, locale] =
     await Promise.all([
       params,
       searchParams,
@@ -124,6 +129,25 @@ export default async function ReportDetailPage({
     canConverse && can(userPermissions, { careLog: ["create"] })
       ? getChurchToday()
       : undefined;
+
+  // *Care from this report* (rules 69–71): the entries sourced here that the viewer can see. A
+  // failed read hides the section rather than failing the report.
+  let careEntries: CareLogEntry[] | null = null;
+
+  if (can(userPermissions, { careLog: ["view"] })) {
+    try {
+      careEntries = await listReportCareLog(report.id);
+    } catch {
+      careEntries = null;
+    }
+  }
+
+  const canLogCare =
+    permissions.canEdit &&
+    me.member !== null &&
+    can(userPermissions, { careLog: ["create"] });
+  // The submitter's own count, from the redirect after a submit (rule 68).
+  const careSaved = /^[1-9]\d{0,3}$/.test(care ?? "") ? Number(care) : 0;
 
   if (canConverse) {
     try {
@@ -381,8 +405,20 @@ export default async function ReportDetailPage({
         report={report}
       />
 
-      {(saved === "submitted" || saved === "updated") && (
-        <SavedToast message={t(saved)} />
+      {careEntries !== null && (
+        <ReportCareSection
+          canLog={canLogCare}
+          entries={careEntries}
+          meetingDate={meetingDate}
+        />
+      )}
+
+      {saved === "submitted" && careSaved > 0 ? (
+        <ReportCareToast count={careSaved} />
+      ) : (
+        (saved === "submitted" || saved === "updated") && (
+          <SavedToast message={t(saved)} />
+        )
       )}
       {panel}
     </div>

@@ -19,6 +19,7 @@ import { useTranslations } from "next-intl";
 import {
   buildCalendarEvent,
   buildIcs,
+  buildIcsCalendar,
   calendarTitle,
   googleCalendarUrl,
   outlookCalendarUrl,
@@ -32,8 +33,14 @@ type Placement = "bottom start" | "bottom end" | "top start" | "top end";
 export function useCalendarText(
   entry: Pick<CareLogEntry, "kind">,
 ): CalendarText {
-  const t = useTranslations("CareLog");
+  return calendarTextOf(useTranslations("CareLog"), entry);
+}
 
+/** The same words from a translator already in hand (*Add all* makes one per plan). */
+export function calendarTextOf(
+  t: ReturnType<typeof useTranslations<"CareLog">>,
+  entry: Pick<CareLogEntry, "kind">,
+): CalendarText {
   return {
     kind:
       entry.kind === "message"
@@ -249,5 +256,63 @@ export function AddToCalendar({
         </div>
       </Dropdown.Popover>
     </Dropdown.Root>
+  );
+}
+
+/**
+ * *Add all to calendar (.ics)* (rule 71): every plan of a report in one file, one `VEVENT` each,
+ * made exactly as the single `.ics` makes it. Like the menu, it says it adds a copy.
+ */
+export function AddAllToCalendar({
+  entries,
+  fileDate,
+}: {
+  entries: CareLogEntry[];
+  /** The report's meeting date, for the file name. */
+  fileDate: string;
+}) {
+  const t = useTranslations("CareLog");
+  const timeZone = useChurchTimeZone();
+
+  function download() {
+    const events = entries.map((entry) =>
+      buildCalendarEvent(entry, calendarTextOf(t, entry), {
+        url: `${window.location.origin}/care-log/${entry.id}`,
+        host: window.location.hostname,
+        timeZone,
+      }),
+    );
+    const file = new Blob([buildIcsCalendar(events, new Date())], {
+      type: "text/calendar;charset=utf-8",
+    });
+    const href = URL.createObjectURL(file);
+    const link = document.createElement("a");
+
+    link.href = href;
+    link.download = `care-from-report-${fileDate}.ics`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5 sm:items-end">
+      <button
+        className="flex h-9 items-center gap-[7px] rounded-[10px] border border-field-border bg-surface px-3 text-[13.5px] font-semibold text-heading hover:bg-surface-secondary"
+        type="button"
+        onClick={download}
+      >
+        <ArrowDownTrayIcon
+          aria-hidden="true"
+          className="size-[15px]"
+          strokeWidth={1.8}
+        />
+        {t("fromReport.addAll")}
+      </button>
+      <p className="max-w-[320px] text-[12.5px] leading-[1.45] text-muted sm:text-right">
+        {t("calendar.copyNote")}
+      </p>
+    </div>
   );
 }

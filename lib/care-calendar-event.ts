@@ -281,29 +281,45 @@ function fold(line: string): string {
  * `stamp` is when the file was made.
  */
 export function buildIcs(event: CalendarEvent, stamp: Date): string {
+  return buildIcsCalendar([event], stamp);
+}
+
+/**
+ * One `.ics` file with a `VEVENT` per event (*Add all to calendar*, rule 71). Each event is exactly
+ * what `buildIcs` makes of it, with the same `UID`, so importing the file after adding one by one
+ * updates the events instead of repeating them.
+ */
+export function buildIcsCalendar(events: CalendarEvent[], stamp: Date): string {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//ekklesiaio//Care log//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "BEGIN:VEVENT",
-    `UID:${event.uid}`,
-    `DTSTAMP:${basicInstant(stamp)}`,
-    event.allDay
-      ? `DTSTART;VALUE=DATE:${basicDate(event.start)}`
-      : `DTSTART:${basicInstant(event.start)}`,
-    event.allDay
-      ? `DTEND;VALUE=DATE:${basicDate(event.end)}`
-      : `DTEND:${basicInstant(event.end)}`,
-    `SUMMARY:${escapeText(event.title)}`,
-    `DESCRIPTION:${escapeText(event.description)}`,
-    `URL:${event.url}`,
   ];
 
-  if (event.location) lines.push(`LOCATION:${escapeText(event.location)}`);
+  for (const event of events) {
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${event.uid}`,
+      `DTSTAMP:${basicInstant(stamp)}`,
+      event.allDay
+        ? `DTSTART;VALUE=DATE:${basicDate(event.start)}`
+        : `DTSTART:${basicInstant(event.start)}`,
+      event.allDay
+        ? `DTEND;VALUE=DATE:${basicDate(event.end)}`
+        : `DTEND:${basicInstant(event.end)}`,
+      `SUMMARY:${escapeText(event.title)}`,
+      `DESCRIPTION:${escapeText(event.description)}`,
+      `URL:${event.url}`,
+    );
 
-  lines.push("END:VEVENT", "END:VCALENDAR");
+    if (event.location) lines.push(`LOCATION:${escapeText(event.location)}`);
+
+    lines.push("END:VEVENT");
+  }
+
+  lines.push("END:VCALENDAR");
 
   return lines.map(fold).join("\r\n") + "\r\n";
 }
