@@ -31,6 +31,13 @@ export default async function AppLayout({
   // navigation or focus.
   const noNotifications: UnreadCount = { enabled: false, unread: 0 };
   const notificationsRead = getUnreadCount().catch(() => noNotifications);
+  // The Care item's number (rule 39): the caller's own cares overdue or due. A failed read hides it.
+  // Starts now too, so it reads beside the other counts.
+  const careBadgeRead = can(session.permissions, { care: ["view"] })
+    ? getCareCounts()
+        .then(({ badge }) => badge)
+        .catch(() => 0)
+    : Promise.resolve(0);
   const conversations = canSeeConversationsInbox(session.permissions)
     ? await getConversationCounts()
         .then(
@@ -42,14 +49,10 @@ export default async function AppLayout({
         .catch(() => noSignal)
     : noSignal;
 
-  // The Care item's number (rule 39): the caller's own cares overdue or due. A failed read hides it.
-  const careBadge = can(session.permissions, { care: ["view"] })
-    ? await getCareCounts()
-        .then(({ badge }) => badge)
-        .catch(() => 0)
-    : 0;
-
-  const notifications = await notificationsRead;
+  const [careBadge, notifications] = await Promise.all([
+    careBadgeRead,
+    notificationsRead,
+  ]);
 
   // A failed read hides the guest controls rather than the app.
   const features = await getFeatures().catch(() => ({ guestGroups: false }));

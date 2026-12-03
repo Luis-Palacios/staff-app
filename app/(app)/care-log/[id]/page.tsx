@@ -388,16 +388,7 @@ export default async function CareLogEntryPage({
                 />
                 {visibility}
               </span>
-            ) : (
-              <span className="inline-flex items-center gap-[5px] font-medium">
-                <LockClosedIcon
-                  aria-hidden="true"
-                  className="size-[13px] shrink-0"
-                  strokeWidth={1.8}
-                />
-                {t("seenByCare")}
-              </span>
-            )}
+            ) : null}
             {entry.source && <SourceLine source={entry.source} />}
             <span>{t("entry.logged", { date: loggedDate })}</span>
             {editedDate && (

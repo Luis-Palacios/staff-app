@@ -11,7 +11,6 @@ import type {
 import type { CareLogPerson } from "./care-log-form";
 import type { PickerOption } from "./care-picker-panel";
 import type { RefObject } from "react";
-import type { Locale } from "@/lib/locale-shared";
 
 import {
   LockClosedIcon,
@@ -29,12 +28,14 @@ import {
   TextField,
 } from "@heroui/react";
 import clsx from "clsx";
+import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { CareDatePicker } from "./care-date-picker";
 import { CarePickerPanel } from "./care-picker-panel";
+import { MoveNote } from "./move-note";
 
 import {
   createCareAction,
@@ -45,7 +46,7 @@ import {
 import { searchCareLogPeopleAction } from "@/app/(app)/_actions/care-log-actions";
 import { showToast } from "@/components/toast-host";
 import { addDays } from "@/lib/care-format";
-import { formatCalendarShortWeekdayDate } from "@/lib/format-date";
+import { firstNameOf } from "@/lib/report-items";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 const MAX_PEOPLE = 20;
@@ -62,6 +63,26 @@ export interface CareFormSource {
   input: CareSourceInput;
   /** Already translated: "Attendance · Jóvenes Bello Horizonte, Thu, Sep 24". */
   label: string;
+  /** Opens the source for whoever can see it. */
+  href?: string;
+  /** What the source says (an observation, an entry's text), shown under the label. */
+  quote?: string;
+  /** An entry's date, already formatted, for *Add to care…*. */
+  entryDate?: string;
+}
+
+/** The From card's heading follows what the care starts from. */
+function fromKey(input: CareSourceInput) {
+  switch (input.kind) {
+    case "attendance":
+      return "fromNote";
+    case "section":
+      return input.section === "followUp" ? "fromFollowUp" : "fromItem";
+    case "conversation":
+      return "fromThread";
+    case "careLogEntry":
+      return "fromEntry";
+  }
 }
 
 export type CareFormMode =
@@ -172,8 +193,6 @@ function FormBody({
   const t = useTranslations("Care.form");
   const tErrors = useTranslations("Care.errors");
   const tCare = useTranslations("Care");
-  const tDetail = useTranslations("Care.detail.aside");
-  const locale = useLocale() as Locale;
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const editing = mode.type === "edit";
@@ -501,6 +520,15 @@ function FormBody({
 
         if (result.ok) {
           onClose();
+
+          // An edit can take the viewer's own access away (a narrower audience).
+          if (!result.value.canOpen) {
+            showToast(tCare("noLongerOpen"));
+            router.replace("/care");
+
+            return;
+          }
+
           showToast(t("toastSaved"));
           router.refresh();
         } else {
@@ -530,7 +558,9 @@ function FormBody({
       if (result.ok) {
         onClose();
         showToast(t("toastStarted"));
-        router.push(`/care/${result.value.id}`);
+        router.push(
+          result.value.canOpen ? `/care/${result.value.id}` : "/care",
+        );
       } else {
         fail(result.code, result.message);
       }
@@ -583,9 +613,25 @@ function FormBody({
         {source && (
           <div className="flex flex-col gap-1 rounded-xl border border-border px-3.5 py-3">
             <span className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-muted">
-              {t("from")}
+              {t(fromKey(source.input))}
             </span>
-            <span className="text-[14px] text-heading">{source.label}</span>
+            {source.href ? (
+              <NextLink
+                className="text-[14px] font-semibold text-link underline decoration-gold-500 underline-offset-[3px]"
+                href={source.href}
+                prefetch={false}
+                target="_blank"
+              >
+                {source.label}
+              </NextLink>
+            ) : (
+              <span className="text-[14px] text-heading">{source.label}</span>
+            )}
+            {source.quote && (
+              <span className="line-clamp-3 text-[14px] italic text-muted">
+                {`“${source.quote}”`}
+              </span>
+            )}
           </div>
         )}
 
@@ -723,6 +769,7 @@ function FormBody({
           </Label>
           <TextArea
             className="text-[15px] leading-[1.55]"
+            placeholder={t("descriptionPlaceholder")}
             rows={isDesktop ? 4 : 5}
           />
           <div className="flex justify-between gap-3">
@@ -740,11 +787,16 @@ function FormBody({
           <legend className="pb-1 text-sm font-semibold text-heading">
             {t("visQ")}
           </legend>
-          {visibility === null && (
-            <p className="text-[13px] font-semibold text-warning-soft-foreground">
-              {t("visRequired")}
-            </p>
-          )}
+          <p
+            className={clsx(
+              "text-[13px]",
+              visibility === null
+                ? "font-semibold text-warning-soft-foreground"
+                : "text-muted",
+            )}
+          >
+            {visibility === null ? t("visRequired") : t("visLater")}
+          </p>
           {(["private", "peoplesLeaders", "allLeaders"] as const).map(
             (value) => {
               const on = visibility === value;
@@ -785,13 +837,25 @@ function FormBody({
                         className="size-3.5"
                         strokeWidth={1.8}
                       />
-                      {tCare(`visibility.${value}`)}
+                      {value === "private"
+                        ? t("visPrivate")
+                        : value === "allLeaders"
+                          ? t("visAllLeaders")
+                          : people.length === 1
+                            ? t("visPeoplesLeaders", {
+                                name: firstNameOf(people[0].name),
+                              })
+                            : t("visPeoplesLeadersMany")}
                     </label>
                     <span
                       className="text-[13.5px] leading-[1.45] text-muted"
                       id={`care-vis-${value}-desc`}
                     >
-                      {tDetail(`descriptions.${value}`)}
+                      {value === "private"
+                        ? t("visPrivateDesc")
+                        : value === "allLeaders"
+                          ? t("visAllLeadersDesc")
+                          : t("visPeoplesLeadersDesc")}
                     </span>
                   </span>
                 </div>
@@ -804,24 +868,7 @@ function FormBody({
               {t("warnPrivate")}
             </p>
           )}
-          {preview && preview.change !== "same" && (
-            <p
-              className="rounded-xl bg-warning-soft px-3.5 py-3 text-[13.5px] leading-[1.45] text-warning-soft-foreground"
-              role="status"
-            >
-              {preview.change === "narrows"
-                ? t("moveNarrows")
-                : t("moveWidens")}
-              {preview.participants.length > 0 && (
-                <>
-                  {" "}
-                  {t("moveParticipants", {
-                    names: preview.participants.map((p) => p.name).join(", "),
-                  })}
-                </>
-              )}
-            </p>
-          )}
+          {preview && <MoveNote preview={preview} />}
         </fieldset>
 
         {!editing && (
@@ -838,15 +885,24 @@ function FormBody({
               role="group"
             >
               {viewerMemberId !== null && !viewerIsAbout && (
-                <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-[14.5px] font-semibold text-heading">
-                  <input
-                    checked={iOwn}
-                    className="size-[18px] accent-accent"
-                    type="checkbox"
-                    onChange={(event) => setIOwn(event.target.checked)}
-                  />
-                  {t("iOwn")}
-                </label>
+                <span className="flex basis-full flex-col gap-0.5">
+                  <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-[14.5px] font-semibold text-heading">
+                    <input
+                      aria-describedby="care-i-own-desc"
+                      checked={iOwn}
+                      className="size-[18px] accent-accent"
+                      type="checkbox"
+                      onChange={(event) => setIOwn(event.target.checked)}
+                    />
+                    {t("iOwn")}
+                  </label>
+                  <span
+                    className="pl-[26px] text-[13px] leading-[1.45] text-muted"
+                    id="care-i-own-desc"
+                  >
+                    {t("iOwnDesc")}
+                  </span>
+                </span>
               )}
               {extraOwners.map((owner) => (
                 <span
@@ -901,7 +957,11 @@ function FormBody({
             )}
             <FieldError message={errors.owners} />
             <p className="text-[13px] text-muted">
-              {hasOwner ? t("ownersHint") : t("ownersHintNone")}
+              {!hasOwner
+                ? t("ownersHintNone")
+                : visibility === "allLeaders"
+                  ? t("ownersHintAll")
+                  : t("ownersHint")}
             </p>
           </div>
         )}
@@ -936,11 +996,7 @@ function FormBody({
               }}
             />
             <p className="text-[13px] text-muted">
-              {t("nextHint", {
-                date: formatCalendarShortWeekdayDate(
-                  addDays(today, suggestedDays),
-                  locale,
-                ),
+              {t(urgent ? "nextHintUrgent" : "nextHint", {
                 days: suggestedDays,
               })}
             </p>
@@ -960,9 +1016,16 @@ function FormBody({
             }}
           >
             <Label className="text-sm font-semibold text-heading">
-              {t("prayerLabel")}
+              {t("prayerLabel")}{" "}
+              <span className="font-medium text-muted">
+                {t("prayerOptional")}
+              </span>
             </Label>
-            <TextArea className="text-[15px] leading-[1.55]" rows={2} />
+            <TextArea
+              className="text-[15px] leading-[1.55]"
+              placeholder={t("prayerPlaceholder")}
+              rows={2}
+            />
             <Description className="text-[12.5px] text-muted">
               {t("prayerHint")}
             </Description>

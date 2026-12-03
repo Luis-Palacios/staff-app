@@ -97,29 +97,39 @@ export default async function CareDetailPage({
     care.status === "closed"
       ? null
       : care.checkInSuggestionDays[care.urgent ? "urgent" : care.status];
-  const logCare: CareLogCare | null = closed
-    ? null
-    : {
-        id: care.id,
-        title: care.title,
-        people: care.people.flatMap((person) => {
-          const id = person.memberId ?? person.guestId;
+  // A closed care still takes updates (rule 31), only without the check-in box (`suggestedDays` null).
+  const logCare: CareLogCare = {
+    id: care.id,
+    title: care.title,
+    people: care.people.flatMap((person) => {
+      const id = person.memberId ?? person.guestId;
 
-          return id === null
-            ? []
-            : [
-                {
-                  type: person.memberId !== null ? "member" : "guest",
-                  id,
-                  name: person.name,
-                } as const,
-              ];
-        }),
-        visibilityLabel: tCare(`visibility.${care.visibility}`),
-        canManage: care.canManage,
-        urgent: care.urgent,
-        suggestedDays,
-      };
+      return id === null
+        ? []
+        : [
+            {
+              type: person.memberId !== null ? "member" : "guest",
+              id,
+              name: person.name,
+            } as const,
+          ];
+    }),
+    visibilityLabel: tCare(`visibility.${care.visibility}`),
+    canManage: care.canManage,
+    urgent: care.urgent,
+    suggestedDays,
+  };
+  // One banner at a time, in the board's order: closed, needs an owner (everyone who can see the
+  // care), then the check-in (owners and elders only).
+  const bannerKey = closed
+    ? "closed"
+    : care.needsOwner
+      ? "needsOwner"
+      : care.canManage && care.checkIn === "overdue" && care.nextCheckInOn
+        ? "overdue"
+        : care.canManage && care.checkIn === "due"
+          ? "due"
+          : null;
   const closer = care.stream.find(
     (item) => item.type === "event" && item.kind === "closed",
   );
@@ -143,9 +153,10 @@ export default async function CareDetailPage({
             care={logCare}
             careId={care.id}
             needsOwner={care.needsOwner}
-            reopenDays={care.checkInSuggestionDays.open}
             status={care.status}
+            suggestionDays={care.checkInSuggestionDays}
             today={today}
+            urgent={care.urgent}
           />
         }
         breadcrumbs={[
@@ -184,7 +195,7 @@ export default async function CareDetailPage({
         }
       />
       <div className="flex flex-col gap-4">
-        {closed ? (
+        {bannerKey === "closed" && (
           <Banner tone="success">
             <p className="font-semibold">
               {closedBy
@@ -206,20 +217,17 @@ export default async function CareDetailPage({
               </p>
             )}
           </Banner>
-        ) : (
-          <>
-            {care.checkIn === "overdue" && care.nextCheckInOn && (
-              <Banner tone="danger">
-                {t("bannerOverdue", { date: fullDate(care.nextCheckInOn) })}
-              </Banner>
-            )}
-            {care.checkIn === "due" && (
-              <Banner tone="warning">{t("bannerDue")}</Banner>
-            )}
-            {care.needsOwner && (
-              <Banner tone="warning">{t("bannerNeedsOwner")}</Banner>
-            )}
-          </>
+        )}
+        {bannerKey === "needsOwner" && (
+          <Banner tone="warning">{t("bannerNeedsOwner")}</Banner>
+        )}
+        {bannerKey === "overdue" && care.nextCheckInOn && (
+          <Banner tone="danger">
+            {t("bannerOverdue", { date: fullDate(care.nextCheckInOn) })}
+          </Banner>
+        )}
+        {bannerKey === "due" && (
+          <Banner tone="warning">{t("bannerDue")}</Banner>
         )}
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="flex min-w-0 flex-col gap-6">
@@ -273,6 +281,7 @@ export default async function CareDetailPage({
               <CareStream
                 care={logCare}
                 lastReadAt={care.lastReadAt}
+                links={care.links}
                 stream={care.stream}
                 today={today}
                 unread={care.unread}

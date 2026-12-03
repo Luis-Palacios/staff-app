@@ -16,7 +16,8 @@ import {
 } from "@/app/(app)/_actions/care-actions";
 import { InitialsAvatar } from "@/components/initials-avatar";
 import { showToast } from "@/components/toast-host";
-import { churchDateOf } from "@/lib/church-time";
+import { churchDateIn } from "@/lib/care-log-format";
+import { useChurchTimeZone } from "@/lib/contexts/user-context";
 import { formatCalendarShortDate } from "@/lib/format-date";
 
 const DEBOUNCE_MS = 250;
@@ -43,6 +44,7 @@ export function OwnersCard({
   const tDetail = useTranslations("Care.detail");
   const tCare = useTranslations("Care");
   const locale = useLocale() as Locale;
+  const timeZone = useChurchTimeZone();
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [picking, setPicking] = useState(false);
@@ -57,6 +59,14 @@ export function OwnersCard({
     setBusy(false);
 
     if (result.ok) {
+      // Removing yourself can take your access with you (a private care): leave the page.
+      if (!result.value.canOpen) {
+        showToast(tCare("noLongerOpen"));
+        router.replace("/care");
+
+        return;
+      }
+
       showToast(tDetail("toast.ownerRemoved", { name: owner.name }));
       startTransition(() => router.refresh());
 
@@ -113,7 +123,7 @@ export function OwnersCard({
                 <span className="text-[12.5px] text-muted">
                   {t("ownerSince", {
                     date: formatCalendarShortDate(
-                      churchDateOf(owner.addedAt),
+                      churchDateIn(owner.addedAt, timeZone),
                       locale,
                     ),
                   })}

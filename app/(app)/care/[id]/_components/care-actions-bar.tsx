@@ -1,6 +1,10 @@
 "use client";
 
-import type { CareStatus } from "@/api/care-cases-api/types";
+import type {
+  CareCaseDetail,
+  CareCheckInSuggestionDays,
+  CareStatus,
+} from "@/api/care-cases-api/types";
 import type { CareLogCare } from "@/components/care/care-log-form";
 import type { ReactNode } from "react";
 
@@ -24,7 +28,8 @@ import { LogCareButton } from "@/components/care/log-care-button";
 import { showToast } from "@/components/toast-host";
 import { addDays } from "@/lib/care-format";
 
-const NOTE_MAX = 1000;
+/** The API's `closingNote` limit. */
+const NOTE_MAX = 4000;
 
 /**
  * What the viewer can do with a care, in the board's order: *Take it*, *Reopen* or the status
@@ -40,7 +45,8 @@ export function CareActionsBar({
   canTake,
   today,
   care,
-  reopenDays,
+  urgent,
+  suggestionDays,
 }: {
   careId: number;
   status: CareStatus;
@@ -50,33 +56,34 @@ export function CareActionsBar({
   canTake: boolean;
   /** The church's today, "YYYY-MM-DD". */
   today: string;
-  /** What *Add update* opens the form on; null on a closed care. */
-  care: CareLogCare | null;
-  /** The suggested check-in for a reopened care, in days. */
-  reopenDays: number;
+  /** What *Add update* opens the form on (a closed care takes updates without a check-in). */
+  care: CareLogCare;
+  urgent: boolean;
+  /** The API's suggested gaps, for a reopened care or a status change. */
+  suggestionDays: CareCheckInSuggestionDays;
 }) {
   const t = useTranslations("Care.detail");
+  const tCare = useTranslations("Care");
   const router = useRouter();
   const [, startTransition] = useTransition();
-  const [dialog, setDialog] = useState<"close" | "reopen" | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [dialog, setDialog] = useState<
+    "close" | "reopen" | "monitoring" | "open" | null
+  >(null);
   const closed = status === "closed";
 
-  async function switchStatus(next: "open" | "monitoring") {
-    setSaving(true);
+  /** After a write: the care may no longer be one the viewer can open (a closed door, not an error). */
+  function finish(value: CareCaseDetail, message: string) {
+    setDialog(null);
 
-    const result = await setCareStatusAction(careId, { status: next });
-
-    setSaving(false);
-
-    if (result.ok) {
-      showToast(t("toast.status"));
-      startTransition(() => router.refresh());
+    if (!value.canOpen) {
+      showToast(tCare("noLongerOpen"));
+      router.replace("/care");
 
       return;
     }
 
-    showToast(result.message, "danger");
+    showToast(message);
+    startTransition(() => router.refresh());
   }
 
   return (
@@ -97,11 +104,8 @@ export function CareActionsBar({
         <>
           <Button
             className="h-11 px-4 font-semibold"
-            isDisabled={saving}
             variant="outline"
-            onPress={() =>
-              void switchStatus(status === "open" ? "monitoring" : "open")
-            }
+            onPress={() => setDialog(status === "open" ? "monitoring" : "open")}
           >
             {status === "open" ? t("markMonitoring") : t("markOpen")}
           </Button>
@@ -114,7 +118,7 @@ export function CareActionsBar({
           </Button>
         </>
       )}
-      {canUpdate && !closed && care && (
+      {canUpdate && (
         <LogCareButton
           withIcon
           care={care}
@@ -128,24 +132,52 @@ export function CareActionsBar({
         <CloseDialog
           careId={careId}
           onClose={() => setDialog(null)}
-          onDone={() => {
-            setDialog(null);
-            showToast(t("toast.closed"));
-            startTransition(() => router.refresh());
-          }}
+          onDone={(value) => finish(value, t("toast.closed"))}
         />
       )}
       {dialog === "reopen" && (
-        <ReopenDialog
+        <DateDialog
+          body={t("reopenDialog.body")}
+          cancel={t("reopenDialog.cancel")}
           careId={careId}
-          suggested={addDays(today, reopenDays)}
+          confirm={t("reopenDialog.confirm")}
+          label={t("reopenDialog.date")}
+          status="open"
+          suggested={addDays(today, suggestionDays.open)}
+          title={t("reopenDialog.title")}
           today={today}
           onClose={() => setDialog(null)}
-          onDone={() => {
-            setDialog(null);
-            showToast(t("toast.reopened"));
-            startTransition(() => router.refresh());
-          }}
+          onDone={(value) => finish(value, t("toast.reopened"))}
+        />
+      )}
+      {(dialog === "monitoring" || dialog === "open") && (
+        <DateDialog
+          body={
+            dialog === "monitoring"
+              ? t("statusDialog.bodyMonitoring")
+              : t("statusDialog.bodyOpen")
+          }
+          cancel={t("statusDialog.cancel")}
+          careId={careId}
+          confirm={t("statusDialog.confirm")}
+          label={t("statusDialog.date")}
+          status={dialog}
+          suggested={addDays(
+            today,
+            dialog === "monitoring"
+              ? suggestionDays.monitoring
+              : urgent
+                ? suggestionDays.urgent
+                : suggestionDays.open,
+          )}
+          title={
+            dialog === "monitoring"
+              ? t("statusDialog.titleMonitoring")
+              : t("statusDialog.titleOpen")
+          }
+          today={today}
+          onClose={() => setDialog(null)}
+          onDone={(value) => finish(value, t("toast.status"))}
         />
       )}
     </div>
@@ -188,7 +220,7 @@ function CloseDialog({
 }: {
   careId: number;
   onClose: () => void;
-  onDone: () => void;
+  onDone: (value: CareCaseDetail) => void;
 }) {
   const t = useTranslations("Care.detail.closeDialog");
   const tDetail = useTranslations("Care.errors");
@@ -213,7 +245,7 @@ function CloseDialog({
     });
 
     if (result.ok) {
-      onDone();
+      onDone(result.value);
 
       return;
     }
@@ -272,21 +304,35 @@ function CloseDialog({
   );
 }
 
-/** *Reopen*: asks for a new check-in date, suggested from the open care's usual gap. */
-function ReopenDialog({
+/**
+ * *Reopen* and the status switch: both ask for a next check-in date, suggested from the API's gap
+ * for the new status (3 urgent, 14 open, 30 monitoring), and send it with the status.
+ */
+function DateDialog({
   careId,
+  status,
   today,
   suggested,
+  title,
+  body,
+  label,
+  cancel,
+  confirm,
   onClose,
   onDone,
 }: {
   careId: number;
+  status: "open" | "monitoring";
   today: string;
   suggested: string;
+  title: string;
+  body: string;
+  label: string;
+  cancel: string;
+  confirm: string;
   onClose: () => void;
-  onDone: () => void;
+  onDone: (value: CareCaseDetail) => void;
 }) {
-  const t = useTranslations("Care.detail.reopenDialog");
   const [date, setDate] = useState(suggested);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -295,12 +341,12 @@ function ReopenDialog({
     setSaving(true);
 
     const result = await setCareStatusAction(careId, {
-      status: "open",
+      status,
       nextCheckInOn: date,
     });
 
     if (result.ok) {
-      onDone();
+      onDone(result.value);
 
       return;
     }
@@ -310,11 +356,11 @@ function ReopenDialog({
   }
 
   return (
-    <Shell body={t("body")} title={t("title")} onClose={onClose}>
+    <Shell body={body} title={title} onClose={onClose}>
       <Modal.Body className="flex flex-col gap-3 overflow-visible p-1">
         <CareDatePicker
           isInvalid={Boolean(error)}
-          label={t("date")}
+          label={label}
           min={today}
           value={date}
           onChange={(value) => {
@@ -335,14 +381,14 @@ function ReopenDialog({
           variant="outline"
           onPress={onClose}
         >
-          {t("cancel")}
+          {cancel}
         </Button>
         <Button
           className="font-semibold"
           isPending={saving}
           onPress={() => void save()}
         >
-          {t("confirm")}
+          {confirm}
         </Button>
       </Modal.Footer>
     </Shell>

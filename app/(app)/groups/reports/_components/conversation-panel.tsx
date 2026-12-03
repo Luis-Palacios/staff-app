@@ -407,6 +407,11 @@ export function ConversationPanel({
             ? tCare("menuLogDesc", { name: about })
             : tCare("menuLogDescSection")
         }
+        observation={
+          anchor.type === "attendance"
+            ? anchor.observation || undefined
+            : undefined
+        }
         people={
           anchor.type === "attendance"
             ? [

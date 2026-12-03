@@ -1515,7 +1515,8 @@ function FormBody({
           </p>
         )}
 
-        {complete && entry && (
+        {/* In a care the line names it only when the viewer can open it (rule 19): else nothing. */}
+        {complete && entry && (entry.visibility !== null || entry.careCase) && (
           <p className="flex items-center gap-2 text-[13.5px] text-muted">
             <LockClosedIcon
               aria-hidden="true"

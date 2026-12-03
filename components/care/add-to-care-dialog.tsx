@@ -10,6 +10,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
+import { MoveNote } from "./move-note";
+
 import {
   getCareMovePreviewAction,
   linkCareSourceAction,
@@ -17,6 +19,7 @@ import {
 } from "@/app/(app)/_actions/care-actions";
 import { showToast } from "@/components/toast-host";
 import { normalizeText } from "@/lib/normalize-text";
+import { firstNameOf } from "@/lib/report-items";
 
 /**
  * *Add to care…* (the `AddToCareDialog` board): the open cares the viewer can open, the ones about
@@ -84,7 +87,7 @@ export function AddToCareDialog({
     };
   }, [entryId, chosen]);
 
-  const aboutNames = people.map((person) => person.name);
+  const aboutNames = people.map((person) => firstNameOf(person.name));
   const needle = normalizeText(query);
   const visible = (rows ?? []).filter(
     (row) =>
@@ -113,6 +116,9 @@ export function AddToCareDialog({
         onOpenChange(false);
         showToast(t("toast", { title: chosen.title }));
         router.refresh();
+      } else if (result.code === "people") {
+        // The care's people must include everyone the item is about (422 `people`).
+        setError(t("peopleMismatch"));
       } else {
         setError(result.message);
       }
@@ -168,7 +174,11 @@ export function AddToCareDialog({
             <Modal.Heading className="font-display text-2xl font-medium text-heading">
               {t("title")}
             </Modal.Heading>
-            <p className="text-sm font-normal text-muted">{t("sub")}</p>
+            <p className="text-sm font-normal text-muted">
+              {entryId !== null
+                ? t("subEntry", { date: source.entryDate ?? "" })
+                : t("subLink")}
+            </p>
           </Modal.Header>
           <Modal.Body className="flex max-h-[60dvh] flex-col gap-4 overflow-y-auto p-1">
             <p className="rounded-xl border border-border px-3.5 py-2.5 text-[14px] text-heading">
@@ -197,24 +207,7 @@ export function AddToCareDialog({
             )}
             {group(t("about", { name: aboutNames.join(", ") }), about)}
             {group(t("other"), other)}
-            {preview && preview.change !== "same" && (
-              <p
-                className="rounded-xl bg-warning-soft px-3.5 py-3 text-[13.5px] leading-[1.45] text-warning-soft-foreground"
-                role="status"
-              >
-                {preview.change === "narrows"
-                  ? tCare("form.moveNarrows")
-                  : tCare("form.moveWidens")}
-                {preview.participants.length > 0 && (
-                  <>
-                    {" "}
-                    {tCare("form.moveParticipants", {
-                      names: preview.participants.map((p) => p.name).join(", "),
-                    })}
-                  </>
-                )}
-              </p>
-            )}
+            {preview && <MoveNote preview={preview} />}
             {error && (
               <p className="text-[13px] text-danger" role="alert">
                 {error}

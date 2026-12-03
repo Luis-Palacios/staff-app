@@ -1,6 +1,7 @@
 "use client";
 
 import type {
+  CareLink,
   CareStreamEvent,
   CareStreamItem,
 } from "@/api/care-cases-api/types";
@@ -22,13 +23,15 @@ import { StatusBadge } from "@/components/status-badge";
 import { canAddToCalendar } from "@/lib/care-calendar-event";
 import {
   canRecordNow,
+  careTitleKey,
   formatCareTime,
-  isPlannableKind,
 } from "@/lib/care-log-format";
-import { churchDateOf } from "@/lib/church-time";
+import { churchDateIn } from "@/lib/care-log-format";
+import { useChurchTimeZone } from "@/lib/contexts/user-context";
 import {
   formatCalendarRowDate,
   formatCalendarShortDate,
+  formatCalendarShortWeekdayDate,
 } from "@/lib/format-date";
 import { formatList } from "@/lib/format-list";
 
@@ -40,6 +43,7 @@ import { formatList } from "@/lib/format-list";
  */
 export function CareStream({
   stream,
+  links,
   unread,
   lastReadAt,
   viewerMemberId,
@@ -47,6 +51,8 @@ export function CareStream({
   care,
 }: {
   stream: CareStreamItem[];
+  /** The care's links, to name where a start or a link came from. */
+  links: CareLink[];
   unread: boolean;
   lastReadAt: string | null;
   viewerMemberId: number | null;
@@ -55,6 +61,12 @@ export function CareStream({
 }) {
   const t = useTranslations("Care.detail");
   const readAt = lastReadAt ? Date.parse(lastReadAt) : null;
+  const entries = new Map<number, CareLogEntry>();
+
+  for (const item of stream) {
+    if (item.type === "entry") entries.set(item.entry.id, item.entry);
+  }
+
   // The first item the viewer has already seen: the divider goes above it.
   const dividerAt =
     unread && readAt !== null
@@ -93,7 +105,7 @@ export function CareStream({
           ) : item.type === "entryDeleted" ? (
             <DeletedItem at={item.at} />
           ) : (
-            <EventItem event={item} />
+            <EventItem entries={entries} event={item} links={links} />
           )}
         </li>
       ))}
@@ -104,30 +116,94 @@ export function CareStream({
 function DeletedItem({ at }: { at: string }) {
   const t = useTranslations("Care.detail");
   const locale = useLocale() as Locale;
+  const timeZone = useChurchTimeZone();
 
   return (
     <p className="px-4 py-3.5 text-[13.5px] italic text-muted md:px-6">
       {t("entryDeleted", {
-        date: formatCalendarShortDate(churchDateOf(at), locale),
+        date: formatCalendarShortDate(churchDateIn(at, timeZone), locale),
       })}
     </p>
   );
 }
 
-function EventItem({ event }: { event: CareStreamEvent }) {
+function EventItem({
+  event,
+  links,
+  entries,
+}: {
+  event: CareStreamEvent;
+  links: CareLink[];
+  entries: Map<number, CareLogEntry>;
+}) {
   const t = useTranslations("Care.detail.event");
   const tCare = useTranslations("Care");
+  const tLog = useTranslations("CareLog");
   const tDetail = useTranslations("Care.detail");
   const locale = useLocale() as Locale;
   const name = event.by.name ?? tDetail("eventSystem");
-  const date = formatCalendarShortDate(churchDateOf(event.at), locale);
+  const timeZone = useChurchTimeZone();
+  const date = formatCalendarShortDate(
+    churchDateIn(event.at, timeZone),
+    locale,
+  );
   const lines: string[] = [];
   let note: string | null = null;
 
+  /** An entry's title and date, when the entry is in the stream the viewer can see. */
+  function entryValues(entryId: number | null) {
+    const entry = entryId === null ? undefined : entries.get(entryId);
+
+    return entry
+      ? {
+          title: tLog(careTitleKey(entry)),
+          date: formatCalendarRowDate(entry.occurredOn, locale),
+        }
+      : null;
+  }
+
+  /** A link's source as a line: the report or conversation, or why it can't be named (rule 36). */
+  function linkLine(
+    linkId: number | null,
+    keys: {
+      report: "startedFromReport" | "linkedReport";
+      conversation: "startedFromConversation" | "linkedConversation";
+      hidden: "startedFromHidden" | "linkedHidden";
+      gone: "startedFromGone" | "linkedGone";
+    },
+  ): string | null {
+    const source = links.find((link) => link.id === linkId)?.source;
+
+    if (!source) return null;
+    if (source.gone) return t(keys.gone, { name });
+    if (!source.visible) return t(keys.hidden, { name });
+    if (!source.meetingDate || !source.smallGroup) return null;
+
+    return t(source.kind === "conversation" ? keys.conversation : keys.report, {
+      name,
+      date: formatCalendarShortWeekdayDate(source.meetingDate, locale),
+      group: source.smallGroup.name,
+    });
+  }
+
   switch (event.kind) {
-    case "started":
-      lines.push(t("started", { name }));
+    case "started": {
+      const entry = entryValues(event.data.entryId);
+
+      lines.push(
+        event.data.entryId !== null
+          ? entry
+            ? t("startedFromEntryNamed", { name, ...entry })
+            : t("startedFromEntry", { name })
+          : (linkLine(event.data.linkId, {
+              report: "startedFromReport",
+              conversation: "startedFromConversation",
+              hidden: "startedFromHidden",
+              gone: "startedFromGone",
+            }) ?? t("started", { name })),
+      );
       break;
+    }
     case "status":
       lines.push(
         t("statusChanged", {
@@ -211,7 +287,14 @@ function EventItem({ event }: { event: CareStreamEvent }) {
       );
       break;
     case "linked":
-      lines.push(t("linked", { name }));
+      lines.push(
+        linkLine(event.data.linkId, {
+          report: "linkedReport",
+          conversation: "linkedConversation",
+          hidden: "linkedHidden",
+          gone: "linkedGone",
+        }) ?? t("linked", { name }),
+      );
       break;
     case "unlinked":
       lines.push(
@@ -220,9 +303,16 @@ function EventItem({ event }: { event: CareStreamEvent }) {
           : t("unlinked", { name }),
       );
       break;
-    case "entryMoved":
-      lines.push(t("entryMoved", { name }));
+    case "entryMoved": {
+      const entry = entryValues(event.data.entryId);
+
+      lines.push(
+        entry
+          ? t("entryMovedNamed", { name, ...entry })
+          : t("entryMoved", { name }),
+      );
       break;
+    }
   }
 
   if (lines.length === 0) return null;
@@ -267,10 +357,9 @@ function EntryItem({
   const t = useTranslations("CareLog");
   const locale = useLocale() as Locale;
   const planned = entry.status === "planned";
-  const title =
-    planned && isPlannableKind(entry.kind)
-      ? t(`titlesPlanned.${entry.kind}`)
-      : t(`titles.${entry.kind}`);
+  const cancelled = entry.status === "cancelled";
+  // A cancelled plan keeps the planned wording, as on the timeline and the entry page.
+  const title = t(careTitleKey(entry));
   const date = formatCalendarRowDate(entry.occurredOn, locale);
   const name = entry.author.name;
   const bits: string[] = [];
@@ -286,12 +375,16 @@ function EntryItem({
     );
 
     bits.push(
-      planned
+      planned || cancelled
         ? t("metaPlannedByWith", { name, names })
         : t("metaByWith", { name, names }),
     );
   } else {
-    bits.push(planned ? t("metaPlannedBy", { name }) : t("metaBy", { name }));
+    bits.push(
+      planned || cancelled
+        ? t("metaPlannedBy", { name })
+        : t("metaBy", { name }),
+    );
   }
 
   if (entry.meetingMode) {
@@ -348,11 +441,21 @@ function EntryItem({
                 {entry.pastDue ? t("badgePastDue") : t("badgePlanned")}
               </StatusBadge>
             )}
+            {cancelled && (
+              <StatusBadge tone="neutral" variant="ring-dot">
+                {t("entry.badgeCancelled")}
+              </StatusBadge>
+            )}
           </span>
           <span className="text-[13px] text-muted">{bits.join(" · ")}</span>
           {entry.text && (
             <p className="mt-0.5 whitespace-pre-line text-pretty break-words text-[15px] leading-[1.55] text-foreground">
               {entry.text}
+            </p>
+          )}
+          {cancelled && entry.cancelReason && (
+            <p className="whitespace-pre-line text-pretty break-words text-[14px] leading-[1.5] text-muted">
+              {t("entry.reason")}: {entry.cancelReason}
             </p>
           )}
           <TimelineNotes notes={entry.notes} viewerMemberId={viewerMemberId} />

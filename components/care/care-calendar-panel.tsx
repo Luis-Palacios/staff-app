@@ -264,14 +264,17 @@ function PanelBody({
           {entry.careCase ? (
             <CareChip care={entry.careCase} />
           ) : (
-            <span className="inline-flex items-center gap-1 font-medium">
-              <LockClosedIcon
-                aria-hidden="true"
-                className="size-3 shrink-0"
-                strokeWidth={1.8}
-              />
-              {entry.visibility === null ? t("seenByCare") : visibility}
-            </span>
+            // Inside a care the viewer can't open there is nothing to say (rule 19).
+            entry.visibility !== null && (
+              <span className="inline-flex items-center gap-1 font-medium">
+                <LockClosedIcon
+                  aria-hidden="true"
+                  className="size-3 shrink-0"
+                  strokeWidth={1.8}
+                />
+                {visibility}
+              </span>
+            )
           )}
           {entry.source && <SourceLine source={entry.source} />}
           <NextLink

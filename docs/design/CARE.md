@@ -115,6 +115,7 @@ progress log below.
 | 10. *Start care*, *Edit care*, *Add to care* and the care menu on every source | ✅ | `32a31f5` |
 | 11. *Care needing attention* on the dashboards, *Care started* on the timeline, "Care: {title}" chips | ✅ | `ed2a627` |
 | 12. Design review fixes (Part 2) | ✅ | `da54315` |
+| Review fixes (Part 2): no audience for a care you can't open, cancelled entries in the stream, `canOpen: false` after writes, the status switch asks for a check-in, one banner (the board's `bannerKey`), board copy, entry moves for `careLog: all`, sources named in events, 4000-char closing note, *Start care* only on an attendance row with an observation, layout refresh, `people` 422, nits | ⬜ | the commit "Address the care Part 2 review notes" |
 
 ### Browser checks (Part 1)
 
@@ -1172,7 +1173,8 @@ an elder, a leader with a care and a leader without.
   The With audience warning checks against the care (`careCaseId`). An entry already inside a care
   (`visibility: null`) edits and completes the same way.
 - *(Part 2, stage 9)* **Deviations:** the board's status pill menu is a button (*Mark as monitoring* /
-  *Mark as open*) in the actions bar, next to *Close care*. The board's "Next check-in set to {date}" line
+  *Mark as open*) in the actions bar, next to *Close care*; it opens the same date dialog as *Reopen*
+  (see *Review fixes*). The board's "Next check-in set to {date}" line
   under an entry has no data in the API and is skipped (the care's own check-in is in the aside). The
   stream's events read as sentences built from `kind` + `data` (`Care.detail.event.*`; a system event
   says "The system"). The *New since you last looked* divider uses `lastReadAt`; the page is not
@@ -1184,15 +1186,16 @@ an elder, a leader with a care and a leader without.
   (the Care page header, `care: create`), `[id]/_components/edit-care-button.tsx` (the details card, `canManage`).
   The `(app)` layout puts the signed-in user's member id in the user context (`useViewerMemberId`) for *I'll own it*.
   `CareMenu` takes either a report `source` (as before) or an `entry`: for an entry the menu has no *Log care*,
-  shows only for an entry the viewer can edit that is not in a care, and is drawn on the timeline's `careLog`
-  rows and on the entry page. A source with no `input` (a queued draft's row) offers neither new item.
-- *(Part 2, stage 10)* **Deviations:** *Start care* from a report source prefills the people but not the
-  description (the source's text isn't known to the menu); from an entry it prefills the entry's text.
-  The check-in suggestion before there is a detail is the form's own 3 (urgent) / 14 days (`URGENT_DAYS`,
-  `OPEN_DAYS`), which match `checkInSuggestionDays`. The *owner grants access* hint is one fixed line
-  (the API only tells it after adding). *Add to care…* lists the viewer's open cares (`care: update`, 100
-  rows) and filters in the browser; the row has no `canUpdate`, so a care the viewer can't change fails
-  with the API's message when added. The people search reuses the care log's (`searchCareLogPeopleAction`).
+  shows only for an entry the viewer can edit (or any entry with `careLog: all`) that is not in a care, and is
+  drawn on the timeline's `careLog` rows and on the entry page. A source with no `input` (a queued draft's row) offers neither new item.
+- *(Part 2, stage 10)* **Deviations:** *Start care* from an attendance row prefills the description with the
+  row's observation (the only report source with text the menu knows); from a section or thread it prefills
+  the people only; from an entry it prefills the entry's text. The check-in suggestion before there is a
+  detail is the form's own 3 (urgent) / 14 days (`URGENT_DAYS`, `OPEN_DAYS`), which match
+  `checkInSuggestionDays`. The *owner grants access* hint is one fixed line (the API only tells it after
+  adding). *Add to care…* lists the viewer's open cares (`care: update`, 100 rows) and filters in the
+  browser. `canUpdate` is the viewer's `care: update` permission, the same for every care (not per care),
+  so every care in the list takes the add. The people search reuses the care log's (`searchCareLogPeopleAction`).
 - *(Part 2, stage 11)* **Files:** `app/(app)/_components/care-needing-attention-card.tsx` (read by `loadCareAttention`,
   started by For you so its empty state knows the card answered, and by the leader dashboard through the card's own
   default), `components/report-timeline/timeline-care-started-row.tsx`, `components/care/{care-chip,care-chips}.tsx`,
@@ -1207,8 +1210,9 @@ an elder, a leader with a care and a leader without.
   section's title and not on each item. A link whose anchor is a conversation shows on the row or section the thread
   belongs to. The timeline's *Recent activity* preview shows the `care` row too (no Open care difference).
 - *(Part 2, stage 9)* **Nullable visibility:** the entry page, the calendar panel and the timeline row show
-  "Care: {title}" in place of the lock line when the viewer can open the care, and "Seen by whoever can open
-  its care." when they can't (`CareLog.seenByCare`), never "leaders".
+  "Care: {title}" in place of the lock line when the viewer can open the care, and **nothing** when they
+  can't (rule 19: not even that the entry is in a care), never "leaders". The care log form's *seen by*
+  line says "Seen by whoever can open its care." only when the viewer can open it too.
 
 - *(Part 2, stage 12)* **Review pass (code only, no browser):** no color, font, radius or shadow literals
   and no new `dark:` overrides in the diff against `main` (greps clean); `react/jsx-no-literals` clean;
@@ -1217,8 +1221,49 @@ an elder, a leader with a care and a leader without.
   **`pnpm build` could not run in the subagent's sandbox:** Next failed to load its SWC native binding
   (`ERR_SWC_NATIVE_CACHE`, the cache folder's ACL), before compiling anything. Run it in the main session.
 - *(Part 2, stage 12)* **Open points for the review:** a closed care still shows *Edit care* to its manager
-  (the API decides); *Add to care…* has no per-care `canUpdate` to filter on; `sidebar` and the list's
-  badge refresh on navigation, not when a care is read.
+  (the API decides); the sidebar badge and the list refresh on navigation, not while a care is read.
+- *(Part 2, review fixes)* **What changed and why** (the commit "Address the care Part 2 review notes"):
+  - **No audience for a care you can't open (blockers 1):** an entry with `visibility: null` and no
+    `careCase` says nothing about its care on the timeline row, the calendar panel, the entry page and the
+    log form's *seen by* line (rule 19/37).
+  - **Cancelled entries in a care's stream (2):** show the *Cancelled* badge, the planned wording and the
+    reason, as the timeline does.
+  - **Closed cares take updates (3), a deviation from the board:** *Add update* stays on a closed care
+    for `care: update` (rule 31), with no check-in box (`suggestedDays: null`); the board hides it.
+  - **`canOpen: false` after a write (4):** edit, close, reopen, status change and removing yourself as
+    owner go to `/care` with the toast "You can no longer open this care."; *Start care* does the same
+    instead of opening a care the creator can't.
+  - **The status switch asks for a check-in (5):** *Mark as monitoring* / *Mark as open* open the date
+    dialog that *Reopen* uses, prefilled with `checkInSuggestionDays` (30 monitoring, 3 urgent, else 14),
+    and send `nextCheckInOn`.
+  - **One banner (6):** the board's `bannerKey`: closed, else needs an owner (everyone who sees the care),
+    else overdue or due (owners and elders only).
+  - **Board copy (7):** the From card (kind heading, link to the source, quote), titles, visibility
+    options (with the first name of the one person, or "their leaders"), owner hints, urgent/next-check-in
+    hints (the next-check-in line has no date), prayer line and placeholders, the *Add to care* subline
+    and first names, and a shared *MoveNote* (`components/care/move-note.tsx`, `Care.move.*`) for the
+    start form and *Add to care…* that says fewer, more or the same people, before and after.
+    The quote in the From card is the attendance observation or the entry's text only (no other source
+    carries text in the menu).
+  - **Moving an entry (8):** allowed when `entry.canEdit` or the viewer has `careLog: all` (a cancelled
+    entry isn't editable, but an elder can still move it); the care menu's comment says so.
+  - **Events name their source (9, rule 36):** *started*, *linked* and *entryMoved* use the care's `links`
+    and the stream's entries ("from the report of Thu, Sep 24 · Group", "a report note you don't have
+    access to", "the report or conversation was deleted"); with no match they keep the generic line.
+  - **Closing note (10):** up to 4000 characters, as the API.
+  - **Attendance rows (11):** *Start care* and *Add to care…* only when the row has an observation, and
+    *Start care* prefills the description with it (the conversation panel too).
+  - **Layout refresh (12):** every write action revalidates the `(app)` layout, so the sidebar badge and
+    counts follow take, start, close, status, owners, add update and read.
+  - **`people` 422 on add (13):** "Its people must all be on this care."
+  - **Client code and `lib/church-time.ts` (it is `server-only`):** `care-stream.tsx` and `owners-card.tsx`
+    (both `"use client"`) used `churchDateOf`, which broke `pnpm build`. They now use `churchDateIn` from
+    `lib/care-log-format.ts` with `useChurchTimeZone()`, as `care-notes.tsx` does. A script walking the
+    imports of every `"use client"` file finds no care file reaching a server-only module.
+  - **Nits:** the layout reads the care counts in parallel with the bell's count; `mark-care-read` cites
+    rule 28; *Care started/closed* shows no "Needs an owner" on a closed care; server actions check ids
+    are positive integers before building URLs (`notFound` message otherwise); an empty `?group=` or a
+    failed groups read no longer breaks the Care page.
 
 ### Browser checks (Part 2)
 
@@ -1233,13 +1278,19 @@ English and Spanish where text matters, and in light and dark once.
    with `care: create`.
 3. **Care row:** unread dot and bold title, *Urgent*, the status pill, the check-in pill (overdue red, due
    amber, later quiet), owners or *Needs an owner* with *Take it*; the right column stacks below `md`.
-4. **A care's page:** header (status, urgent, who can see it, people link to their timeline), banners
-   (overdue, due, needs owner, closed with its note), *What's going on*, the prayer card, updates newest
-   first with the *New since you last looked* divider on a second visit, entries and events, deleted-entry
-   stubs, the aside (check-in, owners, who can see it, *Edit care*).
-5. **Actions:** *Take it*, *Mark as monitoring/open*, *Close care* (needs a note) and *Reopen* (asks for a
-   date), *Add owner* (and its toast when it grants access) and removing one; as a non-owner none of the
-   manager buttons shows.
+4. **A care's page:** header (status, urgent, who can see it, people link to their timeline), one banner
+   at a time (closed with its note; else needs an owner, also for a non-owner; else overdue or due for an
+   owner or elder only), *What's going on*, the prayer card, updates newest first with the *New since you
+   last looked* divider on a second visit, entries (a cancelled plan shows *Cancelled* and its reason) and
+   events (started, linked and moved name their report, conversation or entry; a hidden source reads "a
+   report note you don't have access to"), deleted-entry stubs, the aside (check-in, owners, who can see
+   it, *Edit care*). A closed care still has *Add update* (no check-in box).
+5. **Actions:** *Take it*, *Mark as monitoring/open* (asks for a next check-in, prefilled 30 days, 3 if
+   urgent, else 14, and saves it), *Close care* (needs a note, up to 4000 characters) and *Reopen* (asks for
+   a date), *Add owner* (and its toast when it grants access) and removing one; as a non-owner none of the
+   manager buttons shows. The sidebar badge and counts update after each. Removing yourself as the owner of
+   a private care, or narrowing it so you lose access, leaves for `/care` with "You can no longer open this
+   care."
 6. **Add update:** inside a care the form has no visibility section, *About* is limited to the care's people,
    an owner sees *Next check-in* (suggested 3 or 14 days) and the care's date moves; a non-owner doesn't see
    it. The With audience warning compares against the care.
@@ -1247,8 +1298,14 @@ English and Spanish where text matters, and in light and dark once.
    entry (timeline and entry page): *From* card, nothing chosen for visibility, *I'll own it*, owner picker
    leaves out the people it's about, a leader's *Elders and owners* warning, the move warning for an entry,
    the redirect to the new care. *Edit care* sends only what changed.
-8. **Add to care…:** lists the open cares, those about the same people first; linking a row, a section and an
-   entry; an entry already in a care shows its chip and no menu items.
+   The From card names the kind ("Starting from a note in a report"), links the source and quotes it; an
+   attendance row with no observation has no *Start care* or *Add to care…*; with one, the description
+   starts as the observation.
+8. **Add to care…:** lists the open cares, those about the same people first (first names in "About …");
+   linking a row, a section and an entry; an entry shows the move note (fewer, more or the same people)
+   once a care is picked; adding to a care whose people don't include everyone says "Its people must all be
+   on this care."; `careLog: all` can move an entry someone else wrote; an entry already in a care shows its
+   chip and no menu items. An entry in a care you can't open shows no audience line anywhere.
 9. **Chips and dashboards:** "Care: {title}" on report rows, sections, the conversation panel, Prayer &
    follow-up, *Care from this report*, the entry page and the calendar panel; *Care needing attention* above
    *Waiting for your reply* on the leader dashboard and the elder For you page, hidden when empty; the

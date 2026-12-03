@@ -58,7 +58,10 @@ export function TimelineCareStartedRow({
             {entry.care.title}
           </span>
           <span className="text-[13px] text-muted">
-            {owners ? t("careOwners", { names: owners }) : tCare("needsOwner")}
+            {owners
+              ? t("careOwners", { names: owners })
+              : // A closed care with no owner isn't waiting for one.
+                !closed && tCare("needsOwner")}
           </span>
           <NextLink
             aria-label={t("openCareAria", { title: entry.care.title })}

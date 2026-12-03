@@ -14,6 +14,7 @@ import type {
   CareVisibility,
 } from "@/api/care-cases-api/types";
 
+import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 
 import { ApiError } from "@/api/api-client";
@@ -102,15 +103,45 @@ async function failure<T>(code: CareFailureCode): Promise<CareResult<T>> {
   return { ok: false, code, message: t(key) };
 }
 
-/** A server action is a public endpoint: the permission is checked here, then again by the API. */
+/** The ids a source carries, to check before they are sent on. */
+function sourceIds(source: CareSourceInput): number[] {
+  switch (source.kind) {
+    case "attendance":
+      return [
+        source.reportId,
+        "memberId" in source ? source.memberId : source.guestId,
+      ];
+    case "section":
+      return [source.reportId];
+    case "conversation":
+      return [source.conversationId];
+    case "careLogEntry":
+      return [source.entryId];
+  }
+}
+
+/**
+ * A server action is a public endpoint: the ids are checked to be positive integers before they
+ * reach a URL, the permission is checked here, then again by the API. A write that succeeds
+ * refreshes the `(app)` layout, whose care counts (the sidebar and Needs attention) it may change.
+ */
 async function run<T>(
   action: "view" | "create" | "update",
   call: () => Promise<T>,
+  options: { ids?: number[]; write?: boolean } = {},
 ): Promise<CareResult<T>> {
+  if (!(options.ids ?? []).every((id) => Number.isSafeInteger(id) && id > 0)) {
+    return failure("notFound");
+  }
+
   if (await forbiddenUnless({ care: [action] })) return failure("forbidden");
 
   try {
-    return { ok: true, value: await call() };
+    const value = await call();
+
+    if (options.write) revalidatePath("/", "layout");
+
+    return { ok: true, value };
   } catch (error) {
     return failure(failureCode(error));
   }
@@ -120,7 +151,7 @@ async function run<T>(
 export async function createCareAction(
   input: CareCreateInput,
 ): Promise<CareResult<CareCaseDetail>> {
-  return run("create", () => createCare(input));
+  return run("create", () => createCare(input), { write: true });
 }
 
 /** *Edit care*: owners and `care: all` (the API answers 403 `owner` for anyone else). */
@@ -128,7 +159,10 @@ export async function updateCareAction(
   id: number,
   changes: CareUpdateInput,
 ): Promise<CareResult<CareCaseDetail>> {
-  return run("update", () => updateCare(id, changes));
+  return run("update", () => updateCare(id, changes), {
+    ids: [id],
+    write: true,
+  });
 }
 
 /** Open ↔ monitoring, *Close care* (with its note) and *Reopen* (with a date). */
@@ -136,36 +170,47 @@ export async function setCareStatusAction(
   id: number,
   input: CareStatusInput,
 ): Promise<CareResult<CareCaseDetail>> {
-  return run("update", () => setCareStatus(id, input));
+  return run("update", () => setCareStatus(id, input), {
+    ids: [id],
+    write: true,
+  });
 }
 
 /** *Take it*: anyone who can open an unowned care and has `care: update`. */
 export async function takeCareAction(
   id: number,
 ): Promise<CareResult<CareCaseDetail>> {
-  return run("update", () => takeCare(id));
+  return run("update", () => takeCare(id), { ids: [id], write: true });
 }
 
 export async function addCareOwnerAction(
   id: number,
   memberId: number,
 ): Promise<CareResult<CareOwnerAdded>> {
-  return run("update", () => addCareOwner(id, memberId));
+  return run("update", () => addCareOwner(id, memberId), {
+    ids: [id, memberId],
+    write: true,
+  });
 }
 
 export async function removeCareOwnerAction(
   id: number,
   memberId: number,
 ): Promise<CareResult<CareCaseDetail>> {
-  return run("update", () => removeCareOwner(id, memberId));
+  return run("update", () => removeCareOwner(id, memberId), {
+    ids: [id, memberId],
+    write: true,
+  });
 }
 
 /** Opening a care marks it read (explicit, never on GET). Failing to mark it is not worth a message. */
 export async function markCareReadAction(id: number): Promise<void> {
+  if (!Number.isSafeInteger(id) || id <= 0) return;
   if (await forbiddenUnless({ care: ["view"] })) return;
 
   try {
     await markCareRead(id);
+    revalidatePath("/", "layout");
   } catch {
     // The care stays unread until the next visit.
   }
@@ -176,14 +221,20 @@ export async function linkCareSourceAction(
   id: number,
   source: CareSourceInput,
 ): Promise<CareResult<CareCaseDetail>> {
-  return run("update", () => linkCareSource(id, source));
+  return run("update", () => linkCareSource(id, source), {
+    ids: [id, ...sourceIds(source)],
+    write: true,
+  });
 }
 
 export async function unlinkCareSourceAction(
   id: number,
   linkId: number,
 ): Promise<CareResult<CareCaseDetail>> {
-  return run("update", () => unlinkCareSource(id, linkId));
+  return run("update", () => unlinkCareSource(id, linkId), {
+    ids: [id, linkId],
+    write: true,
+  });
 }
 
 /** The owner picker: up to 10 members whose users can open cares. */
@@ -198,7 +249,9 @@ export async function getCareMovePreviewAction(
   entryId: number,
   target: { careCaseId: number } | { visibility: CareVisibility },
 ): Promise<CareResult<CareMovePreview>> {
-  return run("view", () => getCareMovePreview(entryId, target));
+  return run("view", () => getCareMovePreview(entryId, target), {
+    ids: [entryId, ...("careCaseId" in target ? [target.careCaseId] : [])],
+  });
 }
 
 /** *Add to care*'s list: open cares the caller can open (the form filters to those they can update). */

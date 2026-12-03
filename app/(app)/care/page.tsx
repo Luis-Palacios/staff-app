@@ -70,11 +70,14 @@ export default async function CarePage({
   const mine = one(search.mine) === "1";
   const urgent = one(search.urgent) === "1";
   const isElder = can(permissions, { care: ["all"] });
-  const groups = await getCareGroupOptions(isElder, me.leads);
+  // A failed groups read hides the filter instead of the page.
+  const groups = await getCareGroupOptions(isElder, me.leads).catch(() => null);
   const requestedGroup = Number(one(search.group));
-  // A group in the URL that is unknown or out of reach is ignored, so a stale link never errors.
+  // A group in the URL that is unknown or out of reach is ignored, so a stale link never errors
+  // (an empty `?group=` reads as 0, which is no group).
   const knownGroup =
     Number.isInteger(requestedGroup) &&
+    requestedGroup > 0 &&
     (groups?.some((group) => group.id === requestedGroup) ?? true)
       ? requestedGroup
       : null;

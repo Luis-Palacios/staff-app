@@ -42,6 +42,11 @@ interface ForSource extends Common {
   description: string;
   people: CareLogPerson[];
   source: CareLogSourceInfo;
+  /**
+   * An attendance row's observation. *Start care* and *Add to care…* are offered for an attendance
+   * row only when it has one, and *Start care* begins with it as the description.
+   */
+  observation?: string;
   entry?: undefined;
 }
 
@@ -51,6 +56,7 @@ interface ForEntry extends Common {
   description?: undefined;
   people?: undefined;
   source?: undefined;
+  observation?: undefined;
 }
 
 function Item({
@@ -91,14 +97,16 @@ function Item({
  * The ⋯ care menu of a report row, a section, a thread or a care log entry (the `CareMenu` board).
  * *Log care* opens the care log form with *From* and the people filled in. *Start care* (`care:
  * create`) and *Add to care…* (`care: update`) take the same source into a care; for an entry they
- * move it in (its author or `careLog: all`), and an entry already inside a care shows neither (409
- * `in_care`; it has its "Care: {title}" chip instead). With nothing to offer the menu is not drawn.
+ * move it in (`entry.canEdit`, or `careLog: all` for an entry someone else wrote), and an entry
+ * already inside a care shows neither (409 `in_care`; it has its "Care: {title}" chip instead).
+ * With nothing to offer the menu is not drawn.
  */
 export function CareMenu({
   ariaLabel,
   description,
   people,
   source,
+  observation,
   entry,
   today,
   size = "table",
@@ -127,11 +135,21 @@ export function CareMenu({
   let text: string | undefined;
 
   if (entry) {
-    // Only an entry the viewer wrote (or `careLog: all`, which `canEdit` covers) and that isn't in a care.
-    if (entry.canEdit && entry.visibility !== null && !entry.careCase) {
+    // Only an entry the viewer wrote (`canEdit`) or any entry with `careLog: all`, and that isn't in
+    // a care. (`canEdit` is false once an entry is cancelled; an elder can still move it.)
+    const date = formatCalendarRowDate(entry.occurredOn, locale);
+
+    if (
+      (entry.canEdit || can(permissions, { careLog: ["all"] })) &&
+      entry.visibility !== null &&
+      !entry.careCase
+    ) {
       careSource = {
         input: { kind: "careLogEntry", entryId: entry.id },
-        label: `${t(careTitleKey(entry))} · ${formatCalendarRowDate(entry.occurredOn, locale)}`,
+        label: `${t(careTitleKey(entry))} · ${date}`,
+        href: `/care-log/${entry.id}`,
+        quote: entry.text ?? undefined,
+        entryDate: date,
       };
     }
 
@@ -150,7 +168,16 @@ export function CareMenu({
     });
     text = entry.text ?? undefined;
   } else if (source?.input) {
-    careSource = { input: source.input, label: source.label };
+    // An attendance row is only worth a care when it has an observation to start from (rule 34).
+    if (source.input.kind !== "attendance" || observation) {
+      careSource = {
+        input: source.input,
+        label: source.label,
+        href: source.href,
+        quote: observation,
+      };
+      text = observation;
+    }
   }
 
   const canLog = !entry;

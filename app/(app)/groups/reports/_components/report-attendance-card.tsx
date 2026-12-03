@@ -207,6 +207,9 @@ export async function ReportAttendanceCard({
         <CareMenu
           ariaLabel={tCare("menuLabel", { name: first })}
           description={tCare("menuLogDesc", { name: first })}
+          observation={
+            observationsVisible ? person.observation || undefined : undefined
+          }
           people={[
             {
               type: person.person.type,
