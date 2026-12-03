@@ -12,9 +12,16 @@ const OUTLINE_CLASSES = ["ring-2", "ring-gold-500"];
  * "Report submitted · {n} care entries saved" with *See them* (care spec rule 68). Like
  * `SavedToast` it drops `saved` and `care` from the address so a reload doesn't show it again; it
  * stays a little longer, since it has a button. *See them* scrolls to *Care from this report* and
- * outlines it for a moment.
+ * outlines it for a moment. `canSee: false` (no `careLog: view`, or the read failed, so the section
+ * isn't on the page) leaves *See them* out.
  */
-export function ReportCareToast({ count }: { count: number }) {
+export function ReportCareToast({
+  canSee,
+  count,
+}: {
+  canSee: boolean;
+  count: number;
+}) {
   const t = useTranslations("CareLog");
   const [visible, setVisible] = useState(true);
 
@@ -70,13 +77,15 @@ export function ReportCareToast({ count }: { count: number }) {
         className="size-5 shrink-0 text-success-on-dark"
       />
       <span>{t("fromReport.toast", { count })}</span>
-      <button
-        className="min-h-11 rounded-[9px] px-3 text-sm font-semibold text-gold-500 underline underline-offset-4 hover:bg-white/10"
-        type="button"
-        onClick={seeThem}
-      >
-        {t("fromReport.seeThem")}
-      </button>
+      {canSee && (
+        <button
+          className="min-h-11 rounded-[9px] px-3 text-sm font-semibold text-gold-500 underline underline-offset-4 hover:bg-white/10"
+          type="button"
+          onClick={seeThem}
+        >
+          {t("fromReport.seeThem")}
+        </button>
+      )}
     </div>
   );
 }

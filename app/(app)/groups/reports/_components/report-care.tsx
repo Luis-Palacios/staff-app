@@ -30,7 +30,7 @@ import {
   formatCalendarShortWeekdayDate,
   formatCalendarRowDate,
 } from "@/lib/format-date";
-import { formatCareTime } from "@/lib/care-log-format";
+import { formatCareTime, isPlannableKind } from "@/lib/care-log-format";
 
 /** A row's person and name: what the form is about. */
 type RowPerson = Pick<Person, "type" | "id"> & { name: string };
@@ -52,6 +52,12 @@ const ReportCareContext = createContext<ReportCareValue | null>(null);
 /** Null when care can't be logged here (no permission, no linked member, the report isn't saved yet). */
 export function useReportCare(): ReportCareValue | null {
   return useContext(ReportCareContext);
+}
+
+/** A queued entry as the editor tracks it: its id and its row's `personKey`. */
+export interface QueuedCare {
+  id: number;
+  row: string;
 }
 
 function rowKey(row: ReportCareDraftRow): string {
@@ -81,8 +87,11 @@ export function ReportCareProvider({
   blocked?: { draftId: number; message: string } | null;
   /** Called after the blocked entry's chip was scrolled to, and when it is changed or removed. */
   onBlockedHandled?: () => void;
-  /** The ids of the queued entries, for the submit dialog and for finding a refused one. */
-  onQueueChange?: (ids: number[]) => void;
+  /**
+   * The queued entries (id and row key), for the submit dialog and for finding a refused one's
+   * chip: it only renders while its row is on the roster.
+   */
+  onQueueChange?: (queue: QueuedCare[]) => void;
   /** `careLog: create`. */
   enabled: boolean;
   /** The viewer has a linked member; without one *Log care* only says to link the account. */
@@ -167,7 +176,9 @@ export function ReportCareProvider({
   );
 
   useEffect(() => {
-    onQueueChange?.(drafts.map((draft) => draft.id));
+    onQueueChange?.(
+      drafts.map((draft) => ({ id: draft.id, row: rowKey(draft.row) })),
+    );
   }, [drafts, onQueueChange]);
 
   // A refused submit: bring the entry that failed into view.
@@ -178,7 +189,14 @@ export function ReportCareProvider({
 
     const item = document.getElementById(`care-draft-${blockedId}`);
 
-    item?.scrollIntoView({ block: "center", behavior: "smooth" });
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    item?.scrollIntoView({
+      block: "center",
+      behavior: reduce ? "auto" : "smooth",
+    });
     item?.querySelector("button")?.focus({ preventScroll: true });
   }, [blockedId]);
   const person = target?.person;
@@ -324,11 +342,12 @@ export function ReportCareChips({
     >
       {drafts.map((draft) => {
         const planned = draft.status === "planned";
-        const title = planned
-          ? t(`titlesPlanned.${draft.kind as "call"}`)
-          : draft.kind === "message"
-            ? t("calendar.kindMessage")
-            : t(`kinds.${draft.kind}`);
+        const title =
+          planned && isPlannableKind(draft.kind)
+            ? t(`titlesPlanned.${draft.kind}`)
+            : draft.kind === "message"
+              ? t("calendar.kindMessage")
+              : t(`kinds.${draft.kind}`);
         const when = draftWhen(draft, locale);
         const refused =
           care.blocked?.draftId === draft.id ? care.blocked.message : null;

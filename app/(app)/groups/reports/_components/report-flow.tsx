@@ -49,7 +49,7 @@ import { MeetingDatePicker } from "./meeting-date-picker";
 import { MeetingStep } from "./meeting-step";
 import { PersonStep } from "./person-step";
 import { ReportBanner } from "./report-banner";
-import { ReportCareProvider } from "./report-care";
+import { type QueuedCare, ReportCareProvider } from "./report-care";
 import { ReportConfirmDialog } from "./report-confirm-dialog";
 import { ReportFooterStatus } from "./report-footer-status";
 import { useReportGuests } from "./report-guests";
@@ -264,8 +264,8 @@ export function ReportFlow({
   // Care queued on the draft (rule 65): how many, for the submit dialog; the entry a submit
   // refused and its reason; and the *Submit without it?* question of an entry nobody can fix.
   const permissions = usePermissions();
-  const [careIds, setCareIds] = useState<number[]>([]);
-  const careCount = careIds.length;
+  const [careQueue, setCareQueue] = useState<QueuedCare[]>([]);
+  const careCount = careQueue.length;
   const [careBlocked, setCareBlocked] = useState<{
     draftId: number;
     message: string;
@@ -713,11 +713,15 @@ export function ReportFlow({
           return;
         }
 
-        // Its chip must exist to carry the reason (the queue read may have failed): else the
-        // footer banner below says it.
+        // Its chip must exist to carry the reason: queued here (the queue read may have failed)
+        // and on a row still on the roster. Else the footer banner below says it.
+        const { draftId } = result.careDraft;
+        const queued = careQueue.find((entry) => entry.id === draftId);
+
         if (
           result.careDraft.writerMemberId === memberId &&
-          careIds.includes(result.careDraft.draftId)
+          queued !== undefined &&
+          people.some((row) => personKey(row.person) === queued.row)
         ) {
           // Show the reason on its chip, in the list where every row is in view.
           setStep(listStep);
@@ -1201,7 +1205,7 @@ export function ReportFlow({
       submitted={submitted}
       today={today}
       onBlockedHandled={() => setCareBlocked(null)}
-      onQueueChange={setCareIds}
+      onQueueChange={setCareQueue}
     >
       {/* Typing waits for a pause; leaving the field sends it at once (rule 6). */}
       <div

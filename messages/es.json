@@ -2370,7 +2370,7 @@
         "meeting": "Reunión de cuidado",
         "visit": "Visita de cuidado"
       },
-      "planSaved": "{kind, select, call {Llamada} message {Mensaje} meeting {Reunión} other {Visita}} programada para el {when}.",
+      "planSaved": "{kind, select, call {Llamada programada} message {Mensaje programado} meeting {Reunión programada} other {Visita programada}} para el {when}.",
       "whenAt": "{date} a las {time}",
       "dismiss": "Cerrar"
     },

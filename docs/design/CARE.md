@@ -105,6 +105,7 @@ progress log below.
 | 1d.3 *Log care* in the report editor | ✅ (also holds the editor's submit-side changes: care tile, `care_draft` handling, *Submit without it*) | `58e5729` |
 | 1d.4 Submit, and *Care from this report* | ✅ (report page section, toast, *Add all*; not browser-checked) | `6bf6364` |
 | Review fixes (Part 1d): refused-entry fallback, queue read errors and merge, 44 px targets, *Log care* without a linked member, parallel report reads, empty-section hint, droppable wording, Spanish tip | ✅ | the commit "fix(care-log): Part 1d review notes" |
+| PR review fixes (#121): "Mensaje programado" in the plan toast, *See them* only when the section is on the page, a refused entry whose row left the roster goes to the footer, `isPlannableKind` on chips, reduced motion when scrolling to a refused chip | ✅ | the commit "fix(care-log): #121 review notes" |
 | 1d.5 Design review fixes (Part 1d) | ✅ (browser pass, no fixes needed: see *Browser checks (Part 1d)*) | the commit "docs(care): Part 1d browser checks" |
 | **Part 2, branch `feature/care`** | | |
 | 7. API types, client and server actions (care) | ⬜ | |

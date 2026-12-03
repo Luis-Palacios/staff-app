@@ -402,7 +402,7 @@ export default async function ReportDetailPage({
       )}
 
       {saved === "submitted" && careSaved > 0 ? (
-        <ReportCareToast count={careSaved} />
+        <ReportCareToast canSee={careEntries !== null} count={careSaved} />
       ) : (
         (saved === "submitted" || saved === "updated") && (
           <SavedToast message={t(saved)} />
