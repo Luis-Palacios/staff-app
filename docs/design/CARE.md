@@ -105,7 +105,7 @@ progress log below.
 | 1d.3 *Log care* in the report editor | ✅ (also holds the editor's submit-side changes: care tile, `care_draft` handling, *Submit without it*) | `58e5729` |
 | 1d.4 Submit, and *Care from this report* | ✅ (report page section, toast, *Add all*; not browser-checked) | `6bf6364` |
 | Review fixes (Part 1d): refused-entry fallback, queue read errors and merge, 44 px targets, *Log care* without a linked member, parallel report reads, empty-section hint, droppable wording, Spanish tip | ✅ | the commit "fix(care-log): Part 1d review notes" |
-| 1d.5 Design review fixes (Part 1d) | ⬜ | |
+| 1d.5 Design review fixes (Part 1d) | ✅ (browser pass, no fixes needed: see *Browser checks (Part 1d)*) | the commit "docs(care): Part 1d browser checks" |
 | **Part 2, branch `feature/care`** | | |
 | 7. API types, client and server actions (care) | ⬜ | |
 | 8. The Care page and the sidebar item | ⬜ | |
@@ -229,6 +229,51 @@ Not checked: other roles (a participant leader, a leader who only sees the entry
 `careLog: create`: no way to act as them without signing out); in Spanish, the delete question, the
 toasts, "(tú)" and the plural toggle; real 390 / 1024 windows (iframes stood in); *Recent activity*
 with this entry in it (the card didn't list the Nov 20 meeting, so "no toggle there" held trivially).
+
+### Browser checks (Part 1d)
+
+December 2, 2026, `browser-verifier` in the user's Chrome, local stack on
+`feature/care-log-from-report` (after the review fixes, `7621035`), API on membership-management `main`
+(`d94af71`, migration `9c4f1e7a3b60`), signed in as the admin linked to Lesbia Cruz Hernández.
+Report-submitted emails and push were turned off locally for the submit and turned back on after.
+Test data: dev DB draft report 143 (Primeros Pasos, Nov 22), now submitted, with care entries 11 (a
+done call about Ana), 12 (a planned message about the guest Carolina, Dec 15) and 13 (a planned
+meeting about Josué, Dec 18, 6:30 PM). **All PASS:**
+
+1. One at a time: "Care log", "Log care for Ana" and the tip under the note.
+2. The form from a row: dialog; From card "Attendance in this report · Primeros Pasos, Sun, Nov 22"
+   as plain text; a planned *Message*; a done entry dated Nov 22 with "The meeting date. Change it if
+   it happened another day."; the footer note; *Add to report*; the person step then shows the chip
+   and "Saved when you submit".
+3. List: "Note and care", *Log care* on each row; chips "Call · Sun, Nov 22" (solid), "Planned
+   message · Tue, Dec 15", "Planned meeting · Fri, Dec 18, 6:30 PM" (dashed), 44 px.
+4. A chip reopens the form with *Remove*; an edit saved; a throwaway entry removed at once with no
+   confirm; the 3 chips and the edit survived a reload.
+5. Submit dialog: tiles "11 / 11", "11", "0", "3 Care entries" in one row, "Your 3 care entries are
+   saved with it."
+6. After submit: "Report submitted · 3 care entries saved · See them"; *See them* scrolls to
+   `#care-from-report` and rings it in gold.
+7. "Care from this report" after *Attendance*: dashed icon tiles and *Planned* badges on the plans,
+   titles linking to `/care-log/{id}`, "About …", "… · by Lesbia Cruz Hernández · from their row";
+   *Add to calendar* on the two plans only (Google / Outlook / .ics); *Add all to calendar (.ics)*
+   44 px, downloads `care-from-report-2026-11-22.ics`.
+8. "Planned message" on `/care-log/12`, the guest's timeline *Coming up* and the care calendar agenda.
+9. The empty hint "Log a call, a visit or a note from any row." on report 40.
+10. Spanish and dark at 390 and 1024 (same-origin iframes; the window wouldn't resize): "Cuidado desde
+    este reporte", "Mensaje programado" / "Reunión programada" with "Programada", "desde su fila",
+    "Agregar todo al calendario (.ics)" 44 px, no sideways scroll; the toast "Reporte enviado · 3
+    registros de cuidado guardados · Verlos" scrolls to the section; a submitted report's row *Log
+    care* (row menu) opens the form as a bottom sheet at 390; `/care-log/12` and the agenda in Spanish.
+11. No console errors; no failed requests seen (the network tool didn't capture the page's own
+    requests, so this is weak).
+
+Not checked: a co-leader on the same draft (no way to act as another user without signing out); the
+draft editor, the form from a draft, the chips and the submit dialog in Spanish, dark or narrow (the
+only draft was submitted in the English pass); the refused-submit flows (`care_draft`, *Submit without
+it*: need a writer's link or scope removed); the `.ics` file's contents (checked by review:
+`buildIcsCalendar`); real 390 / 1024 windows; whether the *Add to calendar* menu closes inside an
+iframe (it closed with Escape in the full window); the draft-page redirect (no draft visible to the
+admin was left).
 
 ### Decisions and deviations
 
@@ -871,7 +916,7 @@ per plan, right times), a planned message end to end.
 - *(Part 1d, API)* `too_many` is 20 entries per writer per report (the API handoff), so its message says 20.
   The `care_draft` `reason` is never `retry`. A 404 on a queue write (report deleted meanwhile) shows the
   form's existing *notFound* banner.
-- *(Part 1d)* **Not done / not checked:** nothing was run in a browser (stage 1d.5). The queue's *Add to
+- *(Part 1d)* **Not done / not checked:** see *Browser checks (Part 1d)*. The queue's *Add to
   report* shows no toast of its own; the chip appearing is the confirmation.
 
 ## Copy (Part 1d)
