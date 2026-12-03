@@ -4,6 +4,7 @@
   },
   "Nav": {
     "dashboard": "Panel",
+    "dashboardForYou": "Para ti",
     "dashboardReportStatus": "Estado de reportes",
     "dashboardPrayer": "Oración y seguimiento",
     "dashboardApplicationsAccess": "Solicitudes y acceso",
@@ -866,6 +867,18 @@
     "startAria": "Iniciar conversación: {section}, {group}",
     "commentCount": "{n, plural, one {# comentario} other {# comentarios}}",
     "conversationAria": "Conversación: {section}, {group}: {n, plural, one {# comentario} other {# comentarios}}, {state}"
+  },
+  "ForYouDashboard": {
+    "description": "Lo que necesita tu atención y cómo van los grupos esta semana.",
+    "weekReported": "Esta semana: <strong>{reported, number}</strong> de <strong>{total, number}</strong> {total, plural, one {grupo reportó} other {grupos reportaron}}",
+    "weekDue": "<strong>{count, number}</strong> {count, plural, one {pendiente} other {pendientes}}",
+    "weekFollowUp": "<strong>{count, number}</strong> {count, plural, one {necesita seguimiento} other {necesitan seguimiento}}",
+    "weekNoMeeting": "Esta semana no hay reunión en ningún grupo.",
+    "weekFallback": "Mira cómo van los grupos esta semana.",
+    "weekLink": "Estado de reportes",
+    "emptyTitle": "Nada necesita tu atención ahora",
+    "emptyBody": "Aquí aparecen las respuestas que esperan por ti, tus próximos planes de cuidado y tus grupos.",
+    "emptyAction": "Estado de reportes"
   },
   "LeaderDashboard": {
     "description": "Tus grupos pequeños esta semana.",

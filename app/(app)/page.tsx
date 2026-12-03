@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
+import { ForYouDashboard } from "./_components/for-you-dashboard";
 import { LeaderDashboard } from "./_components/leader-dashboard";
-import { ReportStatusDashboard } from "./_components/report-status-dashboard";
 import { WelcomeDashboard } from "./_components/welcome-dashboard";
 
 import { getServerSession } from "@/api/auth-api/helpers/get-server-session";
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     getPermissions(),
   ]);
   const titles = {
-    full: t("dashboardReportStatus"),
+    full: t("dashboardForYou"),
     scoped: t("dashboardMyGroups"),
     none: t("dashboard"),
   };
@@ -48,15 +48,19 @@ export default async function DashboardPage({
     return <LeaderDashboard firstName={firstName} />;
   }
 
-  // Stage 1 of docs/design/FOR-YOU.md: full roles still get the old page here until For you
-  // replaces it; Report status itself lives at /dashboard/reports.
+  // Roles with `smallGroups: all` land on Dashboard ▸ For you; Report status is at
+  // /dashboard/reports and the staff dashboard at /dashboard/staff.
   if (access === "full") {
-    return (
-      <ReportStatusDashboard
-        landing={{ firstName }}
-        week={(await searchParams).week}
-      />
-    );
+    const { week } = await searchParams;
+
+    // Old links to Report status keep working (for-you rule 4).
+    if (week !== undefined) {
+      const value = Array.isArray(week) ? week[0] : week;
+
+      redirect(`/dashboard/reports?week=${encodeURIComponent(value ?? "")}`);
+    }
+
+    return <ForYouDashboard firstName={firstName} />;
   }
 
   // No small group permissions (a plain `user`): a greeting and the way to My profile.

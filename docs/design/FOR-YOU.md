@@ -40,8 +40,8 @@ next one starts.
 
 | Stage | Status | Commit |
 | --- | --- | --- |
-| 1. Report status moves to `/dashboard/reports` (rules 1–4, 10–12) | ⬜ | |
-| 2. For you at `/` (rules 5–9) | ⬜ | |
+| 1. Report status moves to `/dashboard/reports` (rules 1–4, 10–12) | ✅ | `4001048` |
+| 2. For you at `/` (rules 5–9) | ✅ | (this commit) |
 
 ### Decisions and deviations
 
@@ -52,9 +52,20 @@ next one starts.
 - **Stage 1, title**: Report status' title uses `Nav.dashboardReportStatus`, so no new
   `GroupsDashboard` key was added.
 - **Stage 1, menu**: until stage 2 adds *For you*, the full-role menu has no item for `/`.
-- **`pnpm build` could not run in the stage 1 session**: Next failed to load its SWC native
+- **`pnpm build` could not run in the build sessions**: Next failed to load its SWC native
   binding (`ERR_SWC_NATIVE_CACHE`, the DACL on `C:\Users\luisz\AppData\Local` in that session's
   sandbox), before compiling anything. Lint and `tsc --noEmit` passed. Run the build locally.
+  Because the build also generates `messages/en.d.json.ts`, stage 2 edited it by hand to mirror
+  `en.json` (same two additions); a `pnpm build` or `pnpm dev` should leave it unchanged.
+- **Stage 2, rule 9 vs rule 6**: `loadWaitingForReply()`, `loadComingUp()` (each returns a
+  `Settled`, with `value: null` when the caller lacks the permission, which counts as answered and
+  empty) and `loadMyGroups(ledOnly)` (throws as before; For you wraps it in `settle`). Each block
+  takes an optional `data` promise defaulting to its own loader, so the leader page is unchanged.
+  `MyGroupsSection` with `data` renders nothing when it failed.
+- **Stage 2, copy**: the bold counts use `{n, number}` (a bare argument inside `<strong>` is typed
+  `string` and clashes with the plural's number).
+- **Stage 2, empty state source for My groups**: "leads no open group" = the summary answered
+  and has no led open group, so a failed `/me` or summary keeps the empty state away.
 
 ## Token changes
 
@@ -135,7 +146,6 @@ call sites, `messages/{en,es}.json`.
 | `ForYouDashboard.emptyTitle` | Nothing needs you right now | Nada necesita tu atención ahora |
 | `ForYouDashboard.emptyBody` | Replies waiting for you, your upcoming care plans and your groups show up here. | Aquí aparecen las respuestas que esperan por ti, tus próximos planes de cuidado y tus grupos. |
 | `ForYouDashboard.emptyAction` | Report status | Estado de reportes |
-| `GroupsDashboard.reportStatusTitle` | Report status | Estado de reportes |
 
 (ICU plurals on the counts; the link renders with a trailing arrow.)
 

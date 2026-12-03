@@ -1,4 +1,4 @@
-import type { CareLogEntry } from "@/api/care-log-api/types";
+import type { CareLogComingUp, CareLogEntry } from "@/api/care-log-api/types";
 import type { Locale } from "@/lib/locale-shared";
 
 import NextLink from "next/link";
@@ -22,7 +22,20 @@ import { getChurchToday } from "@/lib/church-time";
 import { formatCalendarRowDate } from "@/lib/format-date";
 import { formatList, formatListParts } from "@/lib/format-list";
 import { personHref } from "@/lib/person-href";
-import { settle } from "@/lib/settle";
+import { type Settled, settle } from "@/lib/settle";
+
+/**
+ * The card's read: the plans, or `null` (answered, nothing to show) when the caller can't read the
+ * care log. A failed read is `{ ok: false }`. For you starts it itself to know whether every block
+ * answered (for-you rule 9) and passes it back as `data`.
+ */
+export async function loadComingUp(): Promise<Settled<CareLogComingUp | null>> {
+  if (!can(await getPermissions(), { careLog: ["view"] })) {
+    return { ok: true, value: null };
+  }
+
+  return settle(getCareLogComingUp());
+}
 
 /**
  * "Coming up" (care spec rule 11) under *Waiting for your reply* on the leader dashboard and the
@@ -32,18 +45,19 @@ import { settle } from "@/lib/settle";
  * the caller can't read the care log, and when the read fails (the rest of the page doesn't
  * depend on it).
  */
-export async function ComingUpCard() {
-  const permissions = await getPermissions();
-
-  if (!can(permissions, { careLog: ["view"] })) return null;
-
-  const [t, locale, result] = await Promise.all([
+export async function ComingUpCard({
+  data = loadComingUp(),
+}: {
+  data?: Promise<Settled<CareLogComingUp | null>>;
+}) {
+  const [permissions, result, t, locale] = await Promise.all([
+    getPermissions(),
+    data,
     getTranslations("CareLog"),
     getLocale(),
-    settle(getCareLogComingUp()),
   ]);
 
-  if (!result.ok) return null;
+  if (!result.ok || result.value === null) return null;
 
   const { pastDue, upcoming } = result.value;
   const count = pastDue.length + upcoming.length;

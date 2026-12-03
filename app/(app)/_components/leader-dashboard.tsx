@@ -1,5 +1,6 @@
 import type { ReportSummaryGroup } from "@/api/small-groups-api/types";
 import type { Locale } from "@/lib/locale-shared";
+import type { Settled } from "@/lib/settle";
 
 import {
   ChevronRightIcon,
@@ -230,25 +231,22 @@ async function GroupCard({
   );
 }
 
+export interface MyGroupsData {
+  /** Whether the user has a linked member. */
+  linked: boolean;
+  /** The open groups to show; null when the summary read failed. */
+  groups: ReportSummaryGroup[] | null;
+}
+
 /**
- * **My groups**: each group's last report and what's still to file. Scoped roles see every group
- * they belong to, with empty states. With `ledOnly` (admins and elders on their dashboard) only
- * the groups the linked member leads or co-leads show, and nothing renders when there are none.
+ * The section's reads. With `ledOnly`, a user who leads nothing gets no groups and no summary
+ * call. Throws when `/me` fails; a failed summary is `groups: null`.
  */
-export async function MyGroupsSection({
-  ledOnly = false,
-}: {
-  ledOnly?: boolean;
-}) {
-  const [t, tPage, locale, me] = await Promise.all([
-    getTranslations("LeaderDashboard"),
-    getTranslations("ReportsPage"),
-    getLocale(),
-    getMe(),
-  ]);
+export async function loadMyGroups(ledOnly: boolean): Promise<MyGroupsData> {
+  const me = await getMe();
   const linked = me.member !== null;
 
-  if (ledOnly && me.leads.length === 0) return null;
+  if (ledOnly && me.leads.length === 0) return { linked, groups: [] };
 
   const ledIds = new Set(me.leads.map(({ smallGroupId }) => smallGroupId));
   // A failed read says so in the section; the greeting still shows.
@@ -263,6 +261,41 @@ export async function MyGroupsSection({
         () => null,
       )
     : [];
+
+  return { linked, groups };
+}
+
+/**
+ * **My groups**: each group's last report and what's still to file. Scoped roles see every group
+ * they belong to, with empty states. With `ledOnly` (admins and elders on their dashboard) only
+ * the groups the linked member leads or co-leads show, and nothing renders when there are none.
+ */
+export async function MyGroupsSection({
+  ledOnly = false,
+  data,
+}: {
+  ledOnly?: boolean;
+  /** For you starts the read itself (for-you rule 9); a failed one renders nothing. */
+  data?: Promise<Settled<MyGroupsData>>;
+}) {
+  const [t, tPage, locale] = await Promise.all([
+    getTranslations("LeaderDashboard"),
+    getTranslations("ReportsPage"),
+    getLocale(),
+  ]);
+  let loaded: MyGroupsData;
+
+  if (data) {
+    const result = await data;
+
+    if (!result.ok) return null;
+
+    loaded = result.value;
+  } else {
+    loaded = await loadMyGroups(ledOnly);
+  }
+
+  const { linked, groups } = loaded;
   const today = getChurchToday();
 
   if (ledOnly && groups?.length === 0) return null;

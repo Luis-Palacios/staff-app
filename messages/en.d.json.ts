@@ -7,6 +7,7 @@ declare const messages: {
   },
   "Nav": {
     "dashboard": "Dashboard",
+    "dashboardForYou": "For you",
     "dashboardReportStatus": "Report status",
     "dashboardPrayer": "Prayer & follow-up",
     "dashboardApplicationsAccess": "Applications & access",
@@ -869,6 +870,18 @@ declare const messages: {
     "startAria": "Start a conversation: {section}, {group}",
     "commentCount": "{n, plural, one {# comment} other {# comments}}",
     "conversationAria": "Conversation: {section}, {group}: {n, plural, one {# comment} other {# comments}}, {state}"
+  },
+  "ForYouDashboard": {
+    "description": "What needs you, and how the groups are doing this week.",
+    "weekReported": "This week: <strong>{reported, number}</strong> of <strong>{total, number}</strong> {total, plural, one {group} other {groups}} reported",
+    "weekDue": "<strong>{count, number}</strong> due",
+    "weekFollowUp": "<strong>{count, number}</strong> {count, plural, one {needs follow-up} other {need follow-up}}",
+    "weekNoMeeting": "No meeting this week for any group.",
+    "weekFallback": "See how the groups are doing this week.",
+    "weekLink": "Report status",
+    "emptyTitle": "Nothing needs you right now",
+    "emptyBody": "Replies waiting for you, your upcoming care plans and your groups show up here.",
+    "emptyAction": "Report status"
   },
   "LeaderDashboard": {
     "description": "Your small groups this week.",

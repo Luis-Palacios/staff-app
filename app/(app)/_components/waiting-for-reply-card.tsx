@@ -10,26 +10,44 @@ import {
   getSmallGroupAccess,
 } from "@/lib/auth/permissions";
 import { getEnv } from "@/lib/env/server";
-import { settle } from "@/lib/settle";
+import { type Settled, settle } from "@/lib/settle";
 
 const ROWS = 3;
+
+type Inbox = Awaited<ReturnType<typeof listConversations>>;
+
+/**
+ * The card's read: the inbox's first rows, or `null` (answered, nothing to show) when the caller
+ * can't see conversations. A failed read is `{ ok: false }`. For you starts it itself to know
+ * whether every block answered (for-you rule 9) and passes it back as `data`.
+ */
+export async function loadWaitingForReply(): Promise<Settled<Inbox | null>> {
+  if (!canSeeConversationsInbox(await getPermissions())) {
+    return { ok: true, value: null };
+  }
+
+  return settle(listConversations({ tab: "reply", limit: ROWS }));
+}
 
 /**
  * "Waiting for your reply": up to 3 conversations at the top of the leader and elder dashboards,
  * with the full count and a link to the inbox. Hidden when there are none, when the caller can't
  * see conversations, and when the read fails (the rest of the dashboard doesn't depend on it).
  */
-export async function WaitingForReplyCard() {
-  const permissions = await getPermissions();
-
-  if (!canSeeConversationsInbox(permissions)) return null;
-
-  const [t, inbox] = await Promise.all([
+export async function WaitingForReplyCard({
+  data = loadWaitingForReply(),
+}: {
+  data?: Promise<Settled<Inbox | null>>;
+}) {
+  const [inbox, t, permissions] = await Promise.all([
+    data,
     getTranslations("Conversations"),
-    settle(listConversations({ tab: "reply", limit: ROWS })),
+    getPermissions(),
   ]);
 
-  if (!inbox.ok || inbox.value.items.length === 0) return null;
+  if (!inbox.ok || inbox.value === null || inbox.value.items.length === 0) {
+    return null;
+  }
 
   const { items, counts } = inbox.value;
   const elder = getSmallGroupAccess(permissions) === "full";

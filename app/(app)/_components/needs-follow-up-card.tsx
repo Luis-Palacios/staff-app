@@ -44,7 +44,7 @@ function dayClass(meeting: Meeting) {
 type FollowUpItem = { group: ReportSummaryGroup; behind: boolean };
 
 /** Behind groups first (most missed, then name), then groups with no leader (by name). */
-function followUpItems(
+export function followUpItems(
   groups: ReportSummaryGroup[],
   locale: Locale,
 ): FollowUpItem[] {

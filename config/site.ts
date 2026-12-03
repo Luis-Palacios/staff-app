@@ -97,6 +97,11 @@ export const siteConfig = {
       icon: "dashboard",
       items: [
         {
+          labelKey: "dashboardForYou",
+          href: "/",
+          requires: { smallGroups: ["all"] },
+        },
+        {
           labelKey: "dashboardReportStatus",
           href: "/dashboard/reports",
           requires: { smallGroups: ["all"] },
