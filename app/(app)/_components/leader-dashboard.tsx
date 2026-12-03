@@ -278,24 +278,20 @@ export async function MyGroupsSection({
   /** For you starts the read itself (for-you rule 9); a failed one renders nothing. */
   data?: Promise<Settled<MyGroupsData>>;
 }) {
-  const [t, tPage, locale] = await Promise.all([
+  // Without `data` the read starts alongside the translations and a failed `/me` still throws.
+  const [t, tPage, locale, result] = await Promise.all([
     getTranslations("LeaderDashboard"),
     getTranslations("ReportsPage"),
     getLocale(),
+    data ??
+      loadMyGroups(ledOnly).then(
+        (value): Settled<MyGroupsData> => ({ ok: true, value }),
+      ),
   ]);
-  let loaded: MyGroupsData;
 
-  if (data) {
-    const result = await data;
+  if (!result.ok) return null;
 
-    if (!result.ok) return null;
-
-    loaded = result.value;
-  } else {
-    loaded = await loadMyGroups(ledOnly);
-  }
-
-  const { linked, groups } = loaded;
+  const { linked, groups } = result.value;
   const today = getChurchToday();
 
   if (ledOnly && groups?.length === 0) return null;
@@ -352,7 +348,7 @@ export async function MyGroupsSection({
 
 /**
  * The dashboard for small group leaders and deacons: the greeting, then **My groups**. Full roles
- * keep the regular dashboard, which adds the same section when they lead a group.
+ * land on For you, which shows the same blocks (for-you rule 6).
  */
 export async function LeaderDashboard({ firstName }: { firstName: string }) {
   const [t, tDash] = await Promise.all([

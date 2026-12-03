@@ -38,8 +38,8 @@ export async function loadComingUp(): Promise<Settled<CareLogComingUp | null>> {
 }
 
 /**
- * "Coming up" (care spec rule 11) under *Waiting for your reply* on the leader dashboard and the
- * elder Report status page: the viewer's own plans (as author or as someone who took part), first
+ * "Coming up" (care spec rule 11) under *Waiting for your reply* on the leader dashboard and For
+ * you (for-you rule 13): the viewer's own plans (as author or as someone who took part), first
  * the ones whose date passed and wait for *Record how it went*, then the next 7 days. No "see all"
  * link: only your own plans are listed, so it stays short. Hidden when both lists are empty, when
  * the caller can't read the care log, and when the read fails (the rest of the page doesn't

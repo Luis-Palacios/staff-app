@@ -66,6 +66,14 @@ next one starts.
   `string` and clashes with the plural's number).
 - **Stage 2, empty state source for My groups**: "leads no open group" = the summary answered
   and has no led open group, so a failed `/me` or summary keeps the empty state away.
+- **Review fixes** (spec reviewer, after stage 2): links that now go to `/dashboard/reports` for
+  full roles prefetch again (`prayer-dashboard.tsx`, `prayer/still-to-report-note.tsx`; only links
+  to `/` keep `prefetch={false}`, rule 11); the week line's classes follow the
+  `report-list-step.tsx` pattern (full width below `md`, card from `md`) and its `→` is
+  `aria-hidden`; `MyGroupsSection` without `data` starts its read alongside the translations again;
+  stale comments (`coming-up-card.tsx`, `page.tsx`, `LeaderDashboard`) updated.
+- **Kept as the spec words it**: es `weekReported` agrees the verb with `total` ("1 de 5 grupos
+  reportaron"), as in the spec and the board.
 
 ## Token changes
 

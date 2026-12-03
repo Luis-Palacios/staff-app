@@ -5,6 +5,7 @@ import type {
 } from "@/api/small-groups-api/types";
 import type { Locale } from "@/lib/locale-shared";
 import type { Settled } from "@/lib/settle";
+import type { MyGroupsData } from "./leader-dashboard";
 
 import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import { buttonVariants } from "@heroui/react";
@@ -32,7 +33,7 @@ import { settle } from "@/lib/settle";
 
 const WEEK_LINE_CLASS = card({
   className:
-    "mb-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-4 py-3.5 text-sm text-foreground sm:-mx-6 sm:px-6 md:mx-0 md:px-5 max-md:-mx-4 max-md:rounded-none max-md:border-x-0",
+    "-mx-4 mb-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 rounded-none border-x-0 px-4 py-3.5 text-sm text-foreground sm:-mx-6 sm:px-6 md:mx-0 md:rounded-card md:border-x md:px-5",
 });
 
 /**
@@ -65,7 +66,7 @@ async function WeekLine({
       href="/dashboard/reports"
     >
       {t("weekLink")}
-      {" →"}
+      <span aria-hidden="true">{" →"}</span>
     </NextLink>
   );
   let text: ReactNode;
@@ -123,7 +124,7 @@ async function ForYouEmpty({
 }: {
   waiting: ReturnType<typeof loadWaitingForReply>;
   comingUp: ReturnType<typeof loadComingUp>;
-  myGroups: Promise<Settled<Awaited<ReturnType<typeof loadMyGroups>>>>;
+  myGroups: Promise<Settled<MyGroupsData>>;
 }) {
   const [inbox, plans, groups, t] = await Promise.all([
     waiting,

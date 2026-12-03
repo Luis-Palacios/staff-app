@@ -175,7 +175,8 @@ async function PrayerWeek({
           <NextLink
             className={textLink({ className: "text-sm" })}
             href={statusHref}
-            prefetch={false}
+            // Only links to "/" skip prefetch (its metadata reads the session, see app/(app)/page.tsx).
+            prefetch={scoped ? false : undefined}
           >
             {scoped ? t("myGroupsLink") : t("reportStatusLink")}
           </NextLink>

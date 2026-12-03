@@ -93,7 +93,8 @@ export function StillToReportNote({
         <NextLink
           className={textLink({ className: "underline-offset-[3px]" })}
           href={href}
-          prefetch={false}
+          // Only links to "/" skip prefetch (its metadata reads the session, see app/(app)/page.tsx).
+          prefetch={scoped ? false : undefined}
         >
           {scoped ? t("seeMyGroups") : t("seeReportStatus")}
         </NextLink>
