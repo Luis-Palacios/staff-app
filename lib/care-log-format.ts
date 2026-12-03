@@ -63,11 +63,16 @@ export function formatCareWhen(
     : date;
 }
 
-/** Only call, meeting and visit have a "planned" wording (rule 6). */
+/** Only call, message, meeting and visit have a "planned" wording (rules 6 and 64). */
 export function isPlannableKind(
   kind: CareLogKind,
-): kind is "call" | "meeting" | "visit" {
-  return kind === "call" || kind === "meeting" || kind === "visit";
+): kind is "call" | "message" | "meeting" | "visit" {
+  return (
+    kind === "call" ||
+    kind === "message" ||
+    kind === "meeting" ||
+    kind === "visit"
+  );
 }
 
 /**

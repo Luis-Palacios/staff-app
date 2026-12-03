@@ -2255,6 +2255,7 @@
     },
     "titlesPlanned": {
       "call": "Llamada programada",
+      "message": "Mensaje programado",
       "meeting": "Reunión programada",
       "visit": "Visita programada"
     },
@@ -2307,12 +2308,14 @@
       "shows": "Tu calendario muestra “{title}” y un enlace de vuelta aquí. Sin notas.",
       "showsPrivate": "Tu calendario muestra “{title}”, sin nombres, y un enlace de vuelta aquí.",
       "description": "Registro de cuidado en ekklesiaio",
+      "kindMessage": "Mensaje",
       "privateTitles": {
+        "message": "Mensaje de cuidado",
         "call": "Llamada de cuidado",
         "meeting": "Reunión de cuidado",
         "visit": "Visita de cuidado"
       },
-      "planSaved": "{kind, select, call {Llamada} meeting {Reunión} other {Visita}} programada para el {when}.",
+      "planSaved": "{kind, select, call {Llamada} message {Mensaje} meeting {Reunión} other {Visita}} programada para el {when}.",
       "whenAt": "{date} a las {time}",
       "dismiss": "Cerrar"
     },

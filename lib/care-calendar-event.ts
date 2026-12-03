@@ -58,8 +58,10 @@ export function canAddToCalendar(entry: Pick<CareLogEntry, "status">): boolean {
   return entry.status === "planned";
 }
 
-/** Call 30 minutes, meeting and visit one hour (a plan has no length of its own). */
+/** Message 15 minutes, call 30, meeting and visit one hour (a plan has no length of its own). */
 function durationMinutes(kind: CalendarEntry["kind"]): number {
+  if (kind === "message") return 15;
+
   return kind === "call" ? 30 : 60;
 }
 

@@ -54,6 +54,7 @@ import {
   updateCareLogAction,
 } from "@/app/(app)/_actions/care-log-actions";
 import { formatCalendarShortWeekdayDate } from "@/lib/format-date";
+import { isPlannableKind } from "@/lib/care-log-format";
 import { normalizeText } from "@/lib/normalize-text";
 import { firstNameOf } from "@/lib/report-items";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -66,7 +67,12 @@ const KINDS: CareLogKind[] = [
   "heard",
   "note",
 ];
-const PLANNABLE: readonly CareLogKind[] = ["call", "meeting", "visit"];
+const PLANNABLE: readonly CareLogKind[] = [
+  "call",
+  "message",
+  "meeting",
+  "visit",
+];
 const MAX_PEOPLE = 10;
 const MAX_TEXT = 4000;
 const SEARCH_DELAY_MS = 250;
@@ -798,9 +804,7 @@ function FormBody({
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
               <span className="text-[15px] font-semibold text-heading">
-                {entry.kind === "call" ||
-                entry.kind === "meeting" ||
-                entry.kind === "visit"
+                {isPlannableKind(entry.kind)
                   ? t(`titlesPlanned.${entry.kind}`)
                   : t(`titles.${entry.kind}`)}
               </span>

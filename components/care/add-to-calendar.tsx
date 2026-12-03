@@ -35,7 +35,10 @@ export function useCalendarText(
   const t = useTranslations("CareLog");
 
   return {
-    kind: t(`kinds.${entry.kind}`),
+    kind:
+      entry.kind === "message"
+        ? t("calendar.kindMessage")
+        : t(`kinds.${entry.kind}`),
     privateTitle: isPlannableKind(entry.kind)
       ? t(`calendar.privateTitles.${entry.kind}`)
       : t("calendar.privateTitles.visit"),

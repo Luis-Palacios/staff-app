@@ -56,17 +56,18 @@ export async function ComingUpCard() {
   const canCreate = can(permissions, { careLog: ["create"] });
 
   function row(entry: CareLogEntry, overdue: boolean) {
-    const what = overdue
-      ? isPlannableKind(entry.kind)
-        ? t(`titlesPlanned.${entry.kind}`)
-        : t(`titles.${entry.kind}`)
-      : entry.kind === "meeting" && entry.meetingMode
-        ? t(
-            entry.meetingMode === "online"
-              ? "dashMeetingOnline"
-              : "dashMeetingInPerson",
-          )
-        : t(`kinds.${entry.kind}`);
+    const what =
+      overdue || entry.kind === "message"
+        ? isPlannableKind(entry.kind)
+          ? t(`titlesPlanned.${entry.kind}`)
+          : t(`titles.${entry.kind}`)
+        : entry.kind === "meeting" && entry.meetingMode
+          ? t(
+              entry.meetingMode === "online"
+                ? "dashMeetingOnline"
+                : "dashMeetingInPerson",
+            )
+          : t(`kinds.${entry.kind}`);
     const date = formatCalendarRowDate(entry.occurredOn, typedLocale);
     const meta = [
       date,

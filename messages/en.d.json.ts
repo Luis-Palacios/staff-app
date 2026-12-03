@@ -2258,6 +2258,7 @@ declare const messages: {
     },
     "titlesPlanned": {
       "call": "Planned call",
+      "message": "Planned message",
       "meeting": "Planned meeting",
       "visit": "Planned visit"
     },
@@ -2310,12 +2311,14 @@ declare const messages: {
       "shows": "Your calendar shows “{title}” and a link back here. No notes.",
       "showsPrivate": "Your calendar shows “{title}”, with no names, and a link back here.",
       "description": "Care log entry in ekklesiaio",
+      "kindMessage": "Message",
       "privateTitles": {
+        "message": "Care message",
         "call": "Care call",
         "meeting": "Care meeting",
         "visit": "Care visit"
       },
-      "planSaved": "{kind, select, call {Call} meeting {Meeting} other {Visit}} planned for {when}.",
+      "planSaved": "{kind, select, call {Call} message {Message} meeting {Meeting} other {Visit}} planned for {when}.",
       "whenAt": "{date} at {time}",
       "dismiss": "Close"
     },
