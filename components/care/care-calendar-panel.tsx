@@ -16,6 +16,7 @@ import { Fragment } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { AddToCalendar } from "./add-to-calendar";
+import { CareChip } from "./care-chip";
 import { CareKindIcon } from "./care-kind-icon";
 import { PanelNotes } from "./care-notes";
 import { useEntryMeta } from "./use-entry-meta";
@@ -260,14 +261,18 @@ function PanelBody({
           viewerMemberId={viewerMemberId}
         />
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-subtle">
-          <span className="inline-flex items-center gap-1 font-medium">
-            <LockClosedIcon
-              aria-hidden="true"
-              className="size-3 shrink-0"
-              strokeWidth={1.8}
-            />
-            {visibility}
-          </span>
+          {entry.careCase ? (
+            <CareChip care={entry.careCase} />
+          ) : (
+            <span className="inline-flex items-center gap-1 font-medium">
+              <LockClosedIcon
+                aria-hidden="true"
+                className="size-3 shrink-0"
+                strokeWidth={1.8}
+              />
+              {entry.visibility === null ? t("seenByCare") : visibility}
+            </span>
+          )}
           {entry.source && <SourceLine source={entry.source} />}
           <NextLink
             className="inline-flex min-h-11 items-center gap-[5px] text-[13.5px] font-semibold text-link underline decoration-gold-500 underline-offset-[3px]"

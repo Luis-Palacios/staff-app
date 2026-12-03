@@ -9,6 +9,7 @@ import { Fragment } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { AddToCalendar } from "@/components/care/add-to-calendar";
+import { CareChip } from "@/components/care/care-chip";
 import { TimelineNotes } from "@/components/care/care-notes";
 import { CareKindIcon } from "@/components/care/care-kind-icon";
 import { LogCareButton } from "@/components/care/log-care-button";
@@ -237,16 +238,22 @@ export function TimelineCareRow({
             />
           )}
           <span className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-subtle">
-            <span className="inline-flex items-center gap-1 font-medium">
-              <LockClosedIcon
-                aria-hidden="true"
-                className="size-3 shrink-0"
-                strokeWidth={1.8}
-              />
-              {entry.visibility === "private"
-                ? t("visiblePrivate")
-                : t("visibleLeaders", { name: firstNameOf(person.name) })}
-            </span>
+            {entry.careCase ? (
+              <CareChip care={entry.careCase} />
+            ) : (
+              <span className="inline-flex items-center gap-1 font-medium">
+                <LockClosedIcon
+                  aria-hidden="true"
+                  className="size-3 shrink-0"
+                  strokeWidth={1.8}
+                />
+                {entry.visibility === null
+                  ? t("seenByCare")
+                  : entry.visibility === "private"
+                    ? t("visiblePrivate")
+                    : t("visibleLeaders", { name: firstNameOf(person.name) })}
+              </span>
+            )}
             {entry.source && <SourceLine source={entry.source} />}
           </span>
           {showActions &&

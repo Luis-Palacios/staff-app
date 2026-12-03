@@ -2,6 +2,7 @@
 
 import type { CareLogEntry } from "@/api/care-log-api/types";
 import type {
+  CareLogCare,
   CareLogPerson,
   CareLogSaved,
   CareLogSourceInfo,
@@ -43,8 +44,11 @@ export function LogCareDialog({
   date,
   people,
   source,
+  care,
   onSaved,
 }: {
+  /** Inside a care (stage 9): an update with no visibility of its own. */
+  care?: CareLogCare;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Called after a save went through (the form is closed and the page is refreshing). */
@@ -84,6 +88,7 @@ export function LogCareDialog({
   return (
     <CareLogForm
       isOpen
+      care={care}
       initialDate={date}
       initialPeople={people}
       mode={target}
@@ -110,10 +115,13 @@ export function LogCareButton({
   today,
   people,
   source,
+  care,
   className,
   withIcon = false,
   returnFocusId = "timeline-title",
 }: {
+  /** Inside a care (stage 9): an update with no visibility of its own. */
+  care?: CareLogCare;
   /** The heading that gets the focus if this button is gone after the save. */
   returnFocusId?: string;
   target?: LogCareTarget;
@@ -192,6 +200,7 @@ export function LogCareButton({
         </Button>
       )}
       <LogCareDialog
+        care={care}
         open={open}
         people={people}
         source={source}

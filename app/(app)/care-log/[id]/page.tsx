@@ -20,6 +20,7 @@ import { ApiError } from "@/api/api-client";
 import { getCareLogEntry } from "@/api/care-log-api/client";
 import { getMe } from "@/api/members-api/client";
 import { AddToCalendar } from "@/components/care/add-to-calendar";
+import { CareChip } from "@/components/care/care-chip";
 import { CareKindIcon } from "@/components/care/care-kind-icon";
 import { EntryNotes } from "@/components/care/entry-notes";
 import { LogCareButton } from "@/components/care/log-care-button";
@@ -366,14 +367,27 @@ export default async function CareLogEntryPage({
             </div>
           )}
           <p className="flex flex-wrap items-center gap-x-[18px] gap-y-1.5 border-t border-separator pt-3.5 text-[13px] text-subtle">
-            <span className="inline-flex items-center gap-[5px] font-medium">
-              <LockClosedIcon
-                aria-hidden="true"
-                className="size-[13px] shrink-0"
-                strokeWidth={1.8}
-              />
-              {visibility}
-            </span>
+            {entry.careCase ? (
+              <CareChip care={entry.careCase} />
+            ) : entry.visibility !== null ? (
+              <span className="inline-flex items-center gap-[5px] font-medium">
+                <LockClosedIcon
+                  aria-hidden="true"
+                  className="size-[13px] shrink-0"
+                  strokeWidth={1.8}
+                />
+                {visibility}
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-[5px] font-medium">
+                <LockClosedIcon
+                  aria-hidden="true"
+                  className="size-[13px] shrink-0"
+                  strokeWidth={1.8}
+                />
+                {t("seenByCare")}
+              </span>
+            )}
             {entry.source && <SourceLine source={entry.source} />}
             <span>{t("entry.logged", { date: loggedDate })}</span>
             {editedDate && (

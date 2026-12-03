@@ -16,8 +16,11 @@ export function TakeCareButton({
   careId,
   variant = "secondary",
   className,
+  stay = false,
 }: {
   careId: number;
+  /** On the care's page: refresh it instead of navigating. */
+  stay?: boolean;
   variant?: "primary" | "secondary";
   className?: string;
 }) {
@@ -32,7 +35,14 @@ export function TakeCareButton({
     const result = await takeCareAction(careId);
 
     if (result.ok) {
-      startTransition(() => router.push(`/care/${careId}`));
+      // On the care's own page it stays and refreshes; from a list it opens the care.
+      startTransition(() =>
+        stay ? router.refresh() : router.push(`/care/${careId}`),
+      );
+      if (stay) {
+        setSaving(false);
+        showToast(t("detail.toast.taken"));
+      }
 
       return;
     }

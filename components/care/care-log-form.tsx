@@ -58,6 +58,7 @@ import {
   updateCareLogAction,
   updateReportCareDraftAction,
 } from "@/app/(app)/_actions/care-log-actions";
+import { addDays } from "@/lib/care-format";
 import { formatCalendarShortWeekdayDate } from "@/lib/format-date";
 import { isPlannableKind } from "@/lib/care-log-format";
 import { normalizeText } from "@/lib/normalize-text";
@@ -117,6 +118,26 @@ export interface CareLogQueue {
   draft?: ReportCareDraft;
   onQueued: (draft: ReportCareDraft) => void;
   onRemoved: (draftId: number) => void;
+}
+
+/**
+ * *Add update* inside a care (rule 9, `CareLogForm` `variant: care`): the entry has no visibility
+ * of its own, *About* is limited to the care's people (and optional), and an owner or elder sets
+ * the next check-in with the update (rule 23).
+ */
+export interface CareLogCare {
+  id: number;
+  title: string;
+  /** The care's people: the only ones *About* may name; all of them start chosen. */
+  people: CareLogPerson[];
+  /** Already translated: who can open the care ("Elders and owners"). */
+  visibilityLabel: string;
+  /** Owner or `care: all`: the form asks for the next check-in. */
+  canManage: boolean;
+  /** Urgent cares suggest the shorter check-in. */
+  urgent: boolean;
+  /** `checkInSuggestionDays` for the care's status; null once closed (no check-in then). */
+  suggestedDays: number | null;
 }
 
 type CareLogSeed = Pick<
@@ -223,8 +244,10 @@ function changedFields(
 
   if ((body.text ?? null) !== (entry.text ?? null)) changes.text = body.text;
 
-  if (body.visibility !== entry.visibility)
+  // Inside a care the body has none: the entry's audience is the care's.
+  if (body.visibility !== undefined && body.visibility !== entry.visibility) {
     changes.visibility = body.visibility;
+  }
 
   const peopleKeys = (body.people ?? []).map((p) =>
     "guestId" in p ? `guest:${p.guestId}` : `member:${p.memberId}`,
@@ -311,10 +334,13 @@ export function CareLogForm({
   initialDate,
   source,
   queue,
+  care,
   onOpenChange,
   onSaved,
 }: {
   isOpen: boolean;
+  /** Inside a care (stage 9): the care's context, see `CareLogCare`. */
+  care?: CareLogCare;
   mode: CareLogFormMode;
   /** The church's today ("YYYY-MM-DD"), the latest a done entry can be and the earliest a plan. */
   today: string;
@@ -347,6 +373,7 @@ export function CareLogForm({
           )}
         >
           <FormBody
+            care={care}
             initialDate={initialDate}
             initialPeople={initialPeople}
             isDesktop={isDesktop}
@@ -370,10 +397,12 @@ function FormBody({
   initialPeople,
   source,
   queue,
+  care,
   isDesktop,
   onClose,
   onSaved,
 }: {
+  care?: CareLogCare;
   mode: CareLogFormMode;
   today: string;
   initialDate?: string;
@@ -391,6 +420,12 @@ function FormBody({
   const entry = mode.type === "new" ? null : mode.entry;
   // What the form starts from: the entry being changed, or the queued entry a chip reopened.
   const seed: CareLogSeed | null = entry ?? queue?.draft ?? null;
+  // Inside a care an entry has no visibility of its own (rule 9), whether the form was opened in
+  // the care or on an entry that is inside one.
+  const inCare = Boolean(care) || (entry !== null && entry.visibility === null);
+  // The next check-in rides with a new update from an owner or elder (rule 23), never an edit.
+  const asksCheckIn =
+    Boolean(care?.canManage) && care?.suggestedDays != null && !editing;
   const [kind, setKind] = useState<CareLogKind>(seed?.kind ?? "call");
   const startDate = seed ? null : (initialDate ?? null);
   const [when, setWhen] = useState<"done" | "planned">(
@@ -431,7 +466,10 @@ function FormBody({
                 ]
               : [],
         )
-      : initialPeople.slice(0, MAX_PEOPLE),
+      : (care?.people ?? initialPeople).slice(0, MAX_PEOPLE),
+  );
+  const [nextCheckIn, setNextCheckIn] = useState(
+    care?.suggestedDays != null ? addDays(today, care.suggestedDays) : "",
   );
   const [others, setOthers] = useState(seed?.others ?? "");
   const [othersOpen, setOthersOpen] = useState(Boolean(seed?.others));
@@ -565,13 +603,16 @@ function FormBody({
     setAudience(null);
 
     // Without people the API answers 422; there is nothing to warn about yet.
-    if (complete || participants.length === 0 || people.length === 0) return;
+    // Inside a care people may be none (a note about the care as a whole), and who gains is judged
+    // against the care's audience (`careCaseId`, no visibility).
+    if (complete || participants.length === 0 || (people.length === 0 && !care))
+      return;
 
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       const result = await checkCareLogAudienceAction({
         people: people.map(toPersonInput),
-        visibility,
+        ...(care ? { careCaseId: care.id } : { visibility }),
         participants: participants.map((p) => p.memberId),
       });
 
@@ -582,7 +623,7 @@ function FormBody({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [complete, participants, people, visibility]);
+  }, [care, complete, participants, people, visibility]);
 
   function openPicker(which: "people" | "with") {
     setPicker(which);
@@ -629,7 +670,7 @@ function FormBody({
     const next: Partial<Record<Field, string>> = {};
 
     if (!complete) {
-      if (people.length === 0) next.people = t("errors.people");
+      if (people.length === 0 && !inCare) next.people = t("errors.people");
       if (kind === "heard" && !heardFrom.trim()) {
         next.heard = t("errors.heard_from");
       }
@@ -670,7 +711,8 @@ function FormBody({
         participants: participants.map((p) => p.memberId),
         heardFrom: kind === "heard" ? heardFrom.trim() : null,
         text: text.trim() || null,
-        visibility,
+        // Inside a care the API refuses a visibility (422), so it isn't sent.
+        visibility: inCare ? undefined : visibility,
       };
 
       if (editing && entry) {
@@ -722,6 +764,8 @@ function FormBody({
         ...body,
         status: planned ? "planned" : "done",
         source: source?.input ?? null,
+        ...(care ? { careCaseId: care.id } : {}),
+        ...(asksCheckIn && nextCheckIn ? { nextCheckInOn: nextCheckIn } : {}),
       });
 
       if (result.ok) onSaved(planned ? "planned" : "logged", result.value);
@@ -767,13 +811,15 @@ function FormBody({
     ? t("titleComplete")
     : editing
       ? t("titleEdit")
-      : planned
-        ? nameForText
-          ? t("titlePlanFor", { name: nameForText })
-          : t("titlePlan")
-        : nameForText
-          ? t("titleLogFor", { name: nameForText })
-          : t("titleLog");
+      : care
+        ? t("titleCare")
+        : planned
+          ? nameForText
+            ? t("titlePlanFor", { name: nameForText })
+            : t("titlePlan")
+          : nameForText
+            ? t("titleLogFor", { name: nameForText })
+            : t("titleLog");
   const textLabel = complete
     ? t("textComplete")
     : planned
@@ -852,7 +898,7 @@ function FormBody({
     <div className="flex items-start gap-3 px-4 pb-2 pt-4 md:px-6 md:pt-[22px]">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-xs font-semibold uppercase tracking-[0.08em] text-eyebrow">
-          {t("eyebrow")}
+          {care ? care.title : t("eyebrow")}
         </span>
         <Modal.Heading className="font-display text-2xl font-medium leading-[1.15] text-heading md:text-[28px]">
           {title}
@@ -1119,7 +1165,32 @@ function FormBody({
                     }
                   />
                 ))}
-                {people.length < MAX_PEOPLE && (
+                {/* Inside a care *About* is limited to its people: put back one that was taken off. */}
+                {care &&
+                  care.people
+                    .filter(
+                      (person) =>
+                        !people.some((p) => personKey(p) === personKey(person)),
+                    )
+                    .map((person) => (
+                      <button
+                        key={personKey(person)}
+                        aria-label={t("addCarePerson", { name: person.name })}
+                        className={addChipClass}
+                        type="button"
+                        onClick={() =>
+                          setPeople((current) => [...current, person])
+                        }
+                      >
+                        <PlusIcon
+                          aria-hidden="true"
+                          className="size-[15px]"
+                          strokeWidth={2}
+                        />
+                        {person.name}
+                      </button>
+                    ))}
+                {!care && people.length < MAX_PEOPLE && (
                   <button
                     ref={addPeopleButton}
                     className={addChipClass}
@@ -1330,7 +1401,39 @@ function FormBody({
           </div>
         )}
 
-        {!complete && (
+        {care && !complete && (
+          <>
+            {asksCheckIn && care.suggestedDays != null && (
+              <div className="flex flex-col gap-1.5">
+                <CareDatePicker
+                  label={t("nextCheck")}
+                  min={today}
+                  value={nextCheckIn}
+                  onChange={setNextCheckIn}
+                />
+                <p className="text-[13px] text-muted">
+                  {t(care.urgent ? "nextHintUrgent" : "nextHint", {
+                    date: formatCalendarShortWeekdayDate(
+                      addDays(today, care.suggestedDays),
+                      locale,
+                    ),
+                    days: care.suggestedDays,
+                  })}
+                </p>
+              </div>
+            )}
+            <p className="flex items-center gap-2 text-[13.5px] text-muted">
+              <LockClosedIcon
+                aria-hidden="true"
+                className="size-3.5 shrink-0"
+                strokeWidth={1.8}
+              />
+              {t("careSeen", { who: care.visibilityLabel })}
+            </p>
+          </>
+        )}
+
+        {!complete && !inCare && (
           <fieldset className="flex flex-col gap-2">
             <legend className="pb-2.5 text-sm font-semibold text-heading">
               {t("visQ")}
@@ -1419,13 +1522,15 @@ function FormBody({
               className="size-3.5 shrink-0"
               strokeWidth={1.8}
             />
-            {entry.visibility === "private"
-              ? t("seenByPrivate")
-              : entry.people.length === 1
-                ? t("seenByLeaders", {
-                    name: firstNameOf(entry.people[0].name),
-                  })
-                : t("seenByLeadersMany")}
+            {entry.visibility === null
+              ? t("seenByCare")
+              : entry.visibility === "private"
+                ? t("seenByPrivate")
+                : entry.people.length === 1
+                  ? t("seenByLeaders", {
+                      name: firstNameOf(entry.people[0].name),
+                    })
+                  : t("seenByLeadersMany")}
           </p>
         )}
       </div>
@@ -1467,9 +1572,11 @@ function FormBody({
         >
           {queue
             ? t("fromReport.save")
-            : planned && !complete
-              ? t("savePlan")
-              : t("save")}
+            : care && !complete && !editing && !planned
+              ? t("saveCare")
+              : planned && !complete
+                ? t("savePlan")
+                : t("save")}
         </Button>
       </div>
     </>

@@ -110,7 +110,7 @@ progress log below.
 | **Part 2, branch `feature/care`** (care; spec rules 3, 8, 9, 11, 13, 14–40, 47–72 where Part 2 touches them) | | |
 | 0. Handoff (Part 2 brought up to date with the spec and the API) | ✅ | the commit "Update the care Part 2 handoff" |
 | 7. API types (`api/care-cases-api/`), the care log types' Part 2 changes, client, server actions, `Care` error messages | ✅ | `a66016a` |
-| 8. The Care page (tabs, filters, rows, *For prayer*, the *Calendar* tab) and the sidebar's *Care* item with its badge | ⬜ | |
+| 8. The Care page (tabs, filters, rows, *For prayer*, the *Calendar* tab) and the sidebar's *Care* item with its badge | ✅ | `ab1a1c5` |
 | 9. A care's page (stream, owners, check-in, *Add update*, *Take it*, *Close*, *Reopen*) and "Care: {title}" on the calendar panel and the entry page | ⬜ | |
 | 10. *Start care*, *Edit care*, *Add to care* and the care menu on every source | ⬜ | |
 | 11. *Care needing attention* on the dashboards, *Care started* on the timeline, "Care: {title}" chips | ⬜ | |
@@ -1164,6 +1164,24 @@ an elder, a leader with a care and a leader without.
   `/care/{id}`, which stage 9 builds). A closed row's pill says "Closed {date}" with the date of its
   `lastActivityAt` (the list row has no `closedAt`). A row's last update with no text (an event) reads
   as a short sentence from the event kind (`Care.last.event.*`, not on a board).
+- *(Part 2, stage 9)* **Files:** `app/(app)/care/[id]/page.tsx` and `_components/{care-actions-bar,care-stream,owners-card,mark-care-read}.tsx`;
+  `components/care/care-chip.tsx` ("Care: {title}", a link to the care). The care log form takes a
+  `care` prop (`CareLogCare`): inside a care it has no visibility section, *About* is limited to the care's
+  people, an owner or elder gets a *Next check-in* picker (suggested from `checkInSuggestionDays`, the
+  `urgent` value for an urgent care), and it sends `careCaseId` (and `nextCheckInOn`), never `visibility`.
+  The With audience warning checks against the care (`careCaseId`). An entry already inside a care
+  (`visibility: null`) edits and completes the same way.
+- *(Part 2, stage 9)* **Deviations:** the board's status pill menu is a button (*Mark as monitoring* /
+  *Mark as open*) in the actions bar, next to *Close care*. The board's "Next check-in set to {date}" line
+  under an entry has no data in the API and is skipped (the care's own check-in is in the aside). The
+  stream's events read as sentences built from `kind` + `data` (`Care.detail.event.*`; a system event
+  says "The system"). The *New since you last looked* divider uses `lastReadAt`; the page is not
+  refreshed after `mark-read`, so the divider stays for that visit. Every link of the care shows as a
+  source line under *What's going on*, not only the one it started from. The unread dot and sidebar badge
+  catch up on the next navigation. A care's page needs `care: view`; *Add update* needs `care: update`.
+- *(Part 2, stage 9)* **Nullable visibility:** the entry page, the calendar panel and the timeline row show
+  "Care: {title}" in place of the lock line when the viewer can open the care, and "Seen by whoever can open
+  its care." when they can't (`CareLog.seenByCare`), never "leaders".
 
 ## Copy (Part 2)
 

@@ -32,6 +32,14 @@ export function careRowPeople(row: Pick<CareCaseRow, "people">): string[] {
   return row.people.map((person) => person.name);
 }
 
+/** "2026-10-15" plus `days` church days, as a church date ("YYYY-MM-DD"), with no time zone in play. */
+export function addDays(date: string, days: number): string {
+  const [year, month, day] = date.split("-").map(Number);
+  const moved = new Date(Date.UTC(year, month - 1, day + days));
+
+  return moved.toISOString().slice(0, 10);
+}
+
 /** The initials on a row's avatar: the first person's. */
 export function careRowInitials(row: Pick<CareCaseRow, "people">): string {
   return initialsOf(row.people[0]?.name ?? "");
