@@ -43,6 +43,29 @@ next one starts.
 | 1. Report status moves to `/dashboard/reports` (rules 1–4, 10–12) | ✅ | `4001048` |
 | 2. For you at `/` (rules 5–9) | ✅ | `50a9798` |
 
+### Browser checks
+
+December 3, 2026, local stack, signed in as admin, at `d873eae` (browser-verifier):
+
+| # | Check | Result |
+| --- | --- | --- |
+| 1 | Menu: For you · Report status · Prayer & follow-up · Applications & access (en/es), one active item per page | PASS |
+| 2 | Tab titles *For you* / *Para ti*, *Report status* | PASS |
+| 3 | For you header: date eyebrow, greeting, description (en/es) | PASS |
+| 4 | Week line text (en/es), bold counts, link; counts match Report status (1 of 7 reported · 2 due · 3 need follow-up) | PASS at desktop width |
+| 5 | Blocks: Waiting for your reply, Coming up; no My groups (admin leads none), no Needs follow-up or week table | PASS |
+| 6 | Empty state | SKIPPED (blocks present; confirmed not shown) |
+| 7 | Report status: breadcrumbs, title, no greeting, Needs follow-up + week only; stepper URLs; `?week=garbage` → current week | PASS |
+| 8 | Church-wide no meeting → *No meeting this week for any group.*; undone afterwards | PASS |
+| 9 | `/?week=2026-11-15` and `/?week=` redirect to `/dashboard/reports?week=…` | PASS |
+| 10 | Prayer & follow-up links to `/dashboard/reports[?week=]` | PASS |
+| 11 | Dark + es: readable, no horizontal scroll | PASS at desktop width |
+| 12 | Console errors, failed requests | PASS (none) |
+
+Not covered: 390 and 1024 px (the Chrome window didn't resize; the week line's full-width
+layout below `md` is checked only in code review), leader / deacon / plain-user views, the empty
+state (needs an account with nothing waiting and no plans).
+
 ### Decisions and deviations
 
 - **Stage 1, `/` keeps the old page**: `ReportStatusDashboard` has a temporary `landing` prop
