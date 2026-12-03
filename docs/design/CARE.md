@@ -107,12 +107,13 @@ progress log below.
 | Review fixes (Part 1d): refused-entry fallback, queue read errors and merge, 44 px targets, *Log care* without a linked member, parallel report reads, empty-section hint, droppable wording, Spanish tip | ✅ | the commit "fix(care-log): Part 1d review notes" |
 | PR review fixes (#121): "Mensaje programado" in the plan toast, *See them* only when the section is on the page, a refused entry whose row left the roster goes to the footer, `isPlannableKind` on chips, reduced motion when scrolling to a refused chip | ✅ | the commit "fix(care-log): #121 review notes" |
 | 1d.5 Design review fixes (Part 1d) | ✅ (browser pass, no fixes needed: see *Browser checks (Part 1d)*) | the commit "docs(care): Part 1d browser checks" |
-| **Part 2, branch `feature/care`** | | |
-| 7. API types, client and server actions (care) | ⬜ | |
-| 8. The Care page and the sidebar item | ⬜ | |
-| 9. A care's page | ⬜ | |
-| 10. *Start care*, *Edit care*, *Add to care* and the care menu | ⬜ | |
-| 11. *Care needing attention*, *Care started*, "In care", linked-care chips | ⬜ | |
+| **Part 2, branch `feature/care`** (care; spec rules 3, 8, 9, 11, 13, 14–40, 47–72 where Part 2 touches them) | | |
+| 0. Handoff (Part 2 brought up to date with the spec and the API) | ✅ | the commit "Update the care Part 2 handoff" |
+| 7. API types (`api/care-cases-api/`), the care log types' Part 2 changes, client, server actions, `Care` error messages | ⬜ | |
+| 8. The Care page (tabs, filters, rows, *For prayer*, the *Calendar* tab) and the sidebar's *Care* item with its badge | ⬜ | |
+| 9. A care's page (stream, owners, check-in, *Add update*, *Take it*, *Close*, *Reopen*) and "Care: {title}" on the calendar panel and the entry page | ⬜ | |
+| 10. *Start care*, *Edit care*, *Add to care* and the care menu on every source | ⬜ | |
+| 11. *Care needing attention* on the dashboards, *Care started* on the timeline, "Care: {title}" chips | ⬜ | |
 | 12. Design review fixes (Part 2) | ⬜ | |
 
 ### Browser checks (Part 1)
@@ -401,27 +402,39 @@ All hand-written types in `api/members-api/` (no generator), mirroring the API h
 `GET|PATCH|DELETE /care-log/{id}`, `POST /care-log/{id}/complete`, `POST /care-log/{id}/cancel`,
 `GET /care-log/coming-up`; timeline entries of kind `careLog` and `counts.careLog`.
 
-**Part 2** (`care` permission): `GET /care-cases` (`tab`, `mine`, `urgent`, `groupId`, `page`),
-`GET /care-cases/counts`, `GET /care-cases/prayer-summaries`, `POST /care-cases`,
-`GET|PATCH /care-cases/{id}`, `POST /care-cases/{id}/status|take|owners|read|links`,
-`DELETE /care-cases/{id}/owners/{memberId}` and `…/links/{linkId}`,
-`GET /care-cases/{id}/move-preview`, `GET /care-cases/linked?reportIds=`,
-`GET /care-cases/owner-options?q=`; timeline entries of kind `care`, `counts.care`, and
-`careCase` on care log entries inside a care.
+**Part 2** (`care` permission; the shapes are in `membership-management/docs/CARE-API-HANDOFF.md`,
+"For the other repos" and "Part 2 decisions" 1–28, which win over this file; the spec's sketch
+differs in the names below): `GET /care-cases?tab=attention|open|unread|closed&mine=&urgent=&groupId=&page=&pageSize=`
+(there is **no** `tab=prayer` and no `group`), `GET /care-cases/counts`,
+`GET /care-cases/prayer-summaries`, `POST /care-cases`, `GET|PATCH /care-cases/{id}`,
+`POST /care-cases/{id}/status|take|owners|read|links`, `DELETE /care-cases/{id}/owners/{memberId}` and
+`…/links/{linkId}`, `GET /care-cases/move-preview?entryId=&careCaseId=` (or `&visibility=` when the
+care doesn't exist yet; **not** under `{id}`), `GET /care-cases/linked?reportIds=`,
+`GET /care-cases/owner-options?q=`; timeline items of kind `care` and `counts.care`; `careCase`
+(`{id, title, status}` or null) on every care log entry; `POST /care-log` accepts `careCaseId` and a
+manager's `nextCheckInOn` and answers `CareLogCreated` (the entry plus `nextCheckInOn`,
+`checkInMoved`); `POST /care-log/audience` accepts `careCaseId`. A care's visibility is
+`private | peoplesLeaders | allLeaders`, an entry's is `leaders | private | null` (null inside a
+care), event kinds are camelCase. Types are hand-written in **`api/care-cases-api/`**
+(`types.ts`, `client.ts`), like `api/care-log-api/`, not in `members-api/`.
 
-**Errors** (status + `code` → message key):
+**Errors** (status + `code` → message key; **always the `code`**, never a phrase of `detail`):
 
 | Status · code | When | Key |
 | --- | --- | --- |
 | 409 `link` | no linked member | `CareLog.errors.link` |
 | 422 `kind_status`, `date`, `text`, `people` | form validation | `CareLog.errors.*` |
-| 403 `author` | edit, delete, complete or cancel someone else's entry | `CareLog.errors.author` |
-| 422 `visibility` | *Start care* without choosing who can see it | `Care.errors.visibility` |
-| 422 `check_in` | check-in missing or in the past | `Care.errors.checkIn` |
+| 403 `author` | edit, delete, complete or cancel someone else's entry; moving an entry that isn't yours | `CareLog.errors.author` |
+| 422 `visibility` | *Start care* without choosing who can see it; `visibility` on an entry inside a care | `Care.errors.visibility` |
+| 422 `check_in` | check-in missing or in the past; a date on a closed care | `Care.errors.checkIn` |
 | 422 `closing_note` | closing without a note | `Care.errors.closingNote` |
-| 403 `owner` | an owner-only action by someone else | `Care.errors.owner` |
+| 403 `owner` | a manager-only action by someone else (also a non-manager's `nextCheckInOn`) | `Care.errors.owner` |
+| 403 `care_update` | no `care: update` | `Care.errors.careUpdate` |
 | 409 `has_owner` | *Take it* after someone else took it | `Care.errors.hasOwner` (then refresh) |
-| 422 `owner` | adding an owner without `care: view` | `Care.errors.ownerPermission` |
+| 409 `already_owner`, `already_linked`, `closed`, `in_care` | the state moved on | `Care.errors.*` (then refresh) |
+| 422 `owner` | an owner without `care: view`, or one of the care's own people (rule 43) | `Care.errors.ownerPermission` |
+| 422 `people`, `title`, `description`, `others`, `prayer_summary`, `urgent`, `status`, `source`, `care_case` | form validation | `Care.errors.*` |
+| 503 `owners_unavailable` | the owner picker or adding an owner can't be checked | `Care.errors.ownersUnavailable` |
 | 404 | anything outside what you can open | the page's `notFound()` |
 
 ---
@@ -945,54 +958,129 @@ Use ICU plurals for {n} ("1 care entry" / "1 registro de cuidado").
 
 ---
 
-# Part 2 (branch `care`)
+# Part 2 (branch `feature/care`)
+
+<!-- Decisions and deviations (Part 2) sit at the end of this section, before *Copy*. -->
+
+Spec: `../docs/specs/care.md` rules 14–40, and where Part 2 touches them rules 3, 8, 9, 11, 13, 47–58
+(the calendar and the entry page), 59–63 (notes) and 64–72 (the report editor and report page). API:
+`membership-management/docs/CARE-API-HANDOFF.md`, *Part 2 decisions* 1–28 and "Part 2 (care), for
+staff-app" (membership-management #85, on `main`; the contract is fixed and wins over the spec's
+sketch: `prayer-summaries`, `groupId`, `move-preview?entryId=`, camelCase kinds). auth-server's `care`
+permission (`all`, `view`, `create`, `update`) is on `main`: admins and elders have all four, leaders
+and deacons `view`, `create`, `update`. It arrives in the session `permissions` and the JWT `perms`
+on the next request, so nobody signs in again. Seeded cares: Marisol (urgent, overdue, private),
+Lucía (due today), Carmen (no owner), José (all leaders), the Rojas family (monitoring), Teresa
+(closed). Boards (page **Care**, Part 2 rows): `CareList` + `-Open`, `-Leader`, `-Prayer-Leader`,
+`-Empty`, `-Phone-Dark-ES`; `Sidebar-Care`; `CareDetail` + `-Update`, `-Lucia-Leader`,
+`-NeedsOwner`, `-Close`, `-Closed`, `-Phone-Dark-ES`; `CareLogForm` (`variant: care`);
+`StartCareForm` + `StartCare-Blank`, `-FromFollowUp`, `-Leader-NoOwner`, `-Leader-Private`,
+`-FromCareLog`, `-Edit`, `-Phone-Dark-ES`; `AddToCareDialog` + `AddToCare`, `AddToCare-Entry`;
+`CareMenu`; `LeaderDashboard-Elder-CareFull`, `LeaderDashboard-CareFull`;
+`MemberDetail-Timeline-CareFull`, `PersonTimeline-CareFull-Leader`. The canvas mirror is
+`design-canvas/project/*.dc.html` (read-only for this work). The write-up of this section was
+brought up to date on December 3, 2026 (it was first written on November 6, before Parts 1b to 1d
+and the For you split); where it differs from the first text, this one wins.
+
+**The care log's Part 2 changes** (`api/care-log-api/`): `CareLogEntry` gains `careCase: {id, title,
+status} | null` (only when the viewer can open the care, so a participant who can't sees no mention
+of it, rules 19 and 37) and `visibility` becomes `"leaders" | "private" | null` (null inside a
+care). `CareLogCreateInput` gains `careCaseId` and `nextCheckInOn`; `visibility` is **omitted** with
+`careCaseId` (422 `visibility`); `POST /care-log` answers `CareLogCreated` (the entry plus
+`nextCheckInOn` and `checkInMoved`); `CareLogAudienceInput` gains `careCaseId` (and `people` may be
+`[]`, `visibility` is ignored then). Queued entries (Part 1d) never go into a care (422
+`care_case`), so the report editor's queue is unchanged.
 
 ## Stage 7: API types, client and server actions (care)
 
-Types, client functions and server actions for the Part 2 routes. Actions check `care: view`,
-`care: create` or `care: update` before calling the API; owner-only actions rely on the API's 403.
+- `api/care-cases-api/types.ts` and `client.ts`: `CareCaseDetail` (people, owners, `prayerSummary`,
+  `links` with their `source`, `stream` as `entry` / `entryDeleted` / `event`, `unread`, `canManage`,
+  `canUpdate`, `canTake`, `canOpen`, `checkInSuggestionDays`), `CareCaseRow`, the counts, prayer
+  summaries, owner options, linked lookups, the move preview, the create / patch / status inputs, the
+  `Source` union (which adds `{kind: "careLogEntry", entryId}`), the event `data` shapes, and the
+  error codes. The client mirrors every route; mutating routes return the whole detail.
+- The care log's types and client change as above. Nullable `visibility` ripples to the timeline row,
+  the entry page and the calendar panel: wherever the lock line reads `visibility`, an entry inside a
+  care shows its care instead (stage 9, rule 9).
+- `app/(app)/_actions/care-actions.ts`: one action per write (start, edit, status, take, add / remove
+  owner, mark read, link, unlink, move preview, owner options, list for *Add to care*), each checking
+  the permission first with `forbiddenUnless` (`care: create` to start, `care: update` for every other
+  write, `care: view` for reads; owner-only rules rely on the API's 403 `owner`) and mapping the
+  **`code`** to a `Care.errors.*` message through the same `failure` pattern as the care log's
+  actions. `createCareLogAction` / `checkCareLogAudienceAction` need no change beyond the types
+  (the permission for an entry inside a care is `careLog: create` plus `care: update`, the API
+  checks it).
+- `Care` and the Part 2 `CareLog` messages (en and es) and the parity; `Care` joins
+  `CLIENT_NAMESPACES` when a client component uses it.
 
 ## Stage 8: the Care page and the sidebar item
 
-**Files:** `app/(app)/care/page.tsx`, `_components/*`, `config/site.ts`, the sidebar. Boards:
-`CareList*`, `Sidebar-Care`.
-- Sidebar: **Care** / *Acompañamientos* after *Conversations*, for `care: view`, with `CareIcon` and
-  a gold badge from `GET /care-cases/counts` → `badge`. The page makes the same check
-  (`notFound()` otherwise).
-- Header: eyebrow *People we're walking with*, title *Care*, a sub line per role, and **Start
-  care**.
+**Files:** `app/(app)/care/page.tsx`, `app/(app)/care/_components/*`, `app/(app)/care/calendar/page.tsx`
+(gains the tab strip), `config/site.ts`, `components/sidebar.tsx`. Boards: `CareList*`,
+`Sidebar-Care`.
+- **Sidebar:** the *Care* item (`care: view`, `CareIcon`) **replaces** *Care calendar* (the
+  `careCalendar` nav key, icon and `Nav` message go; `Nav.care` comes) after *Conversations*, at
+  `/care`, with a gold badge from `GET /care-cases/counts` → `badge` (rule 39; a leader's counts
+  only their own overdue or due cares). The calendar keeps its page check, `careLog: view`. A user
+  with `careLog: view` but not `care: view` (none exists today: every role with one has the other)
+  has no sidebar item, and reaches `/care/calendar` only by link; there the tab strip shows
+  *Calendar* alone and `/care` is `notFound()`. Not worth more until a role splits them.
+- **The Calendar tab (rule 55):** the Care page has a tab strip *Needs attention · Open · Unread · For
+  prayer · Closed · Calendar*. The five care tabs are `/care?tab=` (state in the URL, default
+  `attention`); *Calendar* is a link tab to **`/care/calendar`**, the existing route and page, with
+  its own `?view=&month=&filter=&group=&kind=` params untouched. Both pages render the same strip
+  (`CareTabs`, one server component: counts from one `getCareCounts`; *Calendar* is last and has
+  no count; it shows only with `careLog: view`, the five tabs only with `care: view`). The calendar
+  page keeps its own header and filters below the strip, and the *Log care* button.
+- Header: eyebrow *People we're walking with*, title *Care*, a sub line per role, **Start care**
+  (`care: create`).
 - Tabs with counts (`StatusTabs`): *Needs attention* (gold count when > 0), *Open*, *Unread*, *For
-  prayer*, *Closed*. The tab is in the URL (`?tab=`).
-- Filters: *All / Mine*, *Urgent only*, group select. Hidden on *For prayer*. A one-line hint under
-  the filters on *Needs attention*, *Unread* and *For prayer*.
+  prayer*, *Closed*.
+- Filters (`mine`, `urgent`, `groupId`, `page` in the URL): *All / Mine*, *Urgent only*, group select
+  (the same picker as the calendar's: all open groups for `care: all`, the viewer's own otherwise).
+  Hidden on *For prayer*. A one-line hint under the filters on *Needs attention*, *Unread* and *For
+  prayer*.
 - Rows: initials avatar with the unread dot; title (bold when unread); *Urgent*; status; people ·
   groups · who can see it; the latest update clamped to two lines; on the right the check-in pill
   (overdue red, due amber, later neutral, closed green) and the owners, or *Needs an owner* with
-  **Take it** (posts `take`, then opens the care). Phones stack the right column under the text.
+  **Take it** (posts `take`, then opens the care; hidden when `canTake` can't be known from a row:
+  the row has none, so the button shows for `care: update` and a refused 422 `owner` or 409
+  `has_owner` says so and refreshes). Phones stack the right column under the text.
 - *For prayer*: cards with the summary in the serif face, "Shared by … · date", and *Open: {title}*
   only when the API returns the care.
 - Empty states per tab (the `CareList-Empty` board for *Needs attention*). Skeleton while loading.
 
 ## Stage 9: a care's page
 
-**Files:** `app/(app)/care/[id]/page.tsx`, `_components/*`. Boards: `CareDetail*`.
+**Files:** `app/(app)/care/[id]/page.tsx`, `app/(app)/care/_components/*`. Boards: `CareDetail*`.
 - Back link to *Care*. Header: status pill (a menu to switch *Open* ↔ *Monitoring* for managers; not
   drawn, use the existing menu pattern), *Urgent*, who can see it, title, people chips (to their
   Timeline), *Also: …* for others.
 - Actions: **Add update** (primary; secondary when nobody owns it), **Close care** and *Edit care*
-  for managers (`canManage`), **Take it** (primary) when nobody owns it, **Reopen** when closed.
+  for managers (`canManage`), **Take it** (primary) when `canTake`, **Reopen** when closed.
 - Banners: overdue (danger), due today (warning) for managers; *Needs an owner* for everyone; closed
   with the closing note (success).
 - *What's going on* card (description, who started it, from what, the source link); the prayer
-  summary card when there is one; **Updates**: entries (as on the timeline, with *Planned*) and
-  events (small dotted lines on a tinted row), newest first, with a *New since you last looked*
-  divider for unread. Opening the page posts `read` (explicit, not on GET).
+  summary card when there is one; **Updates**: entries (as on the timeline, with *Planned*),
+  `entryDeleted` stubs ("Entry deleted · date") and events (small dotted lines on a tinted row,
+  written from the event `data` and the snapshot names), newest first, with a *New since you last
+  looked* divider for unread. Opening the page posts `read` (explicit, not on GET; it doesn't need a
+  linked member).
 - Details column (`aside`): next check-in pill and hint, owners (avatar, name, role) with *Add
   owner* (the owner picker, stage 10), who can see it with its description, about.
-- **Add update**: the stage 2 form with `variant=care`: the care's title as the eyebrow, no visibility
-  section (a "Seen by whoever can open this care" line instead), people optional, and for managers a
-  **Next check-in** box pre-filled from `checkInSuggestionDays`. Others' updates never move the date.
-- **Close care**: dialog with a required closing note; then the closed state.
+- **Add update**: the stage 2 form with `variant=care` (`careCaseId` set, **no `visibility` in the
+  body**): the care's title as the eyebrow, no visibility section (a "Seen by whoever can open this
+  care" line instead), people optional and limited to the care's (prefilled with all of them), and
+  for managers a **Next check-in** box pre-filled from `checkInSuggestionDays`. Others' updates never
+  move the date. The *With* audience warning asks `POST /care-log/audience` with `careCaseId`.
+  After saving, the response's `checkInMoved` / `nextCheckInOn` update the details column.
+- **Close care**: dialog with a required closing note; then the closed state. Reopening asks for a
+  new check-in date (suggested from the status).
+- **Entries inside a care elsewhere (rule 55):** the calendar panel and the entry page
+  (`app/(app)/care-log/[id]`) show "Care: {title}" (`CareIcon`, links to `/care/{id}`) from
+  `careCase` when present, and in place of the lock line (the entry's `visibility` is null). Entries
+  inside a care keep *Edit*, notes and *Record how it went* unchanged (author or participant); an
+  *Edit* inside a care has no visibility section.
 - Phones: one column, details after the stream, actions full width.
 
 ## Stage 10: *Start care*, *Edit care*, *Add to care* and the care menu
@@ -1003,30 +1091,61 @@ Boards: `StartCareForm`, `StartCare-*`, `AddToCareDialog`, `AddToCare*`, `CareMe
   source); **Who can see it** with three radio cards and **nothing selected** (hint "Required.
   Nothing is chosen for you." in warning color until one is picked); *Owners* (*I'll own it*
   checkbox, other owners from `owner-options`, *Add owner*, and a hint that changes when there's no
-  owner or when picking an owner grants access); *Urgent*; *Next check-in* (suggested 3 / 14 days);
-  *+ Share a line with all leaders for prayer* opening the prayer summary field.
+  owner or when picking an owner grants access); *Urgent*; *Next check-in* (suggested 3 / 14 days
+  from the constants the API sends on a detail; before there is a detail, the form's own `3 / 14`
+  matches `checkInSuggestionDays`, noted in the code); *+ Share a line with all leaders for prayer*
+  opening the prayer summary field. An owner who is one of the care's people is refused (rule 43,
+  422 `owner`), so the picker and *I'll own it* leave them out when they are among *About*.
 - Warnings: a leader choosing *Elders and owners* without owning it (`StartCare-Leader-Private`); an
-  entry moving in, with the narrowing or widening from `move-preview` (`StartCare-FromCareLog`).
-- **Edit care**: the same form, prefilled, *Save changes*.
-- **Add to care**: search, "About {name}" first, then other open cares you can update; the moving
-  note for entries.
-- The ⋯ menu from stage 4 gains **Start care** (with `CareIcon`) and **Add to care…**; the timeline's
-  care log rows get them too.
+  entry moving in, with the narrowing or widening from `GET /care-cases/move-preview?entryId=` plus
+  `visibility` (starting) or `careCaseId` (adding).
+- **Edit care**: the same form, prefilled, *Save changes* (title, description, people, others,
+  visibility, urgent, prayer summary; no check-in, no status).
+- **Add to care**: search, "About {name}" first, then other open cares you can update (the list
+  route, tab *open*, `care: update`); the moving note for entries. Linking a source is `links`; an
+  entry moves in with `{kind: "careLogEntry", entryId}`.
+- **The care menu** (`components/care/care-menu.tsx`, today only *Log care*) gains **Start care**
+  (`CareIcon`; `care: create`) and **Add to care…** (`care: update`) on: report attendance rows,
+  report section items (per section, as *Log care* is), the conversation panel, Prayer & follow-up
+  entries, the timeline's `careLog` rows and the entry page (entries only; an entry already inside a
+  care shows "Care: {title}" instead and neither item, 409 `in_care`). **Queued draft entries
+  (Part 1d) never go into a care**: the report editor's chips and *Log care* are untouched, and the
+  editor's rows get no *Start care* (the draft's source has no page yet; rule 34 starts from Report
+  detail). Part 1d's *Care from this report* rows get the entry's care chip when `careCase` is set.
 
-## Stage 11: *Care needing attention*, *Care started*, "In care", linked-care chips
+## Stage 11: *Care needing attention*, *Care started*, "Care: {title}" chips
 
 Boards: `LeaderDashboard-*-CareFull`, `MemberDetail-Timeline-CareFull`, `PersonTimeline-CareFull-Leader`,
 `CareMenu`.
-- Dashboards: **Care needing attention** at the top (above *Waiting for your reply*): gold count, *All
-  care* link, up to 3 rows (title, people · group, pills). Hidden when empty. *Coming up* stays below.
-- Timeline: a `care` row (*Care started*, filled hands tile, owners, *Open care*), and "In care:
-  {title}" links on entries inside a care. The *Care* chip counts both.
-- Linked-care chips ("Care: {title}", `CareIcon`) on report rows, items, the conversation panel and
-  Prayer & follow-up, from `GET /care-cases/linked`. Nothing for cares you can't open.
+- **Dashboards:** *Care needing attention* sits above *Waiting for your reply* on **both** the leader
+  dashboard (`leader-dashboard.tsx`) and the elder **For you** page (`for-you-dashboard.tsx`), a
+  server component reading `GET /care-cases?tab=attention&page=1&pageSize=3` and the counts: gold
+  count, *All care* link to `/care`, up to 3 rows (title, people · group, pills). Hidden when empty,
+  when `care: view` is missing or the read fails. *Coming up* stays below.
+- **Timeline:** a `care` row (*Care started* / *Care closed*, filled hands tile, owners, *Open care*,
+  linking to `/care/{id}`), and entries inside a care show "Care: {title}" (`careCase`). The *Care*
+  chip counts `counts.careLog + counts.care`.
+- **Linked-care chips** ("Care: {title}", `CareIcon`) on report attendance rows and section items
+  (`GET /care-cases/linked?reportIds=` for the report's id, matched on `anchor`), the conversation
+  panel and Prayer & follow-up. Nothing for cares you can't open or links whose source you can't.
 
 ## Stage 12: design review fixes (Part 2)
 
-Run the checklist below against the Part 2 boards; record findings here.
+Run the checklist below against the Part 2 boards; record findings here and in *Browser checks
+(Part 2)*. The browser pass runs as `/browser-check` after stage 12, against the seeded cares and as
+an elder, a leader with a care and a leader without.
+
+## Decisions and deviations (Part 2)
+
+- *(Part 2)* **Files** and decisions are added here as each stage lands. Already decided: the Calendar
+  tab and the sidebar are as in stage 8; the Care item needs `care: view`, the calendar `careLog:
+  view`; `/care` redirects nothing and has no default role-based tab.
+
+## Copy (Part 2)
+
+The boards hold every string in en and es; the keys are copied from them, listed by stage as they
+land. Not on a board and written here: the *Calendar* tab ("Calendar" / "Calendario"), the
+`Care.errors.*` messages for the API codes above, and the "Care: {title}" chip text.
 
 ## Copy
 
