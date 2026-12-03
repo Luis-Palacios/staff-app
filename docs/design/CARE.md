@@ -115,7 +115,7 @@ progress log below.
 | 10. *Start care*, *Edit care*, *Add to care* and the care menu on every source | ✅ | `32a31f5` |
 | 11. *Care needing attention* on the dashboards, *Care started* on the timeline, "Care: {title}" chips | ✅ | `ed2a627` |
 | 12. Design review fixes (Part 2) | ✅ | `da54315` |
-| Review fixes (Part 2): no audience for a care you can't open, cancelled entries in the stream, `canOpen: false` after writes, the status switch asks for a check-in, one banner (the board's `bannerKey`), board copy, entry moves for `careLog: all`, sources named in events, 4000-char closing note, *Start care* only on an attendance row with an observation, layout refresh, `people` 422, nits | ⬜ | the commit "Address the care Part 2 review notes" |
+| Review fixes (Part 2): no audience for a care you can't open, cancelled entries in the stream, `canOpen: false` after writes, the status switch asks for a check-in, one banner (the board's `bannerKey`), board copy, entry moves for `careLog: all`, sources named in events, 4000-char closing note, *Start care* only on an attendance row with an observation, layout refresh, `people` 422, nits | ✅ | `15eb7da` |
 
 ### Browser checks (Part 1)
 
