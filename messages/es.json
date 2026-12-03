@@ -19,6 +19,7 @@
     "invites": "Invitaciones",
     "conversations": "Conversaciones",
     "guests": "Invitados",
+    "care": "Acompañamientos",
     "careCalendar": "Calendario de cuidado"
   },
   "Sidebar": {
@@ -2451,6 +2452,91 @@
     }
   },
   "Care": {
+    "eyebrow": "Personas que acompañamos",
+    "title": "Acompañamientos",
+    "subElder": "Lo que está pasando con personas de todos los grupos, quién las acompaña y cuándo volvemos a revisar.",
+    "subLeader": "Acompañamientos de personas de tus grupos y los que tienes a tu cargo.",
+    "tabsLabel": "Listas de acompañamientos",
+    "tabs": {
+      "attention": "Requiere atención",
+      "open": "Abiertos",
+      "unread": "Sin leer",
+      "prayer": "Para orar",
+      "closed": "Cerrados",
+      "calendar": "Calendario"
+    },
+    "whose": "De quién",
+    "all": "Todos",
+    "mine": "Míos",
+    "urgentOnly": "Solo urgentes",
+    "group": "Grupo",
+    "allGroupsElder": "Todos los grupos",
+    "allGroupsLeader": "Todos mis grupos",
+    "urgent": "Urgente",
+    "needsOwner": "Sin responsable",
+    "take": "Tomarlo",
+    "you": "Tú",
+    "badgeLabel": "{count} requieren atención",
+    "status": {
+      "open": "Abierto",
+      "monitoring": "En observación",
+      "closed": "Cerrado"
+    },
+    "visibility": {
+      "private": "Ancianos y responsables",
+      "peoplesLeaders": "Ancianos, responsables y sus líderes",
+      "allLeaders": "Todos los líderes"
+    },
+    "checkIn": {
+      "overdue": "Atrasada · {date}",
+      "dueToday": "Vence hoy",
+      "closedOn": "Cerrado el {date}"
+    },
+    "hints": {
+      "attentionElder": "Revisiones vencidas o de hoy, acompañamientos urgentes y los que aún no tienen responsable. Lo más urgente primero.",
+      "attentionLeader": "Tus acompañamientos vencidos o de hoy, y los de tus grupos que aún no tienen responsable.",
+      "unread": "Acompañamientos con novedades que aún no abres, y los nuevos que puedes ver.",
+      "prayer": "Líneas cortas que los responsables quisieron compartir con todos los líderes. Los nombres y detalles quedan con quienes pueden abrir cada acompañamiento."
+    },
+    "foot": {
+      "elder": "Los ancianos ven todos los acompañamientos. Los líderes ven los de personas de sus grupos, salvo los de Ancianos y responsables, y los que tienen a su cargo.",
+      "leader": "Ves los acompañamientos de personas de tus grupos y los que tienes a tu cargo. Algunos quedan solo para ancianos y sus responsables."
+    },
+    "empty": {
+      "attentionTitle": "Nada requiere atención",
+      "attentionBody": "Cada acompañamiento tiene responsable y su revisión está por venir. Cuando venza una revisión o alguien inicie un acompañamiento sin responsable, aparecerá aquí.",
+      "title": "Nada aquí",
+      "body": "Cuando haya acompañamientos en esta lista, aparecerán aquí."
+    },
+    "prayer": {
+      "label": "Para orar",
+      "shared": "Compartido por {name} · {date}",
+      "sharedUnknown": "Compartido el {date}",
+      "open": "Abrir: {title}"
+    },
+    "last": {
+      "by": "{name}:",
+      "started": "Iniciado por {name}:",
+      "closed": "Cerrado por {name}:",
+      "event": {
+        "started": "{name} inició este acompañamiento.",
+        "status": "{name} cambió el estado.",
+        "reopened": "{name} lo reabrió.",
+        "closed": "{name} lo cerró.",
+        "urgent": "{name} cambió si es urgente.",
+        "owners": "{name} cambió los responsables.",
+        "visibility": "{name} cambió quién puede verlo.",
+        "people": "{name} cambió las personas.",
+        "prayer": "{name} cambió el resumen para oración.",
+        "linked": "{name} vinculó algo.",
+        "unlinked": "{name} quitó un vínculo.",
+        "entryMoved": "{name} pasó un registro de cuidado aquí."
+      }
+    },
+    "rowAria": "{title}. {people}. {status}{urgent}. {checkIn}{unread}",
+    "rowAriaUrgent": ", urgente",
+    "rowAriaUnread": ", sin leer",
+    "listFailed": "No pudimos cargar esta lista. Inténtalo de nuevo en un momento.",
     "errors": {
       "generic": "Algo salió mal. Inténtalo de nuevo.",
       "forbidden": "No tienes permiso para hacer esto.",

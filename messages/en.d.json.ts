@@ -22,6 +22,7 @@ declare const messages: {
     "invites": "Invites",
     "conversations": "Conversations",
     "guests": "Guests",
+    "care": "Care",
     "careCalendar": "Care calendar"
   },
   "Sidebar": {
@@ -2454,6 +2455,91 @@ declare const messages: {
     }
   },
   "Care": {
+    "eyebrow": "People we’re walking with",
+    "title": "Care",
+    "subElder": "What’s going on with people in every group, who is walking with them, and when we look again.",
+    "subLeader": "Care about people in your groups, and the care you own.",
+    "tabsLabel": "Care lists",
+    "tabs": {
+      "attention": "Needs attention",
+      "open": "Open",
+      "unread": "Unread",
+      "prayer": "For prayer",
+      "closed": "Closed",
+      "calendar": "Calendar"
+    },
+    "whose": "Whose care",
+    "all": "All",
+    "mine": "Mine",
+    "urgentOnly": "Urgent only",
+    "group": "Group",
+    "allGroupsElder": "All groups",
+    "allGroupsLeader": "All my groups",
+    "urgent": "Urgent",
+    "needsOwner": "Needs an owner",
+    "take": "Take it",
+    "you": "You",
+    "badgeLabel": "{count} need attention",
+    "status": {
+      "open": "Open",
+      "monitoring": "Monitoring",
+      "closed": "Closed"
+    },
+    "visibility": {
+      "private": "Elders and owners",
+      "peoplesLeaders": "Elders, owners and their leaders",
+      "allLeaders": "All leaders"
+    },
+    "checkIn": {
+      "overdue": "Overdue · {date}",
+      "dueToday": "Due today",
+      "closedOn": "Closed {date}"
+    },
+    "hints": {
+      "attentionElder": "Check-ins that are due or overdue, urgent care, and care nobody owns yet. Most urgent first.",
+      "attentionLeader": "Your care that is due or overdue, and care in your groups that nobody owns yet.",
+      "unread": "Care with updates you haven’t opened yet, and new care you can see.",
+      "prayer": "Short lines the owners chose to share with every leader. Names and details stay with the people who can open each care."
+    },
+    "foot": {
+      "elder": "Elders see every care. Leaders see care about people in their groups unless it’s Elders and owners, and the care they own.",
+      "leader": "You see care about people in your groups and the care you own. Some care is kept to elders and its owners."
+    },
+    "empty": {
+      "attentionTitle": "Nothing needs attention",
+      "attentionBody": "Every care has an owner and its check-in is ahead. When a check-in comes due or someone starts a care without an owner, it shows here.",
+      "title": "Nothing here",
+      "body": "When there is care to show in this list, it appears here."
+    },
+    "prayer": {
+      "label": "For prayer",
+      "shared": "Shared by {name} · {date}",
+      "sharedUnknown": "Shared {date}",
+      "open": "Open: {title}"
+    },
+    "last": {
+      "by": "{name}:",
+      "started": "Started by {name}:",
+      "closed": "Closed by {name}:",
+      "event": {
+        "started": "{name} started this care.",
+        "status": "{name} changed the status.",
+        "reopened": "{name} reopened it.",
+        "closed": "{name} closed it.",
+        "urgent": "{name} changed whether it is urgent.",
+        "owners": "{name} changed the owners.",
+        "visibility": "{name} changed who can see it.",
+        "people": "{name} changed the people.",
+        "prayer": "{name} changed the prayer summary.",
+        "linked": "{name} linked something to it.",
+        "unlinked": "{name} removed a link.",
+        "entryMoved": "{name} moved a care log entry in."
+      }
+    },
+    "rowAria": "{title}. {people}. {status}{urgent}. {checkIn}{unread}",
+    "rowAriaUrgent": ", urgent",
+    "rowAriaUnread": ", unread",
+    "listFailed": "We couldn’t load this list. Try again in a moment.",
     "errors": {
       "generic": "Something went wrong. Try again.",
       "forbidden": "You don’t have permission to do this.",

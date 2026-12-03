@@ -1,6 +1,7 @@
 import type { UnreadCount } from "@/api/notifications-api/types";
 import type { ConversationsSignal } from "@/components/sidebar";
 
+import { getCareCounts } from "@/api/care-cases-api/client";
 import { getFeatures } from "@/api/members-api/client";
 import { getConversationCounts } from "@/api/conversations-api/client";
 import { getUnreadCount } from "@/api/notifications-api/client";
@@ -8,7 +9,7 @@ import { requireStaffSession } from "@/api/auth-api/helpers/require-staff-sessio
 import { AppShell } from "@/components/app-shell";
 import { PlanSavedToast } from "@/components/care/plan-saved-toast";
 import { ToastHost } from "@/components/toast-host";
-import { canSeeConversationsInbox } from "@/lib/auth/permissions";
+import { can, canSeeConversationsInbox } from "@/lib/auth/permissions";
 import { UserProvider } from "@/lib/contexts/user-context";
 import { getEnv } from "@/lib/env/server";
 import { getLocale } from "@/lib/locale";
@@ -41,6 +42,13 @@ export default async function AppLayout({
         .catch(() => noSignal)
     : noSignal;
 
+  // The Care item's number (rule 39): the caller's own cares overdue or due. A failed read hides it.
+  const careBadge = can(session.permissions, { care: ["view"] })
+    ? await getCareCounts()
+        .then(({ badge }) => badge)
+        .catch(() => 0)
+    : 0;
+
   const notifications = await notificationsRead;
 
   // A failed read hides the guest controls rather than the app.
@@ -54,6 +62,7 @@ export default async function AppLayout({
       user={session.user}
     >
       <AppShell
+        careBadge={careBadge}
         context={context}
         conversations={conversations}
         locale={locale}

@@ -14,7 +14,6 @@ import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { useTranslations } from "next-intl";
 import {
-  CalendarDaysIcon,
   ChatBubbleLeftRightIcon,
   DocumentTextIcon,
   HandRaisedIcon,
@@ -24,7 +23,7 @@ import {
   UsersIcon,
 } from "@heroicons/react/24/outline";
 
-import { CloseIcon } from "@/components/icons";
+import { CareIcon, CloseIcon } from "@/components/icons";
 import { EkklesiaioLogo } from "@/components/brand/ekklesiaio-logo";
 import { ChurchContextCard } from "@/components/brand/church-context";
 import { getVisibleNavItems } from "@/config/site";
@@ -38,7 +37,7 @@ const iconRegistry: Record<NavIconName, HeroIcon> = {
   groups: UserGroupIcon,
   applications: DocumentTextIcon,
   conversations: ChatBubbleLeftRightIcon,
-  careCalendar: CalendarDaysIcon,
+  care: CareIcon,
   access: ShieldCheckIcon,
 };
 
@@ -90,6 +89,8 @@ interface SidebarProps {
   context: ChurchContext;
   /** The Conversations item's number and unread dot. */
   conversations: ConversationsSignal;
+  /** The Care item's number: the caller's own cares overdue or due (0 hides it). */
+  careBadge: number;
   isOpen: boolean;
   onNavigate: () => void;
 }
@@ -97,6 +98,7 @@ interface SidebarProps {
 const LeafLink = ({
   item,
   badge = 0,
+  badgeLabelKey = "conversations",
   dot = false,
   pathname,
   onNavigate,
@@ -104,6 +106,8 @@ const LeafLink = ({
   item: NavItem;
   /** A count shown as a gold pill; 0 hides it. */
   badge?: number;
+  /** Which message words the pill for screen readers ("waiting for your reply" or "need attention"). */
+  badgeLabelKey?: "conversations" | "care";
   /** A light dot with no number, shown only while `badge` is 0 (one signal at a time). */
   dot?: boolean;
   pathname: string;
@@ -111,6 +115,7 @@ const LeafLink = ({
 }) => {
   const t = useTranslations("Nav");
   const tConv = useTranslations("Conversations");
+  const tCare = useTranslations("Care");
   const Icon = resolveIcon(item.icon);
   const active = isActivePath(pathname, item.href!);
 
@@ -129,7 +134,11 @@ const LeafLink = ({
       <span className="flex-1">{t(item.labelKey)}</span>
       {badge > 0 && (
         <span
-          aria-label={tConv("badgeLabel", { count: String(badge) })}
+          aria-label={
+            badgeLabelKey === "care"
+              ? tCare("badgeLabel", { count: String(badge) })
+              : tConv("badgeLabel", { count: String(badge) })
+          }
           className="min-w-[22px] rounded-full bg-gold-500 px-1.5 py-px text-center text-xs font-bold tabular-nums text-navy-900"
         >
           {badge}
@@ -221,6 +230,7 @@ const CollapsibleItem = ({
 export const Sidebar = ({
   context,
   conversations,
+  careBadge,
   isOpen,
   onNavigate,
 }: SidebarProps) => {
@@ -287,7 +297,14 @@ export const Sidebar = ({
             ) : (
               <LeafLink
                 key={item.labelKey}
-                badge={item.conversations ? conversations.waiting : 0}
+                badge={
+                  item.conversations
+                    ? conversations.waiting
+                    : item.care
+                      ? careBadge
+                      : 0
+                }
+                badgeLabelKey={item.care ? "care" : "conversations"}
                 dot={item.conversations ? conversations.unread : false}
                 item={item}
                 pathname={pathname}

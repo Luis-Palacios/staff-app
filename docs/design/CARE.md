@@ -109,7 +109,7 @@ progress log below.
 | 1d.5 Design review fixes (Part 1d) | ✅ (browser pass, no fixes needed: see *Browser checks (Part 1d)*) | the commit "docs(care): Part 1d browser checks" |
 | **Part 2, branch `feature/care`** (care; spec rules 3, 8, 9, 11, 13, 14–40, 47–72 where Part 2 touches them) | | |
 | 0. Handoff (Part 2 brought up to date with the spec and the API) | ✅ | the commit "Update the care Part 2 handoff" |
-| 7. API types (`api/care-cases-api/`), the care log types' Part 2 changes, client, server actions, `Care` error messages | ⬜ | |
+| 7. API types (`api/care-cases-api/`), the care log types' Part 2 changes, client, server actions, `Care` error messages | ✅ | `a66016a` |
 | 8. The Care page (tabs, filters, rows, *For prayer*, the *Calendar* tab) and the sidebar's *Care* item with its badge | ⬜ | |
 | 9. A care's page (stream, owners, check-in, *Add update*, *Take it*, *Close*, *Reopen*) and "Care: {title}" on the calendar panel and the entry page | ⬜ | |
 | 10. *Start care*, *Edit care*, *Add to care* and the care menu on every source | ⬜ | |
@@ -1140,6 +1140,30 @@ an elder, a leader with a care and a leader without.
 - *(Part 2)* **Files** and decisions are added here as each stage lands. Already decided: the Calendar
   tab and the sidebar are as in stage 8; the Care item needs `care: view`, the calendar `careLog:
   view`; `/care` redirects nothing and has no default role-based tab.
+- *(Part 2, stage 7)* **Types and actions.** `api/care-cases-api/{types,client}.ts`; the stream's events
+  are a discriminated union (`kind` + `data`, `CareEventPayload`). `CareLogCreated` is the entry plus
+  `nextCheckInOn` and `checkInMoved` (flat, so existing callers of `createCareLogAction` keep working).
+  `app/(app)/_actions/care-actions.ts` maps the API `code` (403 `owner` stays `owner`, 422 `owner`
+  becomes `owner_invalid`) to `Care.errors.*`; the care log's own failure helper gained a third
+  guard (`isCareCode`) for `care_update`, `owner`, `check_in`, `care_case` and `in_care` because one
+  template key over every code is too big for next-intl's types. `lib/api-error-message.ts` is for
+  report errors and needed nothing. The messages declaration was regenerated with next-intl's
+  `createMessagesDeclaration` (as in Part 1c).
+- *(Part 2, stage 8)* **Files:** `app/(app)/care/page.tsx`, `_components/{care-filters,care-rows,prayer-list,take-care-button}.tsx`,
+  `components/care/care-tabs.tsx` (one tab strip for `/care` and `/care/calendar`), `lib/care-format.ts`,
+  `lib/care-groups.ts`. `StatusTabs` now takes partial counts: a tab with no entry (*Calendar*) has no pill.
+  The sidebar's `care` item carries the badge (`NavItem.care`, `AppShell` / `Sidebar` `careBadge`, read
+  once in the `(app)` layout from `GET /care-cases/counts` for `care: view`; a failed read hides it);
+  its screen-reader label is `Care.badgeLabel` ("{count} need attention"). `Nav.careCalendar` stays as the
+  breadcrumb label of the entry page and the calendar.
+- *(Part 2, stage 8)* **No pager:** the list asks for 100 rows (the API's maximum) and the board draws
+  none; a pager is a follow-up if a church ever passes that. The list's filters (`mine`, `urgent`,
+  `group`) are plain `?mine=1&urgent=1&group=ID` and a stale `group` is ignored.
+- *(Part 2, stage 8)* **Not in this stage:** the **Start care** button. It opens the start form, which is
+  stage 10; the page has no stub for it. *Take it* works from stage 8 (it posts `take` and goes to
+  `/care/{id}`, which stage 9 builds). A closed row's pill says "Closed {date}" with the date of its
+  `lastActivityAt` (the list row has no `closedAt`). A row's last update with no text (an event) reads
+  as a short sentence from the event kind (`Care.last.event.*`, not on a board).
 
 ## Copy (Part 2)
 

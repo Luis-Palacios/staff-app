@@ -18,7 +18,7 @@ export type NavIconName =
   | "groups"
   | "applications"
   | "conversations"
-  | "careCalendar"
+  | "care"
   | "access";
 
 /** A key of the `Nav` namespace (messages/en.json). The sidebar and the
@@ -46,6 +46,8 @@ export type NavItem = {
   /** A nav item whose visibility is a helper rather than a plain permission check, and which
    *  carries the sidebar's needs-my-reply badge. */
   conversations?: true;
+  /** The item that carries the Care badge (`GET /care-cases/counts` → `badge`). */
+  care?: true;
   /** Hides the item from anyone who has all of these, for the leaf that stands in for a group. */
   unless?: PermissionCheck;
   /** Nested links — renders the item as a collapsible group, hidden when none is visible. */
@@ -148,13 +150,14 @@ export const siteConfig = {
       href: "/conversations",
       conversations: true,
     },
-    // Care spec rule 50: no badge, an outline calendar icon (the open hands stay Care's). Part 2's
-    // Care item takes its place, with the calendar as a tab at the same route (rule 55).
+    // Care spec rule 39: the filled open hands and a gold number (the caller's own overdue or due
+    // cares). The care calendar is its last tab, at /care/calendar (rule 55), so it has no item.
     {
-      labelKey: "careCalendar",
-      icon: "careCalendar",
-      href: "/care/calendar",
-      requires: { careLog: ["view"] },
+      labelKey: "care",
+      icon: "care",
+      href: "/care",
+      requires: { care: ["view"] },
+      care: true,
     },
     {
       labelKey: "members",

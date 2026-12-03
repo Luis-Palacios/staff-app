@@ -17,6 +17,8 @@ type AppShellProps = {
   locale: Locale;
   /** The sidebar's Conversations number and unread dot. */
   conversations: ConversationsSignal;
+  /** The sidebar's Care number (0 hides it). */
+  careBadge: number;
   /** The top bar bell's starting count (and whether the bell shows at all). */
   notifications: UnreadCount;
 };
@@ -26,6 +28,7 @@ export const AppShell = ({
   context,
   locale,
   conversations,
+  careBadge,
   notifications,
 }: AppShellProps) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -45,6 +48,7 @@ export const AppShell = ({
     <div className="flex min-h-screen [--topbar-height:4rem] lg:[--topbar-height:72px]">
       <RegisterServiceWorker />
       <Sidebar
+        careBadge={careBadge}
         context={context}
         conversations={conversations}
         isOpen={isSidebarOpen}

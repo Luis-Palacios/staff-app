@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { ApiError } from "@/api/api-client";
+import { getCareCounts } from "@/api/care-cases-api/client";
 import { listCareLogEntries } from "@/api/care-log-api/client";
 import { getMe } from "@/api/members-api/client";
 import { listSmallGroups } from "@/api/small-groups-api/client";
 import { CareCalendar } from "@/components/care/care-calendar";
+import { CareTabs } from "@/components/care/care-tabs";
 import { LogCareButton } from "@/components/care/log-care-button";
 import { StaffAppPageHeader } from "@/components/staff-app-page-header";
 import { getPermissions, requirePermission } from "@/lib/auth/get-permissions";
@@ -46,6 +48,10 @@ export default async function CareCalendarPage({
   const { from, to } = monthBounds(query.month);
   const isElder = can(permissions, { careLog: ["all"] });
   const canWrite = can(permissions, { careLog: ["create"] });
+  // The Care tabs sit above the calendar for anyone who has them (rule 55); `careLog: view` alone
+  // gets *Calendar* by itself.
+  const showCare = can(permissions, { care: ["view"] });
+  const counts = showCare ? await getCareCounts().catch(() => null) : null;
   // Any group for `careLog: all`, otherwise the groups the viewer leads (rule 52).
   const groups = isElder
     ? await settle(listSmallGroups()).then((result) =>
@@ -105,6 +111,14 @@ export default async function CareCalendarPage({
         eyebrow={log("eyebrow")}
         title={t("title")}
       />
+      <div className="mb-5">
+        <CareTabs
+          showCalendar
+          active="calendar"
+          counts={counts}
+          showCare={showCare}
+        />
+      </div>
       <CareCalendar
         canWrite={canWrite}
         entries={entries}

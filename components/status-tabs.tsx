@@ -33,7 +33,8 @@ export function StatusTabs<TKey extends string>({
   ariaLabel: string;
   options: readonly { key: TKey; label: string }[];
   value: TKey;
-  counts: Record<TKey, number>;
+  /** A tab with no entry shows no count pill (a link tab such as the care calendar). */
+  counts: Partial<Record<TKey, number>>;
   /** Tabs whose count is a call to action (gold, navy text) while above 0. */
   highlighted?: readonly TKey[];
   onChange: (value: TKey) => void;
@@ -55,13 +56,17 @@ export function StatusTabs<TKey extends string>({
       {options.map(({ key, label }) => (
         <ToggleButton key={key} className={segmentButton} id={key}>
           {label}
-          <span
-            data-count
-            className="rounded-full px-[7px] py-px text-xs font-semibold tabular-nums data-[highlight=true]:bg-gold-500! data-[highlight=true]:text-navy-900!"
-            data-highlight={highlighted?.includes(key) && counts[key] > 0}
-          >
-            {counts[key]}
-          </span>
+          {counts[key] !== undefined && (
+            <span
+              data-count
+              className="rounded-full px-[7px] py-px text-xs font-semibold tabular-nums data-[highlight=true]:bg-gold-500! data-[highlight=true]:text-navy-900!"
+              data-highlight={
+                highlighted?.includes(key) && (counts[key] ?? 0) > 0
+              }
+            >
+              {counts[key]}
+            </span>
+          )}
         </ToggleButton>
       ))}
     </ToggleButtonGroup>
