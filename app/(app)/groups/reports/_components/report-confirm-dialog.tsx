@@ -80,7 +80,14 @@ export function ReportConfirmDialog({
           </AlertDialog.Header>
           {summary && (
             <AlertDialog.Body className="overflow-visible p-0">
-              <ul className="grid grid-cols-3 gap-2 rounded-xl border border-separator bg-surface-secondary px-3.5 py-3">
+              <ul
+                className={clsx(
+                  "grid gap-2 rounded-xl border border-separator bg-surface-secondary px-3.5 py-3",
+                  summary.length > 3
+                    ? "grid-cols-2 sm:grid-cols-4"
+                    : "grid-cols-3",
+                )}
+              >
                 {summary.map((tile) => (
                   <li key={tile.label} className="flex flex-col gap-0.5">
                     <span className="text-xl font-semibold text-heading tabular-nums">

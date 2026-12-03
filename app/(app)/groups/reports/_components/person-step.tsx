@@ -22,6 +22,11 @@ import {
   StoppedComingPanel,
   suggestsStopped,
 } from "./report-guests";
+import {
+  ReportCareButton,
+  ReportCareChips,
+  useReportCare,
+} from "./report-care";
 import { YesNoButtons } from "./yes-no-buttons";
 
 import {
@@ -74,6 +79,13 @@ export function PersonStep({
   const [noteOpen, setNoteOpen] = useState(false);
   const [focusNote, setFocusNote] = useState(false);
   const first = firstName(person.name);
+  const tCare = useTranslations("CareLog");
+  const care = useReportCare();
+  const careRow = {
+    type: person.person.type,
+    id: person.person.id,
+    name: person.name,
+  };
   const attendedGroup = answer?.attendedGroup ?? null;
   const attendedChurch = answer?.attendedChurch ?? null;
   const observation = answer?.observation ?? "";
@@ -241,6 +253,21 @@ export function PersonStep({
               <PlusIcon aria-hidden="true" className="size-4" strokeWidth={2} />
               {t("addNote", { name: first })}
             </button>
+          )}
+
+          {care && (
+            <div className="flex flex-col gap-2.5 border-t border-separator pt-5">
+              <h3 className="text-[15px] font-semibold text-heading">
+                {tCare("fromReport.stepHeading")}
+              </h3>
+              <ReportCareChips person={careRow} variant="card" />
+              <ReportCareButton person={careRow} variant="step" />
+              {care.mode === "queue" && (
+                <p className="text-[13px] text-muted">
+                  {tCare("fromReport.tip")}
+                </p>
+              )}
+            </div>
           )}
         </div>
 

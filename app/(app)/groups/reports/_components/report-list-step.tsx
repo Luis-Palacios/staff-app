@@ -34,6 +34,11 @@ import {
   StoppedComingPanel,
   suggestsStopped,
 } from "./report-guests";
+import {
+  ReportCareButton,
+  ReportCareChips,
+  useReportCare,
+} from "./report-care";
 import { YesNoButtons } from "./yes-no-buttons";
 
 import {
@@ -53,12 +58,16 @@ import { formatCalendarShortDate } from "@/lib/format-date";
  * (`--answer-col`, set on the card) to keep them lined up under their titles: the pair alone below
  * `xl`, the pair and its icon from `xl`.
  */
-const rowGrid = (withNotes: boolean) =>
+const rowGrid = (withNotes: boolean, withCare = false) =>
   clsx(
     "md:grid md:items-center md:gap-x-5",
     withNotes
-      ? "md:grid-cols-[minmax(0,1fr)_var(--answer-col)_var(--answer-col)_128px]"
-      : "md:grid-cols-[minmax(0,1fr)_var(--answer-col)_var(--answer-col)]",
+      ? withCare
+        ? "md:grid-cols-[minmax(0,1fr)_var(--answer-col)_var(--answer-col)_248px]"
+        : "md:grid-cols-[minmax(0,1fr)_var(--answer-col)_var(--answer-col)_128px]"
+      : withCare
+        ? "md:grid-cols-[minmax(0,1fr)_var(--answer-col)_var(--answer-col)_128px]"
+        : "md:grid-cols-[minmax(0,1fr)_var(--answer-col)_var(--answer-col)]",
   );
 
 /**
@@ -200,6 +209,12 @@ function PersonRow({
   const t = useTranslations("ReportForm");
   const tRole = useTranslations("SmallGroupRole");
   const locale = useLocale() as Locale;
+  const care = useReportCare();
+  const careRow = {
+    type: person.person.type,
+    id: person.person.id,
+    name: person.name,
+  };
   const first = firstName(person.name);
   const observation = answer?.observation ?? "";
   const isGuest = person.person.type === "guest";
@@ -228,7 +243,7 @@ function PersonRow({
     <li
       className={clsx(
         "flex flex-col gap-3 px-4 py-3.5 sm:px-5",
-        rowGrid(observationsVisible),
+        rowGrid(observationsVisible, care !== null),
         added
           ? "bg-focus-row shadow-[inset_3px_0_0_var(--color-gold-500)]"
           : tintUnanswered && !isMarked(answer) && "bg-warning-soft/60",
@@ -288,26 +303,35 @@ function PersonRow({
         </AnswerColumn>
       </div>
 
-      {observationsVisible && (
-        <button
-          aria-expanded={noteOpen}
-          aria-label={`${noteLabel}: ${first}`}
-          className={clsx(
-            "flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-control border px-3 text-sm font-semibold text-heading outline-none focus-visible:shadow-[var(--shadow-focus)]",
-            observation
-              ? "border-accent bg-accent-soft text-accent-soft-foreground"
-              : "border-dashed border-field-border hover:border-accent",
+      {(observationsVisible || care) && (
+        <div className="flex flex-wrap gap-2 md:flex-nowrap md:[&>*]:flex-1">
+          {observationsVisible && (
+            <button
+              aria-expanded={noteOpen}
+              aria-label={`${noteLabel}: ${first}`}
+              className={clsx(
+                "flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-control border px-3 text-sm font-semibold text-heading outline-none focus-visible:shadow-[var(--shadow-focus)]",
+                observation
+                  ? "border-accent bg-accent-soft text-accent-soft-foreground"
+                  : "border-dashed border-field-border hover:border-accent",
+              )}
+              type="button"
+              onClick={onToggleNote}
+            >
+              {observation ? (
+                <PencilSquareIcon aria-hidden="true" className="size-4" />
+              ) : (
+                <PlusIcon
+                  aria-hidden="true"
+                  className="size-4"
+                  strokeWidth={2}
+                />
+              )}
+              {noteLabel}
+            </button>
           )}
-          type="button"
-          onClick={onToggleNote}
-        >
-          {observation ? (
-            <PencilSquareIcon aria-hidden="true" className="size-4" />
-          ) : (
-            <PlusIcon aria-hidden="true" className="size-4" strokeWidth={2} />
-          )}
-          {noteLabel}
-        </button>
+          <ReportCareButton person={careRow} variant="row" />
+        </div>
       )}
 
       {observationsVisible && noteOpen && (
@@ -326,6 +350,8 @@ function PersonRow({
           <p className="text-[13px] text-muted">{t("notePrivacy")}</p>
         </TextField>
       )}
+
+      <ReportCareChips person={careRow} variant="chip" />
 
       {guests && (
         <StoppedComingPanel
@@ -381,6 +407,8 @@ export function ReportListStep({
   footer: ReactNode;
 }) {
   const t = useTranslations("ReportForm");
+  const tCare = useTranslations("CareLog");
+  const care = useReportCare();
   const [openNotes, setOpenNotes] = useState<ReadonlySet<string>>(
     () =>
       new Set(
@@ -466,7 +494,7 @@ export function ReportListStep({
           className={clsx(
             "sticky top-(--topbar-height) z-20 hidden h-(--attendance-header-height) whitespace-nowrap border-y border-separator px-5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted",
             stripBackground,
-            rowGrid(observationsVisible),
+            rowGrid(observationsVisible, care !== null),
           )}
         >
           <span>{t("colMember")}</span>
@@ -474,7 +502,15 @@ export function ReportListStep({
           <ColumnTitle icon={ChurchIcon}>
             {t("colChurch", { sunday: shortSundayLabel })}
           </ColumnTitle>
-          <span>{observationsVisible ? t("colNote") : ""}</span>
+          <span>
+            {care
+              ? observationsVisible
+                ? tCare("fromReport.column")
+                : tCare("fromReport.row")
+              : observationsVisible
+                ? t("colNote")
+                : ""}
+          </span>
         </div>
         {audience === "guests" ? (
           <>

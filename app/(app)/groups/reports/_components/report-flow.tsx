@@ -49,6 +49,7 @@ import { MeetingDatePicker } from "./meeting-date-picker";
 import { MeetingStep } from "./meeting-step";
 import { PersonStep } from "./person-step";
 import { ReportBanner } from "./report-banner";
+import { ReportCareProvider } from "./report-care";
 import { ReportConfirmDialog } from "./report-confirm-dialog";
 import { ReportFooterStatus } from "./report-footer-status";
 import { useReportGuests } from "./report-guests";
@@ -93,6 +94,8 @@ import {
 } from "@/app/(app)/groups/reports/_lib/legacy-report-draft";
 import { ADDRESS_MAX } from "@/app/(app)/groups/reports/_lib/report-schema";
 import { card, title } from "@/components/primitives";
+import { can } from "@/lib/auth/permissions";
+import { usePermissions } from "@/lib/contexts/user-context";
 import { StaffAppPageHeader } from "@/components/staff-app-page-header";
 import {
   groupsBreadcrumb,
@@ -204,6 +207,7 @@ export function ReportFlow({
   memberId: number | null;
 }) {
   const t = useTranslations("ReportForm");
+  const tCare = useTranslations("CareLog");
   const locale = useLocale() as Locale;
   const [isSubmitting, startSubmit] = useTransition();
   const [isLeaving, startLeaving] = useTransition();
@@ -255,8 +259,17 @@ export function ReportFlow({
   // Names added by a roster reload (rule 11), for the notice; null when it didn't change.
   const [rosterChange, setRosterChange] = useState<string[] | null>(null);
   const [dialog, setDialog] = useState<
-    "submit" | "discard" | "noMeeting" | "leave" | null
+    "submit" | "discard" | "noMeeting" | "leave" | "careDrop" | null
   >(null);
+  // Care queued on the draft (rule 65): how many, for the submit dialog; the entry a submit
+  // refused and its reason; and the *Submit without it?* question of an entry nobody can fix.
+  const permissions = usePermissions();
+  const [careCount, setCareCount] = useState(0);
+  const [careBlocked, setCareBlocked] = useState<{
+    draftId: number;
+    message: string;
+  } | null>(null);
+  const [careDropMessage, setCareDropMessage] = useState("");
   // Where *Leave as draft* goes from the leave prompt.
   const [leaveHref, setLeaveHref] = useState<string | null>(null);
   // *Continue one at a time* started here: the "Picking up where you left off" banner.
@@ -661,12 +674,13 @@ export function ReportFlow({
   }
 
   /** Submit the draft (rule 5): the pending save goes first, and submit uses its version. */
-  function submitDraft() {
+  function submitDraft(dropUnreachable = false) {
     const id = savedIdRef.current;
 
     if (id === null) return;
 
     setFailure(null);
+    setCareBlocked(null);
     startSubmit(async () => {
       const version = await autosave.engine.flush();
 
@@ -677,10 +691,36 @@ export function ReportFlow({
         return;
       }
 
-      const result = await submitReportAction(id, groupRef.current, version);
+      const result = await submitReportAction(
+        id,
+        groupRef.current,
+        version,
+        dropUnreachable,
+      );
 
       // Success redirects to the report; anything else is shown on the editor.
       setDialog(null);
+
+      if (result.kind === "careDraft" && result.careDraft) {
+        // The report stays a draft (rule 67). Nobody can fix a droppable entry: ask first.
+        if (result.careDraft.droppable) {
+          setCareDropMessage(result.message);
+          setDialog("careDrop");
+
+          return;
+        }
+
+        if (result.careDraft.writerMemberId === memberId) {
+          // Show the reason on its chip, in the list where every row is in view.
+          setStep(listStep);
+          setCareBlocked({
+            draftId: result.careDraft.draftId,
+            message: result.message,
+          });
+
+          return;
+        }
+      }
 
       if (result.kind === "conflict" && result.conflict) {
         autosave.engine.markConflict(result.conflict);
@@ -878,7 +918,16 @@ export function ReportFlow({
     { value: `${markedCount} / ${people.length}`, label: t("sumAnswered") },
     { value: String(cameCount), label: t("sumCame") },
     { value: String(noteCount), label: t("sumNotes") },
+    ...(careCount > 0
+      ? [{ value: String(careCount), label: tCare("fromReport.sumCare") }]
+      : []),
   ];
+  const submitNote =
+    careCount > 0
+      ? ` ${tCare("fromReport.submitNote", { count: careCount })}`
+      : "";
+  const careEnabled =
+    memberId !== null && can(permissions, { careLog: ["create"] });
   // Who else sees the draft and loses it with a discard: the group's leaders and co-leaders on
   // the list, and whoever started it (rule 14), but not the viewer.
   const draftViewers = new Map<number, string>();
@@ -1134,377 +1183,410 @@ export function ReportFlow({
   );
 
   return (
-    // Typing waits for a pause; leaving the field sends it at once (rule 6).
-    <div
-      className="contents"
-      onBlurCapture={(event) => {
-        if (isTextField(event.target)) autosave.engine.blur();
-      }}
+    <ReportCareProvider
+      blocked={careBlocked}
+      enabled={careEnabled}
+      groupName={group.name}
+      meetingDate={date}
+      reportId={savedId}
+      submitted={submitted}
+      today={today}
+      onBlockedHandled={() => setCareBlocked(null)}
+      onQueueChange={setCareCount}
     >
-      {/* Phone: a focused task header replaces the top bar. */}
-      <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-1 border-b border-border bg-background pl-2 pr-3 md:hidden">
-        <button
-          aria-label={t("close")}
-          className="flex size-11 shrink-0 items-center justify-center rounded-[10px] text-muted outline-none hover:bg-surface-secondary focus-visible:shadow-[var(--shadow-focus)]"
-          type="button"
-          onClick={() => requestLeave(closeHref)}
-        >
-          <XMarkIcon aria-hidden="true" className="size-6" strokeWidth={1.8} />
-        </button>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className={title({ size: "sm", className: "text-xl" })}>
-            {heading}
-          </span>
-          <span className="truncate text-[13px] text-muted">
-            {[
-              statusWord,
-              group.name,
-              showSave && numbered !== null
-                ? t("stepCount", { current: numbered, total: TOTAL_STEPS })
-                : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
-        </div>
-        {showSave ? (
-          <SaveStatus
-            state={save}
-            submitted={submitted}
-            variant="chip"
-            onRetry={() => autosave.engine.retry()}
-          />
-        ) : (
-          numbered !== null && (
-            <span className="pr-2 text-sm font-semibold text-muted tabular-nums">
-              {t("stepCount", { current: numbered, total: TOTAL_STEPS })}
-            </span>
-          )
-        )}
-      </header>
-
-      <div className="hidden md:block">
-        <StaffAppPageHeader
-          actions={
-            numbered === null || step === "meeting" ? undefined : (
-              <ReportStepper current={numbered} />
-            )
-          }
-          breadcrumbAside={
-            showSave ? (
-              <SaveStatus
-                state={save}
-                submitted={submitted}
-                variant="pill"
-                onRetry={() => autosave.engine.retry()}
-              />
-            ) : undefined
-          }
-          breadcrumbs={breadcrumbs}
-          eyebrow={group.name}
-          title={heading}
-          titleAside={
-            showPill ? <ReportStatusPill submitted={submitted} /> : undefined
-          }
-          onBreadcrumbNavigate={requestLeave}
-        />
-      </div>
-
-      {banner && (
-        <div
-          className={
-            step === "people"
-              ? "mb-5 max-w-[600px]"
-              : step === "group"
-                ? "mb-5 max-w-[720px]"
-                : "mb-5"
-          }
-        >
-          {banner}
-        </div>
-      )}
-
-      {step === "meeting" && (
-        <MeetingStep
-          address={draft.address}
-          canChoose={
-            ready !== null &&
-            exists === null &&
-            !hiddenDraft &&
-            !noPeople &&
-            (noMeetingOnDate === null || replacing)
-          }
-          canSaveNoMeeting={
-            ready !== null &&
-            exists === null &&
-            !hiddenDraft &&
-            noMeetingOnDate === null
-          }
-          date={date}
-          dateProblem={dateProblem}
-          filedDates={filedDates}
-          group={group}
-          groups={flowGroups}
-          met={draft.met}
-          mode={mode}
-          noMeetingDates={noMeetingDates}
-          noMeetingOnDate={noMeetingOnDate}
-          noPeople={noPeople}
-          reason={draft.reason}
-          rosterLoading={roster.status === "loading"}
-          saveError={!draft.met && blocking ? blocking.message : null}
-          saving={isSubmitting}
-          scoped={scoped}
-          today={today}
-          onAddressChange={(address) => edit({ address }, "text")}
-          onBackToList={resumedDraft ? () => setStep("list") : undefined}
-          onCancel={() => requestLeave(toList)}
-          onChooseMode={chooseMode}
-          onDateChange={changeDate}
-          onGroupChange={changeGroup}
-          onMetChange={(met) => {
-            setFailure(null);
-            // Not a draft change: a no meeting is never a draft (rule 1).
-            draftRef.current = { ...draftRef.current, met };
-            setDraft(draftRef.current);
-          }}
-          onReasonChange={(reason) => {
-            draftRef.current = { ...draftRef.current, reason };
-            setDraft(draftRef.current);
-          }}
-          onReplace={() => edit({ replacing: true })}
-          onSaveNoMeeting={saveNoMeeting}
-          onUndoReplace={() => edit({ replacing: false })}
-        />
-      )}
-
-      {step === "people" && ready && person && (
-        <PersonStep
-          answer={draft.answers[personKey(person.person)]}
-          guests={guestActions.controls}
-          index={personIndex}
-          meetingDate={date}
-          person={person}
-          sundayLabel={sundayLabel}
-          total={people.length}
-          onBack={() =>
-            personIndex === 0
-              ? setStep(resumedDraft ? "list" : "meeting")
-              : setPersonIndex(personIndex - 1)
-          }
-          onChange={(patch) => answer(personKey(person.person), patch)}
-          onNext={() => {
-            if (personIndex === people.length - 1) {
-              setReviewFrom("group");
-              setStep("group");
-            } else {
-              setPersonIndex(personIndex + 1);
-            }
-          }}
-          onSkip={() => {
-            setReviewFrom("people");
-            setStep(listStep);
-          }}
-        />
-      )}
-
-      {step === "group" && (
-        <GroupStep
-          items={draft.items}
-          tagContext={tagContext}
-          onBack={() => setStep("people")}
-          onChange={changeItems}
-          onNext={() => {
-            setReviewFrom("group");
-            setStep(listStep);
-          }}
-        />
-      )}
-
-      {(step === "review" || step === "quick" || step === "list") &&
-        (ready || (existing && roster.status === "loading")) && (
-          <div className="flex flex-col gap-4">
-            {step === "review" && (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-tile border border-border bg-surface px-4 py-3 text-sm">
-                <span className="flex items-center gap-2 font-semibold text-heading">
-                  <CalendarDaysIcon
-                    aria-hidden="true"
-                    className="size-[18px]"
-                  />
-                  {formatCalendarFullDate(date, locale)}
-                </span>
-                {draft.address && (
-                  <span className="min-w-0 basis-full text-muted md:flex-1 md:basis-0 md:truncate">
-                    {draft.address}
-                  </span>
-                )}
-                <Button
-                  className="ml-auto font-semibold"
-                  size="sm"
-                  variant="outline"
-                  onPress={() => setStep("meeting")}
-                >
-                  {t("change")}
-                </Button>
-              </div>
-            )}
-            {step === "list" && resumedDraft && existing.resume && (
-              <ResumeCard
-                address={draft.address}
-                answered={markedCount}
-                date={date}
-                done={people.map((row) =>
-                  isMarked(draft.answers[personKey(row.person)]),
-                )}
-                firstOpenName={firstOpen === -1 ? null : people[firstOpen].name}
-                info={existing.resume}
-                onChangeMeeting={() => setStep("meeting")}
-                onContinue={() => {
-                  const start = firstOpen === -1 ? 0 : firstOpen;
-
-                  setPersonIndex(start);
-                  setResumedAt(firstOpen === -1 ? null : start);
-                  setStep("people");
-                }}
-              />
-            )}
-            {step === "list" && submitted && existing && (
-              <section
-                aria-label={t("meetingDetails")}
-                className={card({ className: "p-5" })}
-              >
-                <div className="grid gap-5 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-                  <div className="flex flex-col gap-1.5">
-                    <MeetingDatePicker
-                      describedBy="meeting-date-problem"
-                      filedDates={filedDates}
-                      isInvalid={dateProblem !== null}
-                      meetingDay={existing.roster.smallGroup.meetingDay}
-                      noMeetingDates={noMeetingDates}
-                      today={today}
-                      value={date}
-                      onChange={changeDate}
-                    />
-                    <DateProblemNote problem={dateProblem} />
-                  </div>
-                  <TextField
-                    className="gap-1.5"
-                    maxLength={ADDRESS_MAX}
-                    name="address"
-                    value={draft.address}
-                    onChange={(address) => edit({ address }, "text")}
-                  >
-                    <Label className="text-[13px] font-semibold text-heading">
-                      {t("address")}
-                    </Label>
-                    <InputGroup className="h-10 w-full rounded-control">
-                      <InputGroup.Input className="text-sm sm:text-sm" />
-                    </InputGroup>
-                    <Description className="text-[13px] text-muted">
-                      {t("addressHint")}
-                    </Description>
-                  </TextField>
-                </div>
-                {existing.meta && (
-                  <p className="mt-4 text-[13px] text-muted">{existing.meta}</p>
-                )}
-              </section>
-            )}
-            <ReportListStep
-              answers={draft.answers}
-              audience={audience}
-              footer={listFooter}
-              guests={guestActions.controls}
-              items={draft.items}
-              meetingDate={date}
-              observationsVisible={observationsVisible}
-              people={people}
-              shortSundayLabel={shortSundayLabel}
-              showOpen={step !== "review"}
-              tagContext={tagContext}
-              tintUnanswered={step !== "quick"}
-              onAnswer={answer}
-              onItems={changeItems}
+      {/* Typing waits for a pause; leaving the field sends it at once (rule 6). */}
+      <div
+        className="contents"
+        onBlurCapture={(event) => {
+          if (isTextField(event.target)) autosave.engine.blur();
+        }}
+      >
+        {/* Phone: a focused task header replaces the top bar. */}
+        <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-1 border-b border-border bg-background pl-2 pr-3 md:hidden">
+          <button
+            aria-label={t("close")}
+            className="flex size-11 shrink-0 items-center justify-center rounded-[10px] text-muted outline-none hover:bg-surface-secondary focus-visible:shadow-[var(--shadow-focus)]"
+            type="button"
+            onClick={() => requestLeave(closeHref)}
+          >
+            <XMarkIcon
+              aria-hidden="true"
+              className="size-6"
+              strokeWidth={1.8}
             />
+          </button>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className={title({ size: "sm", className: "text-xl" })}>
+              {heading}
+            </span>
+            <span className="truncate text-[13px] text-muted">
+              {[
+                statusWord,
+                group.name,
+                showSave && numbered !== null
+                  ? t("stepCount", { current: numbered, total: TOTAL_STEPS })
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </div>
+          {showSave ? (
+            <SaveStatus
+              state={save}
+              submitted={submitted}
+              variant="chip"
+              onRetry={() => autosave.engine.retry()}
+            />
+          ) : (
+            numbered !== null && (
+              <span className="pr-2 text-sm font-semibold text-muted tabular-nums">
+                {t("stepCount", { current: numbered, total: TOTAL_STEPS })}
+              </span>
+            )
+          )}
+        </header>
+
+        <div className="hidden md:block">
+          <StaffAppPageHeader
+            actions={
+              numbered === null || step === "meeting" ? undefined : (
+                <ReportStepper current={numbered} />
+              )
+            }
+            breadcrumbAside={
+              showSave ? (
+                <SaveStatus
+                  state={save}
+                  submitted={submitted}
+                  variant="pill"
+                  onRetry={() => autosave.engine.retry()}
+                />
+              ) : undefined
+            }
+            breadcrumbs={breadcrumbs}
+            eyebrow={group.name}
+            title={heading}
+            titleAside={
+              showPill ? <ReportStatusPill submitted={submitted} /> : undefined
+            }
+            onBreadcrumbNavigate={requestLeave}
+          />
+        </div>
+
+        {banner && (
+          <div
+            className={
+              step === "people"
+                ? "mb-5 max-w-[600px]"
+                : step === "group"
+                  ? "mb-5 max-w-[720px]"
+                  : "mb-5"
+            }
+          >
+            {banner}
           </div>
         )}
 
-      {guestActions.dialogs}
+        {step === "meeting" && (
+          <MeetingStep
+            address={draft.address}
+            canChoose={
+              ready !== null &&
+              exists === null &&
+              !hiddenDraft &&
+              !noPeople &&
+              (noMeetingOnDate === null || replacing)
+            }
+            canSaveNoMeeting={
+              ready !== null &&
+              exists === null &&
+              !hiddenDraft &&
+              noMeetingOnDate === null
+            }
+            date={date}
+            dateProblem={dateProblem}
+            filedDates={filedDates}
+            group={group}
+            groups={flowGroups}
+            met={draft.met}
+            mode={mode}
+            noMeetingDates={noMeetingDates}
+            noMeetingOnDate={noMeetingOnDate}
+            noPeople={noPeople}
+            reason={draft.reason}
+            rosterLoading={roster.status === "loading"}
+            saveError={!draft.met && blocking ? blocking.message : null}
+            saving={isSubmitting}
+            scoped={scoped}
+            today={today}
+            onAddressChange={(address) => edit({ address }, "text")}
+            onBackToList={resumedDraft ? () => setStep("list") : undefined}
+            onCancel={() => requestLeave(toList)}
+            onChooseMode={chooseMode}
+            onDateChange={changeDate}
+            onGroupChange={changeGroup}
+            onMetChange={(met) => {
+              setFailure(null);
+              // Not a draft change: a no meeting is never a draft (rule 1).
+              draftRef.current = { ...draftRef.current, met };
+              setDraft(draftRef.current);
+            }}
+            onReasonChange={(reason) => {
+              draftRef.current = { ...draftRef.current, reason };
+              setDraft(draftRef.current);
+            }}
+            onReplace={() => edit({ replacing: true })}
+            onSaveNoMeeting={saveNoMeeting}
+            onUndoReplace={() => edit({ replacing: false })}
+          />
+        )}
 
-      <ReportConfirmDialog
-        body={t("submitBody")}
-        cancelLabel={t("keepEditing")}
-        confirmLabel={t("submit")}
-        icon={PaperAirplaneIcon}
-        isOpen={dialog === "submit"}
-        isPending={isSubmitting}
-        summary={submitSummary}
-        title={t("submitTitle")}
-        tone="accent"
-        onConfirm={submitDraft}
-        onOpenChange={(open) => setDialog(open ? "submit" : null)}
-      />
-      {/* Leaving a draft that could be submitted: Escape or the backdrop keeps editing. */}
-      <ReportConfirmDialog
-        body={t("leaveBody")}
-        cancelLabel={t("leaveLater")}
-        confirmLabel={t("submit")}
-        icon={PaperAirplaneIcon}
-        isOpen={dialog === "leave"}
-        isPending={isSubmitting}
-        summary={submitSummary}
-        title={t("leaveTitle")}
-        tone="accent"
-        onCancel={() => {
-          if (leaveHref) leave(leaveHref);
-        }}
-        onConfirm={submitDraft}
-        onOpenChange={(open) => setDialog(open ? "leave" : null)}
-      />
-      <ReportConfirmDialog
-        body={
-          draftViewers.size > 0
-            ? t("discardBody", {
-                date: weekdayDate,
-                answered: markedCount,
-                total: people.length,
-                notes: noteCount,
-                others,
-                count: draftViewers.size,
-              })
-            : t("discardBodyAlone", {
-                date: weekdayDate,
-                answered: markedCount,
-                total: people.length,
-                notes: noteCount,
-              })
-        }
-        cancelLabel={t("keepDraft")}
-        confirmLabel={t("discard")}
-        icon={TrashIcon}
-        isOpen={dialog === "discard"}
-        isPending={isSubmitting}
-        title={t("discardTitle")}
-        tone="danger"
-        onConfirm={discardDraft}
-        onOpenChange={(open) => setDialog(open ? "discard" : null)}
-      />
-      <ReportConfirmDialog
-        body={t("nmDraftBody", {
-          date: weekdayDate,
-          answered: markedCount,
-          total: people.length,
-        })}
-        cancelLabel={t("nmKeep")}
-        confirmLabel={t("nmConfirm")}
-        icon={TrashIcon}
-        isOpen={dialog === "noMeeting"}
-        isPending={isSubmitting}
-        title={t("nmDraftTitle")}
-        tone="danger"
-        onConfirm={markDateNoMeeting}
-        onOpenChange={(open) => setDialog(open ? "noMeeting" : null)}
-      />
-    </div>
+        {step === "people" && ready && person && (
+          <PersonStep
+            answer={draft.answers[personKey(person.person)]}
+            guests={guestActions.controls}
+            index={personIndex}
+            meetingDate={date}
+            person={person}
+            sundayLabel={sundayLabel}
+            total={people.length}
+            onBack={() =>
+              personIndex === 0
+                ? setStep(resumedDraft ? "list" : "meeting")
+                : setPersonIndex(personIndex - 1)
+            }
+            onChange={(patch) => answer(personKey(person.person), patch)}
+            onNext={() => {
+              if (personIndex === people.length - 1) {
+                setReviewFrom("group");
+                setStep("group");
+              } else {
+                setPersonIndex(personIndex + 1);
+              }
+            }}
+            onSkip={() => {
+              setReviewFrom("people");
+              setStep(listStep);
+            }}
+          />
+        )}
+
+        {step === "group" && (
+          <GroupStep
+            items={draft.items}
+            tagContext={tagContext}
+            onBack={() => setStep("people")}
+            onChange={changeItems}
+            onNext={() => {
+              setReviewFrom("group");
+              setStep(listStep);
+            }}
+          />
+        )}
+
+        {(step === "review" || step === "quick" || step === "list") &&
+          (ready || (existing && roster.status === "loading")) && (
+            <div className="flex flex-col gap-4">
+              {step === "review" && (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-tile border border-border bg-surface px-4 py-3 text-sm">
+                  <span className="flex items-center gap-2 font-semibold text-heading">
+                    <CalendarDaysIcon
+                      aria-hidden="true"
+                      className="size-[18px]"
+                    />
+                    {formatCalendarFullDate(date, locale)}
+                  </span>
+                  {draft.address && (
+                    <span className="min-w-0 basis-full text-muted md:flex-1 md:basis-0 md:truncate">
+                      {draft.address}
+                    </span>
+                  )}
+                  <Button
+                    className="ml-auto font-semibold"
+                    size="sm"
+                    variant="outline"
+                    onPress={() => setStep("meeting")}
+                  >
+                    {t("change")}
+                  </Button>
+                </div>
+              )}
+              {step === "list" && resumedDraft && existing.resume && (
+                <ResumeCard
+                  address={draft.address}
+                  answered={markedCount}
+                  date={date}
+                  done={people.map((row) =>
+                    isMarked(draft.answers[personKey(row.person)]),
+                  )}
+                  firstOpenName={
+                    firstOpen === -1 ? null : people[firstOpen].name
+                  }
+                  info={existing.resume}
+                  onChangeMeeting={() => setStep("meeting")}
+                  onContinue={() => {
+                    const start = firstOpen === -1 ? 0 : firstOpen;
+
+                    setPersonIndex(start);
+                    setResumedAt(firstOpen === -1 ? null : start);
+                    setStep("people");
+                  }}
+                />
+              )}
+              {step === "list" && submitted && existing && (
+                <section
+                  aria-label={t("meetingDetails")}
+                  className={card({ className: "p-5" })}
+                >
+                  <div className="grid gap-5 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+                    <div className="flex flex-col gap-1.5">
+                      <MeetingDatePicker
+                        describedBy="meeting-date-problem"
+                        filedDates={filedDates}
+                        isInvalid={dateProblem !== null}
+                        meetingDay={existing.roster.smallGroup.meetingDay}
+                        noMeetingDates={noMeetingDates}
+                        today={today}
+                        value={date}
+                        onChange={changeDate}
+                      />
+                      <DateProblemNote problem={dateProblem} />
+                    </div>
+                    <TextField
+                      className="gap-1.5"
+                      maxLength={ADDRESS_MAX}
+                      name="address"
+                      value={draft.address}
+                      onChange={(address) => edit({ address }, "text")}
+                    >
+                      <Label className="text-[13px] font-semibold text-heading">
+                        {t("address")}
+                      </Label>
+                      <InputGroup className="h-10 w-full rounded-control">
+                        <InputGroup.Input className="text-sm sm:text-sm" />
+                      </InputGroup>
+                      <Description className="text-[13px] text-muted">
+                        {t("addressHint")}
+                      </Description>
+                    </TextField>
+                  </div>
+                  {existing.meta && (
+                    <p className="mt-4 text-[13px] text-muted">
+                      {existing.meta}
+                    </p>
+                  )}
+                </section>
+              )}
+              <ReportListStep
+                answers={draft.answers}
+                audience={audience}
+                footer={listFooter}
+                guests={guestActions.controls}
+                items={draft.items}
+                meetingDate={date}
+                observationsVisible={observationsVisible}
+                people={people}
+                shortSundayLabel={shortSundayLabel}
+                showOpen={step !== "review"}
+                tagContext={tagContext}
+                tintUnanswered={step !== "quick"}
+                onAnswer={answer}
+                onItems={changeItems}
+              />
+            </div>
+          )}
+
+        {guestActions.dialogs}
+
+        <ReportConfirmDialog
+          body={`${t("submitBody")}${submitNote}`}
+          cancelLabel={t("keepEditing")}
+          confirmLabel={t("submit")}
+          icon={PaperAirplaneIcon}
+          isOpen={dialog === "submit"}
+          isPending={isSubmitting}
+          summary={submitSummary}
+          title={t("submitTitle")}
+          tone="accent"
+          onConfirm={() => submitDraft()}
+          onOpenChange={(open) => setDialog(open ? "submit" : null)}
+        />
+        {/* Leaving a draft that could be submitted: Escape or the backdrop keeps editing. */}
+        <ReportConfirmDialog
+          body={t("leaveBody")}
+          cancelLabel={t("leaveLater")}
+          confirmLabel={t("submit")}
+          icon={PaperAirplaneIcon}
+          isOpen={dialog === "leave"}
+          isPending={isSubmitting}
+          summary={submitSummary}
+          title={t("leaveTitle")}
+          tone="accent"
+          onCancel={() => {
+            if (leaveHref) leave(leaveHref);
+          }}
+          onConfirm={() => submitDraft()}
+          onOpenChange={(open) => setDialog(open ? "leave" : null)}
+        />
+        <ReportConfirmDialog
+          body={
+            draftViewers.size > 0
+              ? t("discardBody", {
+                  date: weekdayDate,
+                  answered: markedCount,
+                  total: people.length,
+                  notes: noteCount,
+                  others,
+                  count: draftViewers.size,
+                })
+              : t("discardBodyAlone", {
+                  date: weekdayDate,
+                  answered: markedCount,
+                  total: people.length,
+                  notes: noteCount,
+                })
+          }
+          cancelLabel={t("keepDraft")}
+          confirmLabel={t("discard")}
+          icon={TrashIcon}
+          isOpen={dialog === "discard"}
+          isPending={isSubmitting}
+          title={t("discardTitle")}
+          tone="danger"
+          onConfirm={discardDraft}
+          onOpenChange={(open) => setDialog(open ? "discard" : null)}
+        />
+        <ReportConfirmDialog
+          body={t("nmDraftBody", {
+            date: weekdayDate,
+            answered: markedCount,
+            total: people.length,
+          })}
+          cancelLabel={t("nmKeep")}
+          confirmLabel={t("nmConfirm")}
+          icon={TrashIcon}
+          isOpen={dialog === "noMeeting"}
+          isPending={isSubmitting}
+          title={t("nmDraftTitle")}
+          tone="danger"
+          onConfirm={markDateNoMeeting}
+          onOpenChange={(open) => setDialog(open ? "noMeeting" : null)}
+        />
+        {/* A queued entry nobody can fix any more (rule 67): the submit can go on without it. */}
+        <ReportConfirmDialog
+          body={careDropMessage}
+          cancelLabel={t("keepEditing")}
+          confirmLabel={tCare("fromReport.submitWithout")}
+          icon={PaperAirplaneIcon}
+          isOpen={dialog === "careDrop"}
+          isPending={isSubmitting}
+          title={tCare("fromReport.dropTitle")}
+          tone="accent"
+          onConfirm={() => submitDraft(true)}
+          onOpenChange={(open) => setDialog(open ? "careDrop" : null)}
+        />
+      </div>
+    </ReportCareProvider>
   );
 }

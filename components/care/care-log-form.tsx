@@ -10,6 +10,8 @@ import type {
   CareLogSourceInput,
   CareLogUpdateInput,
   CareLogVisibility,
+  ReportCareDraft,
+  ReportCareDraftRow,
 } from "@/api/care-log-api/types";
 import type { Locale } from "@/lib/locale-shared";
 import type { RefObject } from "react";
@@ -49,9 +51,12 @@ import {
   checkCareLogAudienceAction,
   completeCareLogAction,
   createCareLogAction,
+  createReportCareDraftAction,
+  deleteReportCareDraftAction,
   listCareLogParticipantOptionsAction,
   searchCareLogPeopleAction,
   updateCareLogAction,
+  updateReportCareDraftAction,
 } from "@/app/(app)/_actions/care-log-actions";
 import { formatCalendarShortWeekdayDate } from "@/lib/format-date";
 import { isPlannableKind } from "@/lib/care-log-format";
@@ -87,13 +92,47 @@ export interface CareLogPerson {
 
 /** Where the entry comes from (rule 12): the API's source and how the *From* card reads. */
 export interface CareLogSourceInfo {
-  input: CareLogSourceInput;
+  /** Left out for a draft's row: the queue makes the source itself. */
+  input?: CareLogSourceInput;
   /** Already translated: "Conversation about Lucía · Jóvenes Bello Horizonte, Thu, Sep 24". */
   label: string;
   /** Opens the source for whoever can see it. */
   href?: string;
   icon: "report" | "conversation";
 }
+
+/**
+ * Care from a report that is still a draft (rules 65–66): *Add to report* queues the entry on the
+ * row (`POST …/care-drafts`, or `PATCH` when reopened from a chip), and nothing exists in the care
+ * log until the report is submitted.
+ */
+export interface CareLogQueue {
+  reportId: number;
+  row: ReportCareDraftRow;
+  /** A done entry's date starts here (rule 65). */
+  meetingDate: string;
+  /** For the note and the title: the row's person. */
+  firstName: string;
+  /** Set when reopened from a chip: the form saves with `PATCH` and offers *Remove*. */
+  draft?: ReportCareDraft;
+  onQueued: (draft: ReportCareDraft) => void;
+  onRemoved: (draftId: number) => void;
+}
+
+type CareLogSeed = Pick<
+  CareLogEntry,
+  | "kind"
+  | "status"
+  | "meetingMode"
+  | "occurredOn"
+  | "occurredAtTime"
+  | "people"
+  | "others"
+  | "participants"
+  | "heardFrom"
+  | "text"
+  | "visibility"
+>;
 
 export type CareLogFormMode =
   | { type: "new" }
@@ -271,6 +310,7 @@ export function CareLogForm({
   initialPeople = [],
   initialDate,
   source,
+  queue,
   onOpenChange,
   onSaved,
 }: {
@@ -283,6 +323,8 @@ export function CareLogForm({
   /** The people to start with (a person's timeline, an attendance row, tagged people). */
   initialPeople?: CareLogPerson[];
   source?: CareLogSourceInfo;
+  /** A report draft's row: *Add to report* queues the entry instead of creating it. */
+  queue?: CareLogQueue;
   onOpenChange: (isOpen: boolean) => void;
   /** `entry` is what the API saved, for a new entry or plan. */
   onSaved: (what: CareLogSaved, entry?: CareLogEntry) => void;
@@ -309,6 +351,7 @@ export function CareLogForm({
             initialPeople={initialPeople}
             isDesktop={isDesktop}
             mode={mode}
+            queue={queue}
             source={source}
             today={today}
             onClose={() => onOpenChange(false)}
@@ -326,6 +369,7 @@ function FormBody({
   initialDate,
   initialPeople,
   source,
+  queue,
   isDesktop,
   onClose,
   onSaved,
@@ -335,6 +379,7 @@ function FormBody({
   initialDate?: string;
   initialPeople: CareLogPerson[];
   source?: CareLogSourceInfo;
+  queue?: CareLogQueue;
   isDesktop: boolean;
   onClose: () => void;
   onSaved: (what: CareLogSaved, entry?: CareLogEntry) => void;
@@ -344,28 +389,30 @@ function FormBody({
   const complete = mode.type === "complete";
   const editing = mode.type === "edit";
   const entry = mode.type === "new" ? null : mode.entry;
-  const [kind, setKind] = useState<CareLogKind>(entry?.kind ?? "call");
-  const startDate = entry ? null : (initialDate ?? null);
+  // What the form starts from: the entry being changed, or the queued entry a chip reopened.
+  const seed: CareLogSeed | null = entry ?? queue?.draft ?? null;
+  const [kind, setKind] = useState<CareLogKind>(seed?.kind ?? "call");
+  const startDate = seed ? null : (initialDate ?? null);
   const [when, setWhen] = useState<"done" | "planned">(
-    entry?.status === "planned" && !complete
+    seed?.status === "planned" && !complete
       ? "planned"
       : startDate && startDate > today
         ? "planned"
         : "done",
   );
   const [meeting, setMeeting] = useState<CareLogMeetingMode>(
-    entry?.meetingMode ?? "inPerson",
+    seed?.meetingMode ?? "inPerson",
   );
-  const [heardFrom, setHeardFrom] = useState(entry?.heardFrom ?? "");
+  const [heardFrom, setHeardFrom] = useState(seed?.heardFrom ?? "");
   const [date, setDate] = useState(
     complete && entry
       ? entry.occurredOn
-      : (entry?.occurredOn ?? startDate ?? today),
+      : (seed?.occurredOn ?? startDate ?? today),
   );
-  const [time, setTime] = useState(entry?.occurredAtTime ?? "");
+  const [time, setTime] = useState(seed?.occurredAtTime ?? "");
   const [people, setPeople] = useState<CareLogPerson[]>(() =>
-    entry
-      ? entry.people.flatMap((person): CareLogPerson[] =>
+    seed
+      ? seed.people.flatMap((person): CareLogPerson[] =>
           person.memberId !== null
             ? [
                 {
@@ -386,14 +433,14 @@ function FormBody({
         )
       : initialPeople.slice(0, MAX_PEOPLE),
   );
-  const [others, setOthers] = useState(entry?.others ?? "");
-  const [othersOpen, setOthersOpen] = useState(Boolean(entry?.others));
+  const [others, setOthers] = useState(seed?.others ?? "");
+  const [othersOpen, setOthersOpen] = useState(Boolean(seed?.others));
   const [participants, setParticipants] = useState<
     { memberId: number; name: string }[]
-  >(entry?.participants ?? []);
-  const [text, setText] = useState(complete ? "" : (entry?.text ?? ""));
+  >(seed?.participants ?? []);
+  const [text, setText] = useState(complete ? "" : (seed?.text ?? ""));
   const [visibility, setVisibility] = useState<CareLogVisibility>(
-    entry?.visibility ?? "leaders",
+    seed?.visibility ?? "leaders",
   );
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [banner, setBanner] = useState<string | null>(null);
@@ -560,8 +607,9 @@ function FormBody({
 
   function changeWhen(next: "done" | "planned") {
     setWhen(next);
-    // A date that was fine for one is out of range for the other.
-    setDate(today);
+    // A date that was fine for one is out of range for the other. A done entry from a report
+    // starts at the meeting date; a plan has no default (rule 65), so it starts at today.
+    setDate(queue && next === "done" ? queue.meetingDate : today);
     setTime("");
     setErrors((current) => ({ ...current, date: undefined }));
   }
@@ -644,6 +692,32 @@ function FormBody({
         return;
       }
 
+      if (queue) {
+        const input = {
+          ...body,
+          status: planned ? "planned" : "done",
+        } as const;
+        const queued = queue.draft
+          ? await updateReportCareDraftAction(
+              queue.reportId,
+              queue.draft.id,
+              input,
+            )
+          : await createReportCareDraftAction(queue.reportId, {
+              ...input,
+              row: queue.row,
+            });
+
+        if (queued.ok) {
+          queue.onQueued(queued.value);
+          onClose();
+        } else {
+          handleFailure(queued.code, queued.message);
+        }
+
+        return;
+      }
+
       const result = await createCareLogAction({
         ...body,
         status: planned ? "planned" : "done",
@@ -664,6 +738,28 @@ function FormBody({
 
       if (result.ok) onSaved("cancelled");
       else handleFailure(result.code, result.message);
+    });
+  }
+
+  /** Nothing was created yet, so *Remove* asks nothing. */
+  function removeQueued() {
+    const draft = queue?.draft;
+
+    if (!queue || !draft) return;
+
+    setBanner(null);
+    startTransition(async () => {
+      const result = await deleteReportCareDraftAction(
+        queue.reportId,
+        draft.id,
+      );
+
+      if (result.ok) {
+        queue.onRemoved(draft.id);
+        onClose();
+      } else {
+        handleFailure(result.code, result.message);
+      }
     });
   }
 
@@ -972,6 +1068,11 @@ function FormBody({
                 setErrors((current) => ({ ...current, date: undefined }));
               }}
             />
+            {queue && !planned && !errors.date && (
+              <p className="mt-1.5 text-[13px] text-muted">
+                {t("fromReport.dateHint")}
+              </p>
+            )}
             <FieldError id="cl-date-error" message={errors.date} />
           </div>
           {planned && (
@@ -1300,6 +1401,17 @@ function FormBody({
           </fieldset>
         )}
 
+        {queue && (
+          <p className="flex items-start gap-2 rounded-xl bg-surface-secondary px-3.5 py-3 text-[13.5px] leading-[1.45] text-muted">
+            <LockClosedIcon
+              aria-hidden="true"
+              className="mt-0.5 size-3.5 shrink-0"
+              strokeWidth={1.8}
+            />
+            {t("fromReport.note", { name: queue.firstName })}
+          </p>
+        )}
+
         {complete && entry && (
           <p className="flex items-center gap-2 text-[13.5px] text-muted">
             <LockClosedIcon
@@ -1329,6 +1441,16 @@ function FormBody({
             {t("didntHappen")}
           </button>
         )}
+        {queue?.draft && (
+          <button
+            className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-danger underline underline-offset-4 disabled:opacity-50"
+            disabled={isPending}
+            type="button"
+            onClick={removeQueued}
+          >
+            {t("fromReport.remove")}
+          </button>
+        )}
         <span className="flex-1" />
         <Button
           className="h-[46px] flex-1 font-semibold md:flex-none"
@@ -1343,7 +1465,11 @@ function FormBody({
           isPending={isPending}
           onPress={save}
         >
-          {planned && !complete ? t("savePlan") : t("save")}
+          {queue
+            ? t("fromReport.save")
+            : planned && !complete
+              ? t("savePlan")
+              : t("save")}
         </Button>
       </div>
     </>
