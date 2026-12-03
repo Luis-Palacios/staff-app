@@ -1,6 +1,8 @@
 // Hand-written types for membership-management's `/care-log` routes (care spec Part 1). camelCase,
 // like the API. A person is only ever a member or a guest; the care log has no other kind.
 
+import type { CareRef } from "@/api/care-cases-api/types";
+
 export type CareLogKind =
   | "call"
   | "message"
@@ -51,14 +53,24 @@ export interface CareLogCreateInput {
   heardFrom?: string | null;
   /** Optional only for a planned entry. */
   text?: string | null;
-  /** `leaders` when left out. */
+  /** `leaders` when left out. **Omit it inside a care** (422 `visibility`): the care's audience rules. */
   visibility?: CareLogVisibility;
   source?: CareLogSourceInput | null;
+  /** An update inside a care (Part 2); needs `care: update`. `people` may then be `[]` or the care's. */
+  careCaseId?: number;
+  /** A manager's next check-in with the update (rule 23); anyone else sending it is 403 `owner`. */
+  nextCheckInOn?: string;
 }
 
-/** A PATCH: any create field except `status` and `source`. */
+/** `POST /care-log`'s answer: the entry plus what the care's date became (null outside a care). */
+export type CareLogCreated = CareLogEntry & {
+  nextCheckInOn: string | null;
+  checkInMoved: boolean;
+};
+
+/** A PATCH: any create field except `status`, `source` and what only a new update carries. */
 export type CareLogUpdateInput = Partial<
-  Omit<CareLogCreateInput, "status" | "source">
+  Omit<CareLogCreateInput, "status" | "source" | "careCaseId" | "nextCheckInOn">
 >;
 
 export interface CareLogPersonRef {
@@ -106,7 +118,10 @@ export interface CareLogEntry {
   participants: { memberId: number; name: string }[];
   heardFrom: string | null;
   text: string | null;
-  visibility: CareLogVisibility;
+  /** Null inside a care: the care's audience rules (rule 9). */
+  visibility: CareLogVisibility | null;
+  /** The care it is inside, only when the viewer can open it (rules 19, 37). */
+  careCase: CareRef | null;
   cancelReason: string | null;
   author: { memberId: number; name: string };
   source: CareLogSourceRef | null;
@@ -136,9 +151,13 @@ export interface CareLogPersonOption {
 }
 
 export interface CareLogAudienceInput {
+  /** May be `[]` with a `careCaseId`. */
   people: CareLogPersonInput[];
-  visibility: CareLogVisibility;
+  /** Ignored (and optional) with a `careCaseId`. */
+  visibility?: CareLogVisibility;
   participants: number[];
+  /** Judge who gains against this care's audience (404 when the caller can't open it). */
+  careCaseId?: number;
 }
 
 /**
@@ -199,7 +218,13 @@ export type CareLogErrorCode =
   // Queued entries on a report draft (Part 1d).
   | "submitted"
   | "row"
-  | "too_many";
+  | "too_many"
+  // Inside a care (Part 2).
+  | "care_update"
+  | "owner"
+  | "check_in"
+  | "care_case"
+  | "in_care";
 
 /** The row an entry is queued on (Part 1d): a member or a guest of the report's attendance. */
 export type ReportCareDraftRow = { memberId: number } | { guestId: number };

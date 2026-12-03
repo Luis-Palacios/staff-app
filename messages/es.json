@@ -2265,6 +2265,11 @@
       "submitted": "Este reporte ya se envió, así que no puedes agregarle cuidado desde aquí. Regístralo desde el registro de cuidado.",
       "row": "Esa persona no está en la asistencia de este reporte.",
       "too_many": "Puedes dejar hasta 20 registros de cuidado en un mismo reporte.",
+      "care_update": "No tienes permiso para agregar novedades a un acompañamiento.",
+      "owner": "Solo un responsable de este acompañamiento, o un anciano, puede hacerlo.",
+      "check_in": "Elige una fecha de próxima revisión que no sea pasada.",
+      "care_case": "Un registro de cuidado en cola de un reporte no puede ir en un acompañamiento.",
+      "in_care": "Este registro ya está dentro de un acompañamiento.",
       "not_planned": "Este registro ya no está programado. Actualiza la página.",
       "author": "Solo quien escribió este registro puede cambiarlo.",
       "forbidden": "No tienes permiso para hacer esto.",
@@ -2443,6 +2448,36 @@
       "textError": "Escribe tu nota, hasta 4000 caracteres.",
       "saved": "Nota guardada",
       "deleted": "Nota eliminada"
+    }
+  },
+  "Care": {
+    "errors": {
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "forbidden": "No tienes permiso para hacer esto.",
+      "notFound": "Este acompañamiento ya no está disponible. Actualiza la página.",
+      "link": "Vincula tu cuenta a un miembro para hacer esto.",
+      "owner": "Solo un responsable de este acompañamiento, o un anciano, puede hacerlo.",
+      "care_update": "No tienes permiso para actualizar acompañamientos.",
+      "author": "Solo quien escribió ese registro, o un anciano, puede pasarlo a un acompañamiento.",
+      "has_owner": "Alguien más acaba de tomar este acompañamiento. Actualiza la página.",
+      "already_owner": "Esa persona ya es responsable de este acompañamiento.",
+      "closed": "Este acompañamiento está cerrado. Reábrelo primero.",
+      "already_linked": "Eso ya está vinculado a este acompañamiento.",
+      "in_care": "Ese registro ya está dentro de un acompañamiento.",
+      "owner_invalid": "Esa persona no puede ser responsable. Necesita acceso a acompañamientos y no puede ser una de las personas de las que trata.",
+      "owners_unavailable": "No pudimos comprobar quién puede ser responsable ahora mismo. Inténtalo de nuevo en un momento.",
+      "title": "Escribe un título de hasta 120 caracteres.",
+      "description": "Cuenta qué está pasando, hasta 4000 caracteres.",
+      "others": "Otras personas involucradas pueden tener hasta 200 caracteres.",
+      "people": "Elige de 1 a 20 personas. Si alguien ya no se puede elegir, quítalo e inténtalo de nuevo.",
+      "visibility": "Elige quién puede ver este acompañamiento.",
+      "check_in": "Elige una fecha de próxima revisión que no sea pasada.",
+      "closing_note": "Escribe una nota de cierre antes de cerrar este acompañamiento.",
+      "prayer_summary": "El resumen para oración puede tener hasta 280 caracteres.",
+      "urgent": "Elige si es urgente.",
+      "status": "Ese no es un estado al que pueda pasar este acompañamiento.",
+      "source": "Ese reporte, nota o conversación ya no está disponible.",
+      "care_case": "Un registro de cuidado en cola de un reporte no puede ir en un acompañamiento."
     }
   },
   "CareCalendar": {

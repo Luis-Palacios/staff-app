@@ -4,6 +4,7 @@ import type {
   CareLogAudienceInput,
   CareLogComingUp,
   CareLogCompleteInput,
+  CareLogCreated,
   CareLogCreateInput,
   CareLogEntry,
   CareLogListParams,
@@ -37,11 +38,14 @@ export function searchCareLogPeople(
   );
 }
 
-/** 201. 409 `link` without a linked member. */
+/**
+ * 201. 409 `link` without a linked member. Inside a care (`careCaseId`): 404 when it can't be
+ * opened, 403 `care_update` / `owner`, 422 `visibility` / `people` / `check_in`.
+ */
 export function createCareLogEntry(
   input: CareLogCreateInput,
-): Promise<CareLogEntry> {
-  return request<CareLogEntry>("/care-log", { method: "POST", body: input });
+): Promise<CareLogCreated> {
+  return request<CareLogCreated>("/care-log", { method: "POST", body: input });
 }
 
 export function getCareLogEntry(id: number): Promise<CareLogEntry> {

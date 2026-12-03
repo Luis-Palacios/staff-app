@@ -2265,6 +2265,11 @@
       "submitted": "This report was submitted, so care can’t be added to it here any more. Log it from the care log instead.",
       "row": "That person isn’t on this report’s attendance.",
       "too_many": "You can queue up to 20 care entries on one report.",
+      "care_update": "You don’t have permission to add updates to a care.",
+      "owner": "Only an owner of this care, or an elder, can do this.",
+      "check_in": "Choose a next check-in date that isn’t in the past.",
+      "care_case": "A care entry queued on a report can’t go into a care.",
+      "in_care": "This entry is already inside a care.",
       "not_planned": "This entry isn’t planned any more. Refresh the page.",
       "author": "Only whoever wrote this entry can change it.",
       "forbidden": "You don’t have permission to do this.",
@@ -2443,6 +2448,36 @@
       "textError": "Write your note, up to 4,000 characters.",
       "saved": "Note saved",
       "deleted": "Note deleted"
+    }
+  },
+  "Care": {
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "forbidden": "You don’t have permission to do this.",
+      "notFound": "This care isn’t available any more. Refresh the page.",
+      "link": "Link your account to a member to do this.",
+      "owner": "Only an owner of this care, or an elder, can do this.",
+      "care_update": "You don’t have permission to update cares.",
+      "author": "Only whoever wrote that entry, or an elder, can move it into a care.",
+      "has_owner": "Someone else just took this care. Refresh the page.",
+      "already_owner": "That person already owns this care.",
+      "closed": "This care is closed. Reopen it first.",
+      "already_linked": "That is already linked to this care.",
+      "in_care": "That entry is already inside a care.",
+      "owner_invalid": "That person can’t own this care. They need access to care, and can’t be one of the people it is about.",
+      "owners_unavailable": "We couldn’t check who can own a care right now. Try again in a moment.",
+      "title": "Write a title of up to 120 characters.",
+      "description": "Say what’s going on, up to 4,000 characters.",
+      "others": "Others involved can be up to 200 characters.",
+      "people": "Choose from 1 to 20 people. If someone can’t be chosen any more, remove them and try again.",
+      "visibility": "Choose who can see this care.",
+      "check_in": "Choose a next check-in date that isn’t in the past.",
+      "closing_note": "Write a closing note before you close this care.",
+      "prayer_summary": "The prayer summary can be up to 280 characters.",
+      "urgent": "Choose whether it is urgent.",
+      "status": "That isn’t a status this care can move to.",
+      "source": "That report, note or thread isn’t available any more.",
+      "care_case": "A care entry queued on a report can’t go into a care."
     }
   },
   "CareCalendar": {

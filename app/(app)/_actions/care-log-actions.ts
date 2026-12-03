@@ -4,6 +4,7 @@ import type {
   CareLogAudience,
   CareLogAudienceInput,
   CareLogCompleteInput,
+  CareLogCreated,
   CareLogCreateInput,
   CareLogEntry,
   CareLogErrorCode,
@@ -74,6 +75,11 @@ const API_CODES: ReadonlySet<string> = new Set<CareLogErrorCode>([
   "submitted",
   "row",
   "too_many",
+  "care_update",
+  "owner",
+  "check_in",
+  "care_case",
+  "in_care",
 ]);
 
 /** The API's `code` (never its English `detail`), else the status. */
@@ -111,8 +117,29 @@ function isNoteCode(code: CareLogFailureCode): code is NoteFailureCode {
   );
 }
 
+type CareFailureCode =
+  | "care_update"
+  | "owner"
+  | "check_in"
+  | "care_case"
+  | "in_care";
+
+function isCareCode(code: CareLogFailureCode): code is CareFailureCode {
+  return (
+    code === "care_update" ||
+    code === "owner" ||
+    code === "check_in" ||
+    code === "care_case" ||
+    code === "in_care"
+  );
+}
+
 async function failure<T>(code: CareLogFailureCode): Promise<CareLogResult<T>> {
   const t = await getTranslations("CareLog");
+
+  if (isCareCode(code)) {
+    return { ok: false, code, message: t(`errors.${code}`) };
+  }
 
   // The same call twice on purpose: `isNoteCode` narrows `code` to one of two smaller unions. A single
   // template key over every code is too big for next-intl's key types (tsc then asks for ICU arguments
@@ -178,7 +205,7 @@ export async function listCareLogParticipantOptionsAction(): Promise<
 
 export async function createCareLogAction(
   input: CareLogCreateInput,
-): Promise<CareLogResult<CareLogEntry>> {
+): Promise<CareLogResult<CareLogCreated>> {
   return run(() => createCareLogEntry(input));
 }
 
