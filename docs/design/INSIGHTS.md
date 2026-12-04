@@ -45,6 +45,7 @@ summary of what changed and anything that differs from the canvas in the progres
 | 4. Menu and revalidation | ✅ | `75f0551` |
 | Spec review fixes: full-roles nav item needs `smallGroups: all` (leaders got a second Dashboard group), reason keys unique per group, `aria-controls` target always rendered | ✅ | `38bb52b` |
 | Browser check fix: `REASON_KINDS` moved out of the `"use client"` filters file (the page crashed: a client reference on the server) | ✅ | `b93d468` |
+| PR #125 bot review: care log writes also revalidate `/`, plural "See 1" / "Ver 1", the block guards `reasons[0]` | ✅ | `e722fe3` |
 | 5. Design review fixes (Part 1) | ⬜ | |
 | **Part 2, later** (spec rules 22–32) | not started | |
 
