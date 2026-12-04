@@ -51,11 +51,11 @@ summary of what changed and anything that differs from the canvas in the progres
 | PR #125 bot review: care log writes also revalidate `/`, plural "See 1" / "Ver 1", the block guards `reasons[0]` | ✅ | `e722fe3` |
 | 5. Design review fixes (Part 1) | ⬜ | |
 | **Part 2, branch `feature/insights` (new, from `main`), spec rules 22–32** | | |
-| 6. Handoff, Part 2 (this section) | ✅ | |
-| 7. API client and types for the two activity routes, `?weeks=` parsing, number formats | ⬜ | |
-| 8. The shared figures and *Leader activity* `/dashboard/leaders` (+ church totals, group filter) | ⬜ | |
-| 9. *My activity* `/dashboard/activity` (409 and no-group notices) | ⬜ | |
-| 10. Menu items (both Dashboard groups) | ⬜ | |
+| 6. Handoff, Part 2 (this section) | ✅ | `56f02be` |
+| 7. API client and types for the two activity routes, `?weeks=` parsing | ✅ | `40c95b1` |
+| 8. The shared figures and *Leader activity* `/dashboard/leaders` (+ church totals, group filter, number formats) | ✅ | `77c834b` |
+| 9. *My activity* `/dashboard/activity` (409 and no-group notices) | ✅ | `68b1486` |
+| 10. Menu items (both Dashboard groups) | ✅ | `bf87302` |
 | 11. Design review fixes (Part 2) | ⬜ | |
 
 ### Browser checks (Part 1, Dec 4 2026)
@@ -276,7 +276,8 @@ match `Activity*Schema`, `GroupActivitySchema`, `LeaderActivitySchema` and `Acti
 
 ### Stage 7: API client and types
 
-**Files:** `api/insights-api/types.ts`, `api/insights-api/client.ts`, `lib/insights-activity.ts` (plain module).
+**Files:** `api/insights-api/types.ts`, `api/insights-api/client.ts`. (Number formats live with the figures, in
+`components/insights/activity/format.ts`, not in a `lib/` module.)
 
 - Types as above, plus `ACTIVITY_WEEKS = [4, 8, 12, 26]` and `DEFAULT_ACTIVITY_WEEKS = 8` in `types.ts` (no
   `"use client"`), and `parseActivityWeeks(value)` (anything else is 8, rule 22).
@@ -326,6 +327,22 @@ match `Activity*Schema`, `GroupActivitySchema`, `LeaderActivitySchema` and `Acti
 (`requires: { smallGroups: ["all"] }`), and *My activity* as the last item of the leaders' group after *Prayer &
 follow-up* (`requires: { smallGroups: ["view"] }`; the group is hidden for `smallGroups: all` by its `unless`, so
 leaders never see a second Dashboard group). No badge.
+
+### Decisions and deviations (Part 2)
+
+- The period control is four links (`?weeks=`; 8 leaves the URL clean), not buttons with state as in the board's
+  tweak, so the choice is a URL and the page stays a server component. The group select is the only client
+  component (`activity-group-filter.tsx`); the date range is `formatCalendarSpan` (the app's own span format),
+  not the board's hand-written "Oct 9 – Dec 3, 2026".
+- Group tags show the leaders of the group with "Leader" / "Co-leader"; a leader's tags are the names of the
+  groups in `groupIds`, found in the groups shown or the filter's options (a group known to neither is left
+  out; the API narrows `leaders` to the filtered group's leaders but may list their other groups).
+- A group with nothing expected keeps the API's own figures (people reached, unanswered, nulls as "—"); the board
+  forced them to blank. The "—" carries a screen-reader "No value yet" (`Activity.noValue`).
+- The root breadcrumb is the app's `Nav.dashboard`, not the board's Spanish "Inicio".
+- Counts and labels in messages use `{n, number}`, so plural and number formats follow the language.
+- *My activity* with `groups: []` (the API's answer for a leader of nothing) shows the no-group notice; 409 with
+  `member` in `detail` shows the unlinked notice; any other error goes to `app/(app)/error.tsx`.
 
 ### Copy (Part 2)
 
