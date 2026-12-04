@@ -116,6 +116,12 @@ export const siteConfig = {
           href: "/dashboard/people",
           requires: { smallGroups: ["all"] },
         },
+        // Insights rule 30: after People to check on, full roles only (the page's own check).
+        {
+          labelKey: "dashboardLeaders",
+          href: "/dashboard/leaders",
+          requires: { smallGroups: ["all"] },
+        },
         {
           labelKey: "dashboardPrayer",
           href: "/dashboard/prayer",
@@ -147,6 +153,13 @@ export const siteConfig = {
         {
           labelKey: "dashboardPrayer",
           href: "/dashboard/prayer",
+          requires: { smallGroups: ["view"] },
+        },
+        // Insights rule 31: the last item. The group is hidden from full roles by its `unless`, so
+        // they never get it; the page itself refuses them (404) too.
+        {
+          labelKey: "dashboardActivity",
+          href: "/dashboard/activity",
           requires: { smallGroups: ["view"] },
         },
       ],
