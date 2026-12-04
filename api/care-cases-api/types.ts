@@ -224,6 +224,7 @@ export interface CareCaseRow {
   lastUpdate: CareRowLastUpdate | null;
   unread: boolean;
   lastActivityAt: string;
+  closedAt: string | null;
 }
 
 export interface CareCaseList {

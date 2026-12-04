@@ -1168,7 +1168,8 @@ an elder, a leader with a care and a leader without.
 - *(Part 2, stage 8)* **Not in this stage:** the **Start care** button. It opens the start form, which is
   stage 10; the page has no stub for it. *Take it* works from stage 8 (it posts `take` and goes to
   `/care/{id}`, which stage 9 builds). A closed row's pill says "Closed {date}" with the date of its
-  `lastActivityAt` (the list row has no `closedAt`). A row's last update with no text (an event) reads
+  `closedAt` (added to the list row by `fix/care-row-closed-at`; until then it used `lastActivityAt`,
+  which moves when a closed care takes an update). A row's last update with no text (an event) reads
   as a short sentence from the event kind (`Care.last.event.*`, not on a board).
 - *(Part 2, stage 9)* **Files:** `app/(app)/care/[id]/page.tsx` and `_components/{care-actions-bar,care-stream,owners-card,mark-care-read}.tsx`;
   `components/care/care-chip.tsx` ("Care: {title}", a link to the care). The care log form takes a
@@ -1321,8 +1322,9 @@ an elder, a leader with a care and a leader without.
   - **Declined:** a row with a conversation offering *Start care* and *Add to care…* for that thread. Rule 34
     lists a thread as a source of its own, and the row's menu acts for its thread when there is one (decided
     for *Log care* in Part 1).
-  - **Left for the API:** a closed row's "Closed {date}" uses `lastActivityAt`, which moves when a closed
-    care takes an update. The list row has no `closedAt`; adding it in membership-management is the fix.
+  - **Fixed after #123 (`fix/care-row-closed-at`):** a closed row's "Closed {date}" used `lastActivityAt`,
+    which moves when a closed care takes an update. membership-management added `closedAt` to the list
+    row and the pill uses it.
 
 ### Browser checks (Part 2)
 

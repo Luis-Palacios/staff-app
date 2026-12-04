@@ -56,7 +56,11 @@ export async function CareRows({
   function checkInLabel(row: CareCaseRow) {
     if (row.checkIn === "none") {
       return t("checkIn.closedOn", {
-        date: formatCalendarShortDate(churchDateOf(row.lastActivityAt), locale),
+        // A closed care still takes updates (rule 31), so lastActivityAt can be after it closed.
+        date: formatCalendarShortDate(
+          churchDateOf(row.closedAt ?? row.lastActivityAt),
+          locale,
+        ),
       });
     }
 
