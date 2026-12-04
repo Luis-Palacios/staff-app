@@ -19,6 +19,7 @@ export type NavIconName =
   | "applications"
   | "conversations"
   | "care"
+  | "careCalendar"
   | "access";
 
 /** A key of the `Nav` namespace (messages/en.json). The sidebar and the
@@ -151,13 +152,22 @@ export const siteConfig = {
       conversations: true,
     },
     // Care spec rule 39: the filled open hands and a gold number (the caller's own overdue or due
-    // cares). The care calendar is its last tab, at /care/calendar (rule 55), so it has no item.
+    // cares).
     {
       labelKey: "care",
       icon: "care",
       href: "/care",
       requires: { care: ["view"] },
       care: true,
+    },
+    // Care spec rules 50 and 55: its own item next to Care, as well as the Care page's last tab. No
+    // badge, an outline calendar icon (the open hands stay Care's). On /care/calendar it is the
+    // highlighted item, not Care (the longest matching href wins, `components/sidebar.tsx`).
+    {
+      labelKey: "careCalendar",
+      icon: "careCalendar",
+      href: "/care/calendar",
+      requires: { careLog: ["view"] },
     },
     {
       labelKey: "members",

@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { useTranslations } from "next-intl";
 import {
+  CalendarDaysIcon,
   ChatBubbleLeftRightIcon,
   DocumentTextIcon,
   HandRaisedIcon,
@@ -38,6 +39,7 @@ const iconRegistry: Record<NavIconName, HeroIcon> = {
   applications: DocumentTextIcon,
   conversations: ChatBubbleLeftRightIcon,
   care: CareIcon,
+  careCalendar: CalendarDaysIcon,
   access: ShieldCheckIcon,
 };
 
@@ -100,7 +102,7 @@ const LeafLink = ({
   badge = 0,
   badgeLabelKey = "conversations",
   dot = false,
-  pathname,
+  active,
   onNavigate,
 }: {
   item: NavItem;
@@ -110,14 +112,14 @@ const LeafLink = ({
   badgeLabelKey?: "conversations" | "care";
   /** A light dot with no number, shown only while `badge` is 0 (one signal at a time). */
   dot?: boolean;
-  pathname: string;
+  /** Whether this is the page's item (`Sidebar` works it out across all the links). */
+  active: boolean;
   onNavigate: () => void;
 }) => {
   const t = useTranslations("Nav");
   const tConv = useTranslations("Conversations");
   const tCare = useTranslations("Care");
   const Icon = resolveIcon(item.icon);
-  const active = isActivePath(pathname, item.href!);
 
   return (
     <NextLink
@@ -237,6 +239,12 @@ export const Sidebar = ({
   const t = useTranslations("Sidebar");
   const pathname = usePathname();
   const navItems = getVisibleNavItems(usePermissions(), useFeatures());
+  // As inside a group: the link with the longest matching href wins, so `/care/calendar` marks
+  // Care calendar and not Care as well.
+  const activeHref = navItems
+    .flatMap((item) => (item.items || !item.href ? [] : [item.href]))
+    .filter((href) => isActivePath(pathname, href))
+    .sort((a, b) => b.length - a.length)[0];
 
   return (
     <>
@@ -297,6 +305,7 @@ export const Sidebar = ({
             ) : (
               <LeafLink
                 key={item.labelKey}
+                active={item.href === activeHref}
                 badge={
                   item.conversations
                     ? conversations.waiting
@@ -307,7 +316,6 @@ export const Sidebar = ({
                 badgeLabelKey={item.care ? "care" : "conversations"}
                 dot={item.conversations ? conversations.unread : false}
                 item={item}
-                pathname={pathname}
                 onNavigate={onNavigate}
               />
             ),

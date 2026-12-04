@@ -650,7 +650,7 @@ contract is fixed). auth-server has nothing to do. Boards (page **Care**, two ro
     the agenda is the default; *Log care* in the header has no date. A day after today starts the form
     as a plan (`initialDate`).
   - Sidebar: *Care calendar* sits after *Conversations*, uses Heroicons' outline `CalendarDaysIcon`
-    (the board's path), no badge. Part 2 replaces it with *Care* (rule 55).
+    (the board's path), no badge. Part 2 puts *Care* above it and keeps it (rule 55).
   - Not done: "Care: {title}" (Part 2) and notes (Part 1c).
 - *(Part 1b)* **The API is on `main`** (membership-management #82, `def949d`): `gains`, `GET /care-log`
   and a participant's access. Deploy staff-app's Part 1b with it or right after: the old app reads
@@ -1022,13 +1022,14 @@ care). `CareLogCreateInput` gains `careCaseId` and `nextCheckInOn`; `visibility`
 **Files:** `app/(app)/care/page.tsx`, `app/(app)/care/_components/*`, `app/(app)/care/calendar/page.tsx`
 (gains the tab strip), `config/site.ts`, `components/sidebar.tsx`. Boards: `CareList*`,
 `Sidebar-Care`.
-- **Sidebar:** the *Care* item (`care: view`, `CareIcon`) **replaces** *Care calendar* (the
-  `careCalendar` nav key, icon and `Nav` message go; `Nav.care` comes) after *Conversations*, at
-  `/care`, with a gold badge from `GET /care-cases/counts` → `badge` (rule 39; a leader's counts
-  only their own overdue or due cares). The calendar keeps its page check, `careLog: view`. A user
-  with `careLog: view` but not `care: view` (none exists today: every role with one has the other)
-  has no sidebar item, and reaches `/care/calendar` only by link; there the tab strip shows
-  *Calendar* alone and `/care` is `notFound()`. Not worth more until a role splits them.
+- **Sidebar:** the *Care* item (`care: view`, `CareIcon`) comes after *Conversations*, at `/care`,
+  with a gold badge from `GET /care-cases/counts` → `badge` (rule 39; a leader's counts only their
+  own overdue or due cares). *Care calendar* (`careLog: view`, `CalendarDaysIcon`, no badge) stays
+  as its own item right after *Care* (rule 55, changed December 4, 2026: at first Part 2 dropped it
+  for the *Calendar* tab, and the user wanted it back). On `/care/calendar` only *Care calendar* is
+  highlighted: the top-level link with the longest matching href wins, as inside a group. A user
+  with `careLog: view` but not `care: view` (none exists today) sees only *Care calendar*; there the
+  tab strip shows *Calendar* alone and `/care` is `notFound()`.
 - **The Calendar tab (rule 55):** the Care page has a tab strip *Needs attention · Open · Unread · For
   prayer · Closed · Calendar*. The five care tabs are `/care?tab=` (state in the URL, default
   `attention`); *Calendar* is a link tab to **`/care/calendar`**, the existing route and page, with
@@ -1309,8 +1310,9 @@ Run as `/browser-check` after the merge of stage 12, against the seeded cares, a
 owns a care, and a leader with none. Writes are allowed locally. Each check at 1440, 1024 and 390 px, in
 English and Spanish where text matters, and in light and dark once.
 
-1. **Sidebar:** *Care* is above the calendar's old place, with the gold badge (own cares overdue or due).
-   *Care calendar* is gone; the *Calendar* tab at `/care/calendar` works and the tab strip shows on both.
+1. **Sidebar:** *Care* with the gold badge (own cares overdue or due), then *Care calendar* right below
+   it. On `/care` only *Care* is highlighted, on `/care/calendar` only *Care calendar*; the *Calendar* tab
+   at `/care/calendar` works and the tab strip shows on both.
 2. **Care page:** the five tabs and their counts; *Mine*, *Urgent only* and the group filter change the URL
    and the rows; *For prayer* lists the summaries; the empty states read right; *Start care* is there only
    with `care: create`.
@@ -1357,7 +1359,7 @@ reseeded first. Every check ran at about 1755 px: the Chrome window wouldn't res
 
 | Check | Result |
 | --- | --- |
-| 1. Sidebar | PASS: *Acompañamientos* / *Care* with the badge, updated without a reload after starting an unowned care; no *Care calendar* item; `/care/calendar` with the tab strip |
+| 1. Sidebar | PASS: *Acompañamientos* / *Care* with the badge, updated without a reload after starting an unowned care; `/care/calendar` with the tab strip. Run when Part 2 had dropped *Care calendar*; the item came back afterwards (rule 55) and its highlight is not browser-checked |
 | 2. Care page | PASS: eyebrow, title, *Start care*, five tabs with counts plus *Calendar* in both languages; `?tab=`, *Urgent only* and *Mine* in the URL; *For prayer* hides the filters and shows the summaries with "Shared by … · date" and *Open: {title}*. The group filter not tried |
 | 3. Rows | PASS at the wide width: unread dot and bold title, *Urgent*, status, overdue red, due amber, *Needs an owner* with *Take it* |
 | 4. A care's page | PASS on cares 1, 2, 3 and 6: one banner at a time, closed note, visibility labels, people links, prayer card, newest first, event lines naming their source ("… moved a care log entry into this care: Call · Thu, Dec 3"), the aside; a closed care still has *Add update*. **Not verified:** the *New since you last looked* divider (no unread care with others' updates was at hand) |
