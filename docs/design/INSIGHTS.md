@@ -1,4 +1,4 @@
-# Insights: People to check on (Part 1), Leader activity (Part 2, later)
+# Insights: People to check on (Part 1), Leader activity and My activity (Part 2)
 
 Implementation spec for **People to check on** (*Personas para contactar*, Dashboard, `/dashboard/people`)
 and the **People to check on block** on *My groups* and *For you*, which don't exist today:
@@ -10,7 +10,10 @@ and the **People to check on block** on *My groups* and *For you*, which don't e
 - **Menu:** *People to check on* under Dashboard for everyone with small group access.
 
 **Part 2** (*Leader activity* `/dashboard/leaders`, *My activity* `/dashboard/activity`, spec rules 22–32)
-is **not in this handoff yet**: it starts after Part 1 is merged, with its own boards.
+is in this handoff, below *Part 2* (Part 1 is merged). Its boards: `LeaderActivity` (component, with tweaks for
+language, size, user, state and weeks), `LeaderActivity-Phone-Dark-ES`, `-My`, `-My-Empty`, `-My-Phone-ES`,
+`-My-NoLink`, `-My-NoGroup-Phone-ES`, and the menu `Sidebar-Activity`, `Sidebar-Activity-Leader`; the rules note
+is `canvas.json` → `notes.activityRules`.
 
 **Decided** (cross-repo spec `../docs/specs/insights.md`, Part 1 rules 1–21 and 33; don't reopen): a
 **pastoral touch** is never shown as words ("noted"); logging care (or writing the observation) is how a
@@ -47,7 +50,13 @@ summary of what changed and anything that differs from the canvas in the progres
 | Browser check fix: `REASON_KINDS` moved out of the `"use client"` filters file (the page crashed: a client reference on the server) | ✅ | `b93d468` |
 | PR #125 bot review: care log writes also revalidate `/`, plural "See 1" / "Ver 1", the block guards `reasons[0]` | ✅ | `e722fe3` |
 | 5. Design review fixes (Part 1) | ⬜ | |
-| **Part 2, later** (spec rules 22–32) | not started | |
+| **Part 2, branch `feature/insights` (new, from `main`), spec rules 22–32** | | |
+| 6. Handoff, Part 2 (this section) | ✅ | |
+| 7. API client and types for the two activity routes, `?weeks=` parsing, number formats | ⬜ | |
+| 8. The shared figures and *Leader activity* `/dashboard/leaders` (+ church totals, group filter) | ⬜ | |
+| 9. *My activity* `/dashboard/activity` (409 and no-group notices) | ⬜ | |
+| 10. Menu items (both Dashboard groups) | ⬜ | |
+| 11. Design review fixes (Part 2) | ⬜ | |
 
 ### Browser checks (Part 1, Dec 4 2026)
 
@@ -240,9 +249,105 @@ Left as they are after the spec review: the *Checked on* pill link is 32 px high
 it; the row's own buttons are full size), and when logging care answers the last open row the
 list is replaced by the empty state, so focus goes back to the page rather than `#people-list`.
 
+## Part 2: Leader activity and My activity
+
+Spec rules 22–32 and *Copy (en / es), Part 2* (the board's rules note, `notes.activityRules`, holds the full
+wording). Two read-only pages over the last 4, 8, 12 or 26 weeks. **Rule 32 is binding**: no sort by a metric,
+no ranking, no averages or comparisons; groups and leaders stay in the order the API returns (by name); red
+(danger) only for *not filed* reports, *past due* plans and *overdue* check-ins, and only when above 0; every
+figure (segmented bar, meter, dot row) is one group's or one leader's numbers against its own whole.
+
+**The API** (`membership-management/docs/INSIGHTS-API-HANDOFF.md`, merged on `main`). Types are hand-written to
+match `Activity*Schema`, `GroupActivitySchema`, `LeaderActivitySchema` and `ActivitySchema` in
+`api/schemas/insights.py` exactly, in `api/insights-api/types.ts`:
+
+- `GET /insights/leader-activity?weeks=&groupId=` (`smallGroups: all`; 403 otherwise; 404 `group` for an
+  unknown, closed or out-of-reach `groupId`) → `getLeaderActivity({ weeks, groupId })`.
+- `GET /insights/my-activity?weeks=` (scoped; 403 for full roles; 409 `member` when unlinked) →
+  `getMyActivity({ weeks })`.
+- Both return `{ from, to, weeks, groups[], leaders[] }`. 422 `weeks` never happens: the pages validate first.
+
+| Status | Meaning | The page |
+| --- | --- | --- |
+| 403 | Not the role for this route | `notFound()` (the page checks permissions first) |
+| 404, `group` | `groupId` unknown or closed (Leader activity) | falls back to *all groups*: one retry without `groupId` |
+| 409, `member` | My activity without a linked member | the notice "Link your account to a member…" |
+| 200, `groups` empty | My activity, leads no group | the notice "You don't lead a group right now." |
+
+### Stage 7: API client and types
+
+**Files:** `api/insights-api/types.ts`, `api/insights-api/client.ts`, `lib/insights-activity.ts` (plain module).
+
+- Types as above, plus `ACTIVITY_WEEKS = [4, 8, 12, 26]` and `DEFAULT_ACTIVITY_WEEKS = 8` in `types.ts` (no
+  `"use client"`), and `parseActivityWeeks(value)` (anything else is 8, rule 22).
+- `getLeaderActivity` and `getMyActivity`, same `request` helper as `getPeopleToCheckOn` (`cache: "no-store"`).
+
+### Stage 8: the figures and *Leader activity* (`/dashboard/leaders`)
+
+**Files:** `app/(app)/dashboard/leaders/page.tsx`, `loading.tsx`; shared with *My activity* in
+`components/insights/activity/`: `activity-view.tsx` (header controls, groups, leaders), `activity-period.tsx`
+(period links and date range), `activity-group-filter.tsx` (client, the group select), `group-activity-card.tsx`,
+`leader-activity-card.tsx`, `church-totals.tsx`, `figures.tsx` (segmented bar, meter, dot row, stat tile, badge),
+`format.ts`.
+
+- **Page:** `requirePermission({ smallGroups: ["all"] })` → `notFound()`. `?weeks=` (rule 22) and `?groupId=`
+  (a group that isn't among the picker's options is ignored; one the API still refuses, 404 `group`, falls back to
+  all). The picker uses `getCareGroupOptions(true, [])` (every open group); hidden when that read failed.
+- **Order:** the page header, the controls row (group select, the four period links, the date range), the
+  church totals, *By group*, *By leader*. Everything is rendered in the order the API returns.
+- **Totals** (rule 30): sums over the `groups` and `leaders` the API returned, so they follow the group filter:
+  `filed` of `expected`, `reached` of `roster` (each with a meter, its own whole), cares `owned`, `overdue`
+  (a danger badge "Overdue" only above 0).
+- **Group card:** the name (link to `/groups/{id}`), a tag per leader ("Leader" / "Co-leader" and name),
+  a badge ("All filed" or "{n} not filed"; none when nothing was expected), the *Reports* segmented bar (28 px, 2 px
+  gaps; a part at 0 draws nothing; a count printed in the block when it is at least 10% of the whole; the legend
+  prints the rest), four tiles (time to submit, observations, items, reply time with an *{n} unanswered* gold badge),
+  *Within 2 days* (a meter) and *People reached* (a dot row up to 24 people, a meter above). A group with nothing
+  expected says "No reports were expected in this period." and shows "—" for the report figures.
+- **Leader card:** initials, name, the group tags, four tiles (wrote, took part, comments, cares owned with an
+  *{n} overdue* danger badge above 0) and *Planned care* (a thin segmented bar of done, cancelled and past due, and
+  the list of the three counts; past due in danger only above 0).
+- **States:** a page error (`app/(app)/error.tsx`), `loading.tsx`. Numbers go through `Intl.NumberFormat(locale)`
+  (`2.3` / `86%` in English, `2,3` / `86 %` in Spanish); a `null` metric reads "—" and a zero reads 0.
+
+### Stage 9: *My activity* (`/dashboard/activity`)
+
+**Files:** `app/(app)/dashboard/activity/page.tsx`, `loading.tsx`.
+
+- `requirePermission({ smallGroups: ["view"] })`, then `notFound()` for `getSmallGroupAccess === "full"` (full roles
+  find themselves on *Leader activity*). Same view as Stage 8 with *Your groups* / *You*, no group select and no
+  totals row.
+- 409 → the notice "Link your account to a member to see your activity."; `groups` empty → "You don't lead a group
+  right now."; both as the boards' dashed notice with an icon tile, in place of the controls and cards.
+
+### Stage 10: menu
+
+`config/site.ts`: *Leader activity* in the full roles' Dashboard group right after *People to check on*
+(`requires: { smallGroups: ["all"] }`), and *My activity* as the last item of the leaders' group after *Prayer &
+follow-up* (`requires: { smallGroups: ["view"] }`; the group is hidden for `smallGroups: all` by its `unless`, so
+leaders never see a second Dashboard group). No badge.
+
+### Copy (Part 2)
+
+Namespace `Activity` (the nav labels in `Nav`: `dashboardLeaders` *Leader activity* / *Actividad de líderes*,
+`dashboardActivity` *My activity* / *Mi actividad*). Wording from the spec and the board's rules note; in
+`messages/en.json` and `messages/es.json`. Nothing in `Activity` is client code (the group select gets its label
+as a prop), so it is not in `CLIENT_NAMESPACES`.
+
+### Token changes (Part 2)
+
+None added. The boards' figure colors map onto the existing semantic tokens: filed `bg-success`, no meeting
+`bg-subtle`, not filed and past due `bg-danger`, tracks `bg-field-border`, meter fill and reached dots `bg-accent`
+(navy in light, gold in dark, as the board's `meter`), badges `StatusBadge`-style `*-soft` pairs. The two dark
+colors the boards use, `#3FAE7A` (filed) and `#E5655B` (not filed), are **not** covered: the app's dark
+`success` / `danger` are the lighter `#8EDDB4` / `#FDA29B` (`success-on-dark`, `danger-on-dark`), and light
+`success` is `#1F8A55` where the board draws `#146C43`. The page uses the existing tokens (green and red still sit
+apart with the gray between, and counts are printed); if the design review wants the board's exact solids, a
+`success-solid` / `danger-solid` pair in `tokens/themes/{light,dark}.json` is the change.
+
 ## Not in this spec
 
-- Part 2 (*Leader activity*, *My activity*): later, own boards and stages.
+- Ranking, sorting by a metric, averages or comparisons (rule 32), weekly strips and trends (no per-week data).
 - A sidebar badge, dismiss, snooze or "known absence" (rules 11, 12; *Later* in the spec).
 - A reason parameter on the API: the reason filter stays in the app.
 
