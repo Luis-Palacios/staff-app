@@ -17,7 +17,15 @@ export interface InsightGroup {
   name: string;
 }
 
-export type ReasonKind = "missedMeetings" | "noChurch" | "new" | "quiet";
+/** Every reason, in rule 9's order. Kept here (no `"use client"`) so server pages can read it too. */
+export const REASON_KINDS = [
+  "missedMeetings",
+  "noChurch",
+  "new",
+  "quiet",
+] as const;
+
+export type ReasonKind = (typeof REASON_KINDS)[number];
 
 export interface MissedMeetingsReason {
   kind: "missedMeetings";

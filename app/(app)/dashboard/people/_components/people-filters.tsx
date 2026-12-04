@@ -8,14 +8,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 
+import { REASON_KINDS } from "@/api/insights-api/types";
 import { REASON_ICON } from "@/components/insights/reason-line";
-
-export const REASON_KINDS: readonly ReasonKind[] = [
-  "missedMeetings",
-  "noChurch",
-  "new",
-  "quiet",
-];
 
 /**
  * The group picker and the reason chips (rule 13). Both live in the URL (`?groupId=` and a
