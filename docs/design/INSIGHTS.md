@@ -37,9 +37,9 @@ summary of what changed and anything that differs from the canvas in the progres
 
 | Stage | Status | Commit |
 | --- | --- | --- |
-| 0. Handoff (this file) | ⬜ | |
+| 0. Handoff (this file) | ✅ | `4c5be74` |
 | **Part 1, branch `feature/insights`** | | |
-| 1. API client and types (`api/insights-api/`) | ⬜ | |
+| 1. API client and types (`api/insights-api/`) | ✅ | the commit "Add the insights API client and types" |
 | 2. The page `/dashboard/people` | ⬜ | |
 | 3. The block on *My groups* and *For you* (+ For you's empty-state check) | ⬜ | |
 | 4. Menu and revalidation | ⬜ | |
