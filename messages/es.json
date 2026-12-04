@@ -9,6 +9,7 @@
     "dashboardPrayer": "Oración y seguimiento",
     "dashboardApplicationsAccess": "Solicitudes y acceso",
     "dashboardMyGroups": "Mis grupos",
+    "dashboardPeople": "Personas para contactar",
     "members": "Miembros",
     "groups": "Grupos",
     "groupsList": "Lista",
@@ -868,6 +869,58 @@
     "startAria": "Iniciar conversación: {section}, {group}",
     "commentCount": "{n, plural, one {# comentario} other {# comentarios}}",
     "conversationAria": "Conversación: {section}, {group}: {n, plural, one {# comentario} other {# comentarios}}, {state}"
+  },
+  "PeopleToCheckOn": {
+    "title": "Personas para contactar",
+    "description": "Personas que quizás necesitan una llamada o una visita. Registrar cuidado las marca como contactadas.",
+    "group": "Grupo",
+    "allGroupsElder": "Todos los grupos",
+    "allGroupsLeader": "Todos mis grupos",
+    "reasonsLabel": "Filtrar por motivo",
+    "chips": {
+      "missedMeetings": "Faltan a reuniones",
+      "noChurch": "No vienen a la iglesia",
+      "new": "Nuevos",
+      "quiet": "Sin nada registrado"
+    },
+    "reasons": {
+      "missedMeetings": "Faltó a las últimas {count, number} reuniones · vino por última vez el {date}",
+      "missedMeetingsNever": "Faltó a las últimas {count, number} reuniones · no ha venido desde que se unió",
+      "noChurch": "No ha venido a la iglesia los últimos {count, number} domingos",
+      "new": "Nuevo en el grupo desde el {date} · nada registrado aún",
+      "quiet": "Viene al grupo · nada registrado en {count, number} días",
+      "quietNever": "Viene al grupo · nada registrado aún"
+    },
+    "inGroup": "{group}: {reason}",
+    "lastNoted": "Última nota: {date}",
+    "nothingNoted": "Nada registrado aún",
+    "kinds": {
+      "call": "llamada",
+      "message": "mensajes",
+      "meeting": "reunión",
+      "visit": "visita",
+      "heard": "algo que supimos",
+      "note": "nota"
+    },
+    "checkedBy": "Contactado · {date}, {kind} de {name}",
+    "checkedByReport": "Contactado · anotado en el reporte del {date}",
+    "checkedTitle": "Contactados · {count, number}",
+    "checkedHint": "Se registró cuidado después del motivo",
+    "empty": "No hay nadie por contactar ahora.",
+    "emptyFiltered": "Nadie coincide con estos filtros.",
+    "clear": "Quitar filtros",
+    "logCare": "Registrar cuidado",
+    "logCareFor": "Registrar cuidado: {name}",
+    "startCare": "Iniciar acompañamiento",
+    "startCareFor": "Iniciar acompañamiento: {name}",
+    "timeline": "Historial",
+    "timelineFor": "Historial: {name}",
+    "guest": "Invitado",
+    "block": {
+      "subElder": "Personas de los grupos que quizás necesitan una llamada o una visita.",
+      "subLeader": "Personas de tus grupos que quizás necesitan una llamada o una visita.",
+      "seeAll": "{count, plural, one {Ver 1} other {Ver las #}}"
+    }
   },
   "ForYouDashboard": {
     "description": "Lo que necesita tu atención y cómo van los grupos esta semana.",

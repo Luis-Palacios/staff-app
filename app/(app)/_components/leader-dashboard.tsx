@@ -18,6 +18,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Greeting, TodayDate } from "./dashboard-greeting";
 import { CareNeedingAttentionCard } from "./care-needing-attention-card";
 import { ComingUpCard } from "./coming-up-card";
+import { PeopleToCheckOnCard } from "./people-to-check-on-card";
 import { WaitingForReplyCard } from "./waiting-for-reply-card";
 
 import { getMe } from "@/api/members-api/client";
@@ -378,6 +379,9 @@ export async function LeaderDashboard({ firstName }: { firstName: string }) {
       </Suspense>
       <Suspense fallback={null}>
         <WaitingForReplyCard />
+      </Suspense>
+      <Suspense fallback={null}>
+        <PeopleToCheckOnCard />
       </Suspense>
       <Suspense fallback={null}>
         <ComingUpCard />

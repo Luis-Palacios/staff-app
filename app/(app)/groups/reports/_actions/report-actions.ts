@@ -194,6 +194,8 @@ function revalidateReports(groupId: number | string, reportId?: number) {
   revalidatePath(`/groups/${groupId}`);
   revalidatePath("/");
   revalidatePath("/dashboard/reports");
+  // Attendance, observations and tags are what People to check on is built from.
+  revalidatePath("/dashboard/people");
 
   if (reportId !== undefined) revalidatePath(`/groups/reports/${reportId}`);
 }

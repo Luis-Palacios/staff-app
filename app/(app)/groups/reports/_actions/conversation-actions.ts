@@ -73,6 +73,8 @@ function revalidateConversations(reportId: number) {
   revalidatePath("/");
   revalidatePath("/dashboard/reports");
   revalidatePath("/dashboard/prayer");
+  // A comment about a person is a pastoral touch (insights rule 1).
+  revalidatePath("/dashboard/people");
 }
 
 /** Reading and writing conversations is "can see this report's observations"; the API checks the scope. */

@@ -16,6 +16,7 @@ import type {
 } from "@/api/care-log-api/types";
 import type { MemberOption } from "@/api/members-api/types";
 
+import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -171,6 +172,24 @@ async function run<T>(call: () => Promise<T>): Promise<CareLogResult<T>> {
 }
 
 /**
+ * An entry's write (create, edit, complete, cancel, delete): a done entry is a pastoral touch, so
+ * *People to check on* is read again too (insights spec, Contracts).
+ */
+async function runEntryWrite<T>(
+  call: () => Promise<T>,
+): Promise<CareLogResult<T>> {
+  const result = await run(call);
+
+  if (result.ok) {
+    // The home dashboard carries the *People to check on* block (and For you's empty state).
+    revalidatePath("/");
+    revalidatePath("/dashboard/people");
+  }
+
+  return result;
+}
+
+/**
  * A note's call: the same as `run`, but a plain 404 means the note or the entry is gone, not
  * "someone in About" (the entry form's wording).
  */
@@ -218,20 +237,20 @@ export async function createCareLogAction(
     return failure("care_update");
   }
 
-  return run(() => createCareLogEntry(input));
+  return runEntryWrite(() => createCareLogEntry(input));
 }
 
 export async function updateCareLogAction(
   id: number,
   changes: CareLogUpdateInput,
 ): Promise<CareLogResult<CareLogEntry>> {
-  return run(() => updateCareLogEntry(id, changes));
+  return runEntryWrite(() => updateCareLogEntry(id, changes));
 }
 
 export async function deleteCareLogAction(
   id: number,
 ): Promise<CareLogResult<null>> {
-  return run(async () => {
+  return runEntryWrite(async () => {
     await deleteCareLogEntry(id);
 
     return null;
@@ -242,14 +261,14 @@ export async function completeCareLogAction(
   id: number,
   input: CareLogCompleteInput,
 ): Promise<CareLogResult<CareLogEntry>> {
-  return run(() => completeCareLogEntry(id, input));
+  return runEntryWrite(() => completeCareLogEntry(id, input));
 }
 
 export async function cancelCareLogAction(
   id: number,
   reason?: string,
 ): Promise<CareLogResult<CareLogEntry>> {
-  return run(() => cancelCareLogEntry(id, reason));
+  return runEntryWrite(() => cancelCareLogEntry(id, reason));
 }
 
 /** *Add your note* (Part 1c): one per person on a done entry with participants. */

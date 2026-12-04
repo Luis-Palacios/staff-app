@@ -22,6 +22,10 @@ import { loadComingUp, ComingUpCard } from "./coming-up-card";
 import { loadMyGroups, MyGroupsSection } from "./leader-dashboard";
 import { followUpItems } from "./needs-follow-up-card";
 import {
+  loadPeopleToCheckOn,
+  PeopleToCheckOnCard,
+} from "./people-to-check-on-card";
+import {
   loadWaitingForReply,
   WaitingForReplyCard,
 } from "./waiting-for-reply-card";
@@ -124,17 +128,20 @@ async function WeekLine({
 async function ForYouEmpty({
   care,
   waiting,
+  people,
   comingUp,
   myGroups,
 }: {
   care: ReturnType<typeof loadCareAttention>;
   waiting: ReturnType<typeof loadWaitingForReply>;
+  people: ReturnType<typeof loadPeopleToCheckOn>;
   comingUp: ReturnType<typeof loadComingUp>;
   myGroups: Promise<Settled<MyGroupsData>>;
 }) {
-  const [careList, inbox, plans, groups, t] = await Promise.all([
+  const [careList, inbox, peopleList, plans, groups, t] = await Promise.all([
     care,
     waiting,
+    people,
     comingUp,
     myGroups,
     getTranslations("ForYouDashboard"),
@@ -144,6 +151,8 @@ async function ForYouEmpty({
     (careList.value === null || careList.value.items.length === 0) &&
     inbox.ok &&
     (inbox.value === null || inbox.value.items.length === 0) &&
+    peopleList.ok &&
+    (peopleList.value === null || peopleList.value.openCount === 0) &&
     plans.ok &&
     (plans.value === null ||
       plans.value.pastDue.length + plans.value.upcoming.length === 0) &&
@@ -189,6 +198,7 @@ export async function ForYouDashboard({ firstName }: { firstName: string }) {
   const week = settle(getSmallGroupReportWeek());
   const summary = settle(getSmallGroupReportSummary());
   const waiting = loadWaitingForReply();
+  const people = loadPeopleToCheckOn();
   const careAttention = loadCareAttention();
   const comingUp = loadComingUp();
   const myGroups = settle(loadMyGroups(true));
@@ -220,6 +230,9 @@ export async function ForYouDashboard({ firstName }: { firstName: string }) {
         <WaitingForReplyCard data={waiting} />
       </Suspense>
       <Suspense fallback={null}>
+        <PeopleToCheckOnCard data={people} />
+      </Suspense>
+      <Suspense fallback={null}>
         <ComingUpCard data={comingUp} />
       </Suspense>
       <Suspense fallback={null}>
@@ -230,6 +243,7 @@ export async function ForYouDashboard({ firstName }: { firstName: string }) {
           care={careAttention}
           comingUp={comingUp}
           myGroups={myGroups}
+          people={people}
           waiting={waiting}
         />
       </Suspense>
