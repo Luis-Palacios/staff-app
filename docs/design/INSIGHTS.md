@@ -40,7 +40,7 @@ summary of what changed and anything that differs from the canvas in the progres
 | 0. Handoff (this file) | ✅ | `4c5be74` |
 | **Part 1, branch `feature/insights`** | | |
 | 1. API client and types (`api/insights-api/`) | ✅ | the commit "Add the insights API client and types" |
-| 2. The page `/dashboard/people` | ⬜ | |
+| 2. The page `/dashboard/people` | ✅ | the commit "Add the People to check on page" |
 | 3. The block on *My groups* and *For you* (+ For you's empty-state check) | ⬜ | |
 | 4. Menu and revalidation | ⬜ | |
 | 5. Design review fixes (Part 1) | ⬜ | |
@@ -48,7 +48,16 @@ summary of what changed and anything that differs from the canvas in the progres
 
 ### Decisions and deviations
 
-- Filled in as the stages land.
+- **Stage 2.** The chips and group picker are plain buttons and a native `<select>` (as `CareFilters`), not
+  HeroUI components. *Clear filters* is a link to `/dashboard/people` (it clears the group as well as the
+  reasons; the board's button only reset the reasons). A checked-on row offers *Log care* (outline) and
+  *Timeline* only, as the board; *Start care* is for open rows. The *Checked on* kind words (`call`,
+  `visit`, …) are their own lowercase `PeopleToCheckOn.kinds` keys, since the `CareLog` ones are capitalised
+  labels (`heard` reads "something heard" / "algo que supimos"). `PeopleToCheckOn` joins
+  `CLIENT_NAMESPACES` (the filters and the care actions are client components).
+- **Build environment.** `pnpm build` on this machine needs `SWC_NATIVE_BINDING_CACHE` pointing outside
+  `%LOCALAPPDATA%` (e.g. `C:\Users\luisz\.swc-cache`), or SWC refuses its native addon (a DACL check). Not a
+  repo change.
 
 ## Token changes
 
@@ -95,8 +104,9 @@ the group filter (as the board's), before the reason filter.
 
 **Files:** `app/(app)/dashboard/people/page.tsx`, `loading.tsx`,
 `app/(app)/dashboard/people/_components/people-filters.tsx` (client: group select and chips, state in the
-URL), `people-rows.tsx` (server: the open list and *Checked on* section), `person-care-actions.tsx`
-(client: *Log care*, *Start care*), `lib/insights-format.ts` (reason text and icon, pure).
+URL), `person-row.tsx` (server: one row, open or checked on), `checked-on-section.tsx` (client: the
+collapsible section); shared with the block in `components/insights/`: `reason-line.tsx` (a reason's icon and
+words) and `person-care-actions.tsx` (client: *Log care*, *Start care*, *Timeline*).
 
 - **Page:** `requirePermission({ smallGroups: ["view"] })` → `notFound()`. Header: breadcrumbs *Dashboard ▸
   People to check on*, title, description (rule 21). `?groupId=` (one number) and `?reason=` (repeatable;

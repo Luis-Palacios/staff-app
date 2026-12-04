@@ -12,6 +12,7 @@ declare const messages: {
     "dashboardPrayer": "Prayer & follow-up",
     "dashboardApplicationsAccess": "Applications & access",
     "dashboardMyGroups": "My groups",
+    "dashboardPeople": "People to check on",
     "members": "Members",
     "groups": "Groups",
     "groupsList": "List",
@@ -871,6 +872,58 @@ declare const messages: {
     "startAria": "Start a conversation: {section}, {group}",
     "commentCount": "{n, plural, one {# comment} other {# comments}}",
     "conversationAria": "Conversation: {section}, {group}: {n, plural, one {# comment} other {# comments}}, {state}"
+  },
+  "PeopleToCheckOn": {
+    "title": "People to check on",
+    "description": "People who may need a call or a visit. Logging care marks them as checked on.",
+    "group": "Group",
+    "allGroupsElder": "All groups",
+    "allGroupsLeader": "All my groups",
+    "reasonsLabel": "Filter by reason",
+    "chips": {
+      "missedMeetings": "Missed meetings",
+      "noChurch": "Not at church",
+      "new": "New",
+      "quiet": "Nothing noted"
+    },
+    "reasons": {
+      "missedMeetings": "Missed the last {count, number} meetings · last came {date}",
+      "missedMeetingsNever": "Missed the last {count, number} meetings · hasn’t come since joining",
+      "noChurch": "Hasn’t been at church the last {count, number} Sundays",
+      "new": "New in the group since {date} · nothing noted yet",
+      "quiet": "Comes to the group · nothing noted in {count, number} days",
+      "quietNever": "Comes to the group · nothing noted yet"
+    },
+    "inGroup": "{group}: {reason}",
+    "lastNoted": "Last noted {date}",
+    "nothingNoted": "Nothing noted yet",
+    "kinds": {
+      "call": "call",
+      "message": "messages",
+      "meeting": "meeting",
+      "visit": "visit",
+      "heard": "something heard",
+      "note": "note"
+    },
+    "checkedBy": "Checked on · {date}, {kind} by {name}",
+    "checkedByReport": "Checked on · noted in the report of {date}",
+    "checkedTitle": "Checked on · {count, number}",
+    "checkedHint": "Care was logged after the reason started",
+    "empty": "No one to check on right now.",
+    "emptyFiltered": "No one matches these filters.",
+    "clear": "Clear filters",
+    "logCare": "Log care",
+    "logCareFor": "Log care: {name}",
+    "startCare": "Start care",
+    "startCareFor": "Start care: {name}",
+    "timeline": "Timeline",
+    "timelineFor": "Timeline: {name}",
+    "guest": "Guest",
+    "block": {
+      "subElder": "People in the groups who may need a call or a visit.",
+      "subLeader": "People in your groups who may need a call or a visit.",
+      "seeAll": "See all {count, number}"
+    }
   },
   "ForYouDashboard": {
     "description": "What needs you, and how the groups are doing this week.",

@@ -63,6 +63,7 @@ export const CLIENT_NAMESPACES = [
   "Notifications",
   "NoMeetingWeek",
   "PasswordField",
+  "PeopleToCheckOn",
   "RemoveGuestDialog",
   "ReportForm",
   "ReportItems",
