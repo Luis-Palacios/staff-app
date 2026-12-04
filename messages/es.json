@@ -926,7 +926,9 @@
     "planAria": "Cuidado programado: {done, number} hechos, {cancelled, number} cancelados, {pastDue, number} vencidos",
     "noLink": "Vincula tu cuenta a un miembro para ver tu actividad.",
     "noGroup": "No diriges ningún grupo por ahora.",
-    "noValue": "Sin valor aún"
+    "noValue": "Sin valor aún",
+    "noGroupsShown": "No hay grupos abiertos para mostrar.",
+    "noLeadersShown": "Nadie dirige estos grupos por ahora."
   },
   "PeopleToCheckOn": {
     "title": "Personas para contactar",

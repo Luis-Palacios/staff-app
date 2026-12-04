@@ -926,7 +926,9 @@
     "planAria": "Planned care: {done, number} done, {cancelled, number} cancelled, {pastDue, number} past due",
     "noLink": "Link your account to a member to see your activity.",
     "noGroup": "You don't lead a group right now.",
-    "noValue": "No value yet"
+    "noValue": "No value yet",
+    "noGroupsShown": "There are no open groups to show.",
+    "noLeadersShown": "No one leads these groups right now."
   },
   "PeopleToCheckOn": {
     "title": "People to check on",

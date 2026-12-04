@@ -7,7 +7,7 @@ import {
   HeartIcon,
   UsersIcon,
 } from "@heroicons/react/24/outline";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { IconBadge, Meter } from "./figures";
 
@@ -60,6 +60,7 @@ function Total({
  */
 export function ChurchTotals({ activity }: { activity: Activity }) {
   const t = useTranslations("Activity");
+  const format = useFormatter();
   const sum = <T,>(rows: readonly T[], pick: (row: T) => number) =>
     rows.reduce((total, row) => total + pick(row), 0);
   const filed = sum(activity.groups, (group) => group.reports.filed);
@@ -98,7 +99,11 @@ export function ChurchTotals({ activity }: { activity: Activity }) {
             />
           )}
         </Total>
-        <Total icon={HeartIcon} label={t("totalsOwned")} value={owned} />
+        <Total
+          icon={HeartIcon}
+          label={t("totalsOwned")}
+          value={format.number(owned)}
+        />
         <Total
           badge={
             overdue > 0 && (
@@ -109,7 +114,7 @@ export function ChurchTotals({ activity }: { activity: Activity }) {
           }
           icon={ExclamationCircleIcon}
           label={t("totalsOverdue")}
-          value={overdue}
+          value={format.number(overdue)}
         />
       </ul>
     </section>

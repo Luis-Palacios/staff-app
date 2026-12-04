@@ -70,34 +70,42 @@ export function ActivityView({
         <h2 className={headingClass} id="groups-h">
           {t(mine ? "yourGroups" : "byGroup")}
         </h2>
-        <ul className="flex flex-col gap-4">
-          {activity.groups.map((group) => (
-            <GroupActivityCard
-              key={group.smallGroup.id}
-              formats={formats}
-              group={group}
-            />
-          ))}
-        </ul>
+        {activity.groups.length === 0 ? (
+          <p className="text-sm text-muted">{t("noGroupsShown")}</p>
+        ) : (
+          <ul className="flex flex-col gap-4">
+            {activity.groups.map((group) => (
+              <GroupActivityCard
+                key={group.smallGroup.id}
+                formats={formats}
+                group={group}
+              />
+            ))}
+          </ul>
+        )}
       </section>
 
       <section aria-labelledby="leaders-h" className="flex flex-col gap-3.5">
         <h2 className={headingClass} id="leaders-h">
           {t(mine ? "you" : "byLeader")}
         </h2>
-        <ul className="flex flex-col gap-4">
-          {activity.leaders.map((leader) => (
-            <LeaderActivityCard
-              key={leader.member.id}
-              groupNames={leader.groupIds.flatMap((id) => {
-                const name = groupNames.get(id);
+        {activity.leaders.length === 0 ? (
+          <p className="text-sm text-muted">{t("noLeadersShown")}</p>
+        ) : (
+          <ul className="flex flex-col gap-4">
+            {activity.leaders.map((leader) => (
+              <LeaderActivityCard
+                key={leader.member.id}
+                groups={leader.groupIds.flatMap((id) => {
+                  const name = groupNames.get(id);
 
-                return name === undefined ? [] : [name];
-              })}
-              leader={leader}
-            />
-          ))}
-        </ul>
+                  return name === undefined ? [] : [{ id, name }];
+                })}
+                leader={leader}
+              />
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );

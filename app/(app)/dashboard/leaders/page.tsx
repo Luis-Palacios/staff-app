@@ -55,11 +55,13 @@ export default async function LeaderActivityPage({
   const groups = await getCareGroupOptions(true, []).catch(() => null);
   const requestedGroup = Number(one(search.groupId));
   // An unknown group in the URL is ignored, so a stale link never errors (an empty `?groupId=`
-  // reads as 0, which is no group).
+  // reads as 0, which is no group). Without the groups the picker is hidden, so the filter is
+  // dropped too: a filter that can't be seen or cleared never narrows the page.
   const groupId =
     Number.isInteger(requestedGroup) &&
     requestedGroup > 0 &&
-    (groups?.some((group) => group.id === requestedGroup) ?? true)
+    groups !== null &&
+    groups.some((group) => group.id === requestedGroup)
       ? requestedGroup
       : null;
   let activity: Activity;

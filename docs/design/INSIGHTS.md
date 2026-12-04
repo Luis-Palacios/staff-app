@@ -343,6 +343,15 @@ leaders never see a second Dashboard group). No badge.
 - Counts and labels in messages use `{n, number}`, so plural and number formats follow the language.
 - *My activity* with `groups: []` (the API's answer for a leader of nothing) shows the no-group notice; 409 with
   `member` in `detail` shows the unlinked notice; any other error goes to `app/(app)/error.tsx`.
+- Review fixes (stage 11):
+  - An empty list says so under its heading. *By group* with no open groups: "There are no open groups to show." /
+    "No hay grupos abiertos para mostrar.". *By leader* with nobody leading: "No one leads these groups right
+    now." / "Nadie dirige estos grupos por ahora.". These sentences are not on the boards.
+  - When the groups read fails, the picker is hidden and `?groupId=` is dropped too, so a filter you can't see or
+    clear never narrows the page.
+  - Whole numbers in tiles, totals and planned-care counts go through `useFormatter().number`.
+  - Group chips are keyed by id.
+  - The period links keep `replace`, as Part 1's filters do: a filter change is not a history step.
 
 ### Copy (Part 2)
 

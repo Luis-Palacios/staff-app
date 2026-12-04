@@ -8,7 +8,7 @@ import {
   UsersIcon,
 } from "@heroicons/react/24/outline";
 import clsx from "clsx";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { IconBadge, Panel, SegmentedBar, StatTile } from "./figures";
 
@@ -22,13 +22,14 @@ import { card } from "@/components/primitives";
  */
 export function LeaderActivityCard({
   leader,
-  groupNames,
+  groups,
 }: {
   leader: LeaderActivity;
-  /** The names of the groups the leader leads, as far as the page knows them. */
-  groupNames: readonly string[];
+  /** The groups the leader leads, as far as the page knows them. */
+  groups: readonly { id: number; name: string }[];
 }) {
   const t = useTranslations("Activity");
+  const format = useFormatter();
   const { careLog, cares } = leader;
   const { plans } = careLog;
   const planTotal = plans.done + plans.cancelled + plans.pastDue;
@@ -69,14 +70,14 @@ export function LeaderActivityCard({
           <h3 className="text-[19px] font-semibold text-heading">
             {leader.member.name}
           </h3>
-          {groupNames.length > 0 && (
+          {groups.length > 0 && (
             <ul className="flex flex-wrap gap-1.5">
-              {groupNames.map((name) => (
+              {groups.map((group) => (
                 <li
-                  key={name}
+                  key={group.id}
                   className="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-[3px] text-[12.5px] font-semibold text-accent-soft-foreground"
                 >
-                  {name}
+                  {group.name}
                 </li>
               ))}
             </ul>
@@ -88,17 +89,17 @@ export function LeaderActivityCard({
         <StatTile
           icon={PencilSquareIcon}
           label={t("careWrote")}
-          value={careLog.wrote}
+          value={format.number(careLog.wrote)}
         />
         <StatTile
           icon={UsersIcon}
           label={t("careTookPart")}
-          value={careLog.tookPart}
+          value={format.number(careLog.tookPart)}
         />
         <StatTile
           icon={ChatBubbleLeftRightIcon}
           label={t("comments")}
-          value={leader.conversationComments}
+          value={format.number(leader.conversationComments)}
         />
         <StatTile
           badge={
@@ -115,7 +116,7 @@ export function LeaderActivityCard({
           }
           icon={HeartIcon}
           label={t("caresOwned")}
-          value={cares.owned}
+          value={format.number(cares.owned)}
         />
       </div>
 
@@ -155,7 +156,7 @@ export function LeaderActivityCard({
                       : "text-heading",
                   )}
                 >
-                  {part.count}
+                  {format.number(part.count)}
                 </span>
               </li>
             ))}
