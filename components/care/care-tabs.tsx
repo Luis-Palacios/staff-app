@@ -2,7 +2,7 @@
 
 import type { CareCounts } from "@/api/care-cases-api/types";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 
@@ -15,6 +15,9 @@ export type CareTabKey =
   | "prayer"
   | "closed"
   | "calendar";
+
+/** The Care list's filters (`CareFilters`), kept when another care tab is picked. */
+const CARRIED_FILTERS = ["mine", "urgent", "group"] as const;
 
 /**
  * The Care page's tab strip (rule 39 and 55), also shown above the care calendar so *Calendar* is
@@ -36,6 +39,7 @@ export function CareTabs({
 }) {
   const t = useTranslations("Care");
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [pending, startTransition] = useTransition();
   const careKeys = ["attention", "open", "unread", "prayer", "closed"] as const;
   const options: { key: CareTabKey; label: string }[] = [
@@ -48,14 +52,29 @@ export function CareTabs({
   ];
 
   function go(key: CareTabKey) {
-    const href =
-      key === "calendar"
-        ? "/care/calendar"
-        : key === "attention"
-          ? "/care"
-          : `/care?tab=${key}`;
+    if (key === "calendar") {
+      startTransition(() => router.push("/care/calendar"));
 
-    startTransition(() => router.push(href));
+      return;
+    }
+
+    // Between the care tabs the list's filters stay; only `tab` changes. The calendar's own params
+    // (`view`, `filter`, `group`…) mean something else, so from there the list starts clean.
+    const params = new URLSearchParams();
+
+    if (active !== "calendar") {
+      for (const name of CARRIED_FILTERS) {
+        const value = searchParams.get(name);
+
+        if (value) params.set(name, value);
+      }
+    }
+
+    if (key !== "attention") params.set("tab", key);
+
+    const query = params.toString();
+
+    startTransition(() => router.push(query ? `/care?${query}` : "/care"));
   }
 
   return (

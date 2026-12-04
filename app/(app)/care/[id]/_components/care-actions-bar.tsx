@@ -142,7 +142,11 @@ export function CareActionsBar({
           confirm={t("reopenDialog.confirm")}
           label={t("reopenDialog.date")}
           status="open"
-          suggested={addDays(today, suggestionDays.open)}
+          suggested={addDays(
+            today,
+            // A care keeps *Urgent* through closing, so reopening suggests its gap.
+            urgent ? suggestionDays.urgent : suggestionDays.open,
+          )}
           title={t("reopenDialog.title")}
           today={today}
           onClose={() => setDialog(null)}

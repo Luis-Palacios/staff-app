@@ -70,9 +70,9 @@ export interface CareFormSource {
   quote?: string;
   /** An entry's date, already formatted, for *Add to care…*. */
   entryDate?: string;
-  /** An entry's kind and its first person's first name, so the copy says "your call", "Marisol's". */
+  /** An entry's kind and its people's first names, so the copy says "your call", "Marisol's". */
   entryKind?: CareLogKind;
-  entryFirstName?: string;
+  entryFirstNames?: string[];
 }
 
 /** The From card's heading follows what the care starts from. */
@@ -242,6 +242,7 @@ function FormBody({
   const [errors, setErrors] = useState<Errors>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [preview, setPreview] = useState<CareMovePreview | null>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
 
   // The people picker.
   const [picker, setPicker] = useState<"people" | "owners" | null>(null);
@@ -284,19 +285,28 @@ function FormBody({
   useEffect(() => {
     // The old note is dropped at once, so it never describes the previous choice while the new one loads.
     setPreview(null);
+    setPreviewFailed(false);
 
     if (entryId === null || visibility === null) return;
 
     let cancelled = false;
 
     void getCareMovePreviewAction(entryId, { visibility }).then((result) => {
-      if (!cancelled) setPreview(result.ok ? result.value : null);
+      if (cancelled) return;
+
+      setPreview(result.ok ? result.value : null);
+      setPreviewFailed(!result.ok);
     });
 
     return () => {
       cancelled = true;
     };
   }, [entryId, visibility]);
+
+  // An entry moves in only once the note has said who will see it for the chosen visibility: never
+  // while it loads, and not when it couldn't be read (a private entry could otherwise widen unannounced).
+  const waitingForPreview =
+    entryId !== null && visibility !== null && preview === null;
 
   useEffect(() => {
     if (picker) pickerInput.current?.focus();
@@ -480,7 +490,13 @@ function FormBody({
     setErrors(next);
     setBanner(null);
 
-    if (Object.keys(next).length > 0 || visibility === null) return;
+    if (
+      Object.keys(next).length > 0 ||
+      visibility === null ||
+      waitingForPreview
+    ) {
+      return;
+    }
 
     const personInputs = people.map((person) =>
       person.type === "member"
@@ -878,10 +894,15 @@ function FormBody({
           )}
           {preview && (
             <MoveNote
-              firstName={source?.entryFirstName}
+              firstNames={source?.entryFirstNames}
               kind={source?.entryKind}
               preview={preview}
             />
+          )}
+          {previewFailed && (
+            <p className="text-[13px] text-danger" role="alert">
+              {tCare("move.failed")}
+            </p>
           )}
         </fieldset>
 
@@ -1081,6 +1102,7 @@ function FormBody({
         </Button>
         <Button
           className="h-[46px] font-semibold"
+          isDisabled={waitingForPreview}
           isPending={isPending}
           onPress={save}
         >

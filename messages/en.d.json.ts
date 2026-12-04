@@ -2654,13 +2654,14 @@ declare const messages: {
     },
     "move": {
       "before": {
-        "leaders": "Elders and {name}’s leaders",
+        "leaders": "{count, plural, one {Elders and {names}’s leaders} other {Elders and the leaders of {names}}}",
         "private": "Elders and whoever took part"
       },
       "narrows": "Your {kind, select, call {call} message {messages} meeting {meeting} visit {visit} other {note}} moves into this care. Fewer people will see it: {after}, instead of {before}.",
       "widens": "Your {kind, select, call {call} message {messages} meeting {meeting} visit {visit} other {note}} moves into this care. More people will see it: {after}, instead of {before}.",
       "same": "The {kind, select, call {call} message {messages} meeting {meeting} visit {visit} other {note}} will follow who can see the care: {after}. That’s the same as now.",
-      "keep": "{names} keep access to it."
+      "keep": "{names} keep access to it.",
+      "failed": "We couldn’t check who would see this entry in the care, so it can’t move yet. Close this and try again."
     },
     "noLongerOpen": "You can no longer open this care.",
     "chip": "Care: {title}",

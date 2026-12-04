@@ -75,16 +75,26 @@ export function shortPersonName(name: string): string {
 }
 
 /**
+ * Whether the calendar gets the neutral title with no name: an *Elders only* entry, and an entry
+ * inside a care (`visibility: null`), whose care may be *Elders only* too; the entry doesn't say, so
+ * it is treated as private.
+ */
+export function calendarHidesNames(
+  entry: Pick<CalendarEntry, "visibility">,
+): boolean {
+  return entry.visibility !== "leaders";
+}
+
+/**
  * The event's title (rule 48): "Call · Óscar A." and "Visit · Marisol T. +1" with more people; an
- * *Elders only* entry gets the neutral title with no name.
+ * entry that hides names (`calendarHidesNames`) gets the neutral title.
  */
 export function calendarTitle(
   entry: Pick<CalendarEntry, "people" | "visibility">,
   text: Pick<CalendarText, "kind" | "privateTitle">,
 ): string {
-  if (entry.visibility === "private" || entry.people.length === 0) {
-    return entry.visibility === "private" ? text.privateTitle : text.kind;
-  }
+  if (calendarHidesNames(entry)) return text.privateTitle;
+  if (entry.people.length === 0) return text.kind;
 
   const more = entry.people.length > 1 ? ` +${entry.people.length - 1}` : "";
 

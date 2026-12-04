@@ -2651,13 +2651,14 @@
     },
     "move": {
       "before": {
-        "leaders": "Ancianos y líderes de {name}",
+        "leaders": "{count, plural, one {Ancianos y líderes de {names}} other {Ancianos y líderes de {names}}}",
         "private": "Ancianos y quienes participaron"
       },
       "narrows": "{kind, select, call {Tu llamada pasa a este acompañamiento. La} message {Tus mensajes pasan a este acompañamiento. Los} meeting {Tu reunión pasa a este acompañamiento. La} visit {Tu visita pasa a este acompañamiento. La} other {Tu nota pasa a este acompañamiento. La}} verán menos personas: {after}, en lugar de {before}.",
       "widens": "{kind, select, call {Tu llamada pasa a este acompañamiento. La} message {Tus mensajes pasan a este acompañamiento. Los} meeting {Tu reunión pasa a este acompañamiento. La} visit {Tu visita pasa a este acompañamiento. La} other {Tu nota pasa a este acompañamiento. La}} verán más personas: {after}, en lugar de {before}.",
       "same": "{kind, select, call {La llamada seguirá} message {Los mensajes seguirán} meeting {La reunión seguirá} visit {La visita seguirá} other {La nota seguirá}} a quién puede ver el acompañamiento: {after}. Es lo mismo que ahora.",
-      "keep": "{names} conservan el acceso."
+      "keep": "{names} conservan el acceso.",
+      "failed": "No pudimos comprobar quién vería este registro en el acompañamiento, así que aún no puede moverse. Cierra esto y vuelve a intentarlo."
     },
     "noLongerOpen": "Ya no puedes abrir este acompañamiento.",
     "chip": "Acompañamiento: {title}",

@@ -209,9 +209,7 @@ export function CareMenu({
         quote: entry.text ?? undefined,
         entryDate: date,
         entryKind: entry.kind,
-        entryFirstName: entry.people[0]
-          ? firstNameOf(entry.people[0].name)
-          : undefined,
+        entryFirstNames: entry.people.map((person) => firstNameOf(person.name)),
       };
     }
 

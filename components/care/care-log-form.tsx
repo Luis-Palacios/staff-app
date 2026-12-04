@@ -447,7 +447,8 @@ function FormBody({
       : (seed?.occurredOn ?? startDate ?? today),
   );
   const [time, setTime] = useState(seed?.occurredAtTime ?? "");
-  const [people, setPeople] = useState<CareLogPerson[]>(() =>
+  // The entry's people as it was opened (fixed for the form's life).
+  const [seedPeople] = useState<CareLogPerson[] | null>(() =>
     seed
       ? seed.people.flatMap((person): CareLogPerson[] =>
           person.memberId !== null
@@ -468,8 +469,16 @@ function FormBody({
                 ]
               : [],
         )
-      : (care?.people ?? initialPeople).slice(0, MAX_PEOPLE),
+      : null,
   );
+  const [people, setPeople] = useState<CareLogPerson[]>(
+    () => seedPeople ?? (care?.people ?? initialPeople).slice(0, MAX_PEOPLE),
+  );
+  // Inside a care *About* is limited to its people: the care's when the form knows it, else the
+  // entry's own as it was opened, so taking someone off can always be undone.
+  const addBackPool: CareLogPerson[] = inCare
+    ? (care?.people ?? seedPeople ?? [])
+    : [];
   const [nextCheckIn, setNextCheckIn] = useState(
     care?.suggestedDays != null ? addDays(today, care.suggestedDays) : "",
   );
@@ -1174,9 +1183,10 @@ function FormBody({
                     }
                   />
                 ))}
-                {/* Inside a care *About* is limited to its people: put back one that was taken off. */}
-                {care &&
-                  care.people
+                {/* Inside a care *About* is limited to its people: put back one that was taken off,
+                    up to the entry's limit (a care can have more people than an entry). */}
+                {people.length < MAX_PEOPLE &&
+                  addBackPool
                     .filter(
                       (person) =>
                         !people.some((p) => personKey(p) === personKey(person)),
@@ -1199,7 +1209,7 @@ function FormBody({
                         {person.name}
                       </button>
                     ))}
-                {/* An in-care entry's people are the care's: when the care isn't known here, none to add. */}
+                {/* An in-care entry's people come only from its care (the put-back chips above). */}
                 {!inCare && people.length < MAX_PEOPLE && (
                   <button
                     ref={addPeopleButton}

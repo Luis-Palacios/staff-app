@@ -60,6 +60,7 @@ export function AddToCareDialog({
   const [query, setQuery] = useState("");
   const [chosen, setChosen] = useState<CareCaseRow | null>(null);
   const [preview, setPreview] = useState<CareMovePreview | null>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const entryId =
     source.input.kind === "careLogEntry" ? source.input.entryId : null;
@@ -85,6 +86,7 @@ export function AddToCareDialog({
   useEffect(() => {
     // The old note is dropped at once, so it never describes the previous care while the new one loads.
     setPreview(null);
+    setPreviewFailed(false);
 
     if (entryId === null || !chosen) return;
 
@@ -92,7 +94,10 @@ export function AddToCareDialog({
 
     void getCareMovePreviewAction(entryId, { careCaseId: chosen.id }).then(
       (result) => {
-        if (!cancelled) setPreview(result.ok ? result.value : null);
+        if (cancelled) return;
+
+        setPreview(result.ok ? result.value : null);
+        setPreviewFailed(!result.ok);
       },
     );
 
@@ -122,9 +127,12 @@ export function AddToCareDialog({
     chosen && visible.some((row) => row.id === chosen.id) ? chosen : null;
   const about = visible.filter(isAbout);
   const other = visible.filter((row) => !isAbout(row));
+  // An entry moves only once the note has said who will see it for the picked care: never while it
+  // loads, and not when it couldn't be read (a private entry could otherwise widen unannounced).
+  const canAdd = picked !== null && (entryId === null || preview !== null);
 
   function add() {
-    if (!picked) return;
+    if (!picked || !canAdd) return;
 
     setError(null);
     startTransition(async () => {
@@ -234,10 +242,15 @@ export function AddToCareDialog({
             {group(t("other"), other)}
             {preview && picked && (
               <MoveNote
-                firstName={source.entryFirstName}
+                firstNames={source.entryFirstNames}
                 kind={source.entryKind}
                 preview={preview}
               />
+            )}
+            {previewFailed && picked && (
+              <p className="text-[13px] text-danger" role="alert">
+                {tCare("move.failed")}
+              </p>
             )}
             {error && (
               <p className="text-[13px] text-danger" role="alert">
@@ -256,7 +269,7 @@ export function AddToCareDialog({
             </Button>
             <Button
               className="font-semibold"
-              isDisabled={!picked}
+              isDisabled={!canAdd}
               isPending={isPending}
               onPress={add}
             >

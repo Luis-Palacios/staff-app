@@ -119,6 +119,7 @@ progress log below.
 | Second review fixes (Part 2): mark-read keeps the divider, no not-found flash after losing access, one refresh per write, *Start care* id checks | ✅ | `526d70b` |
 | Second review fixes (Part 2): board copy names the kind, the item and the person | ✅ | the commit "Name the kind and the person in the care move copy" |
 | PR review fixes (#123): the elder's entry care menu, `care: update` / `view` checks with a `careCaseId`, `unstable_rethrow` in actions, in-care entries edited off the care page, search and preview races, system author, *Take it* rule 43, `/care/0`, saving dialogs, calendar counts in parallel | ✅ | the commit "Address the #123 review notes" |
+| Copilot review fixes (#123): no names in the calendar title of an in-care entry, entry moves wait for the preview, urgent reopen suggestion, put-back people capped and kept off the care page, tab filters kept, every person in the move note, the timeline row's owner fallback | ✅ | the commit "Address Copilot's #123 review notes" |
 
 ### Browser checks (Part 1)
 
@@ -1303,6 +1304,25 @@ an elder, a leader with a care and a leader without.
   - **Page and dialogs (9, 11, 13):** `/care/0` and unsafe integers are not found; the close and date dialogs
     can't be dismissed (click outside, Esc) while saving; the calendar page starts `getCareCounts()` beside
     the groups read.
+- *(Part 2, PR #123 Copilot review)* **9 notes: 7 fixed, 1 declined, 1 left for an API change.**
+  - **Calendar title:** an entry inside a care has `visibility: null` and the care's audience isn't on its
+    `careCase`, so `calendarHidesNames()` (`lib/care-calendar-event.ts`) treats it as *Elders only*: the
+    neutral title in the export and the menu's "with no names" line.
+  - **Entry moves wait for the preview:** *Add to care…* and *Start care* from an entry stay disabled until
+    the move note for the current choice has loaded; when it can't be read, `Care.move.failed` says so and
+    the move stays blocked (a private entry could otherwise widen without the warning).
+  - **Reopen** suggests the urgent gap for an urgent care (it keeps *Urgent* through closing).
+  - **Add update's people:** the put-back chips stop at the entry's 10 people (a care can have 20), and an
+    in-care entry edited off the care page offers its own people as it was opened.
+  - **Care tabs** keep `mine`, `urgent` and `group`; from the calendar the list starts clean.
+  - **Move note:** "before" names everyone the entry is about ("Elders and the leaders of Marisol and
+    Pedro"), since each one's leaders see it today.
+  - **Timeline *Care started* row:** *Needs an owner* follows the care's status, not the row's event.
+  - **Declined:** a row with a conversation offering *Start care* and *Add to care…* for that thread. Rule 34
+    lists a thread as a source of its own, and the row's menu acts for its thread when there is one (decided
+    for *Log care* in Part 1).
+  - **Left for the API:** a closed row's "Closed {date}" uses `lastActivityAt`, which moves when a closed
+    care takes an update. The list row has no `closedAt`; adding it in membership-management is the fix.
 
 ### Browser checks (Part 2)
 

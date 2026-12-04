@@ -20,6 +20,7 @@ import {
   buildCalendarEvent,
   buildIcs,
   buildIcsCalendar,
+  calendarHidesNames,
   calendarTitle,
   googleCalendarUrl,
   outlookCalendarUrl,
@@ -249,7 +250,7 @@ export function AddToCalendar({
               className="mt-px size-4 shrink-0"
               strokeWidth={1.8}
             />
-            {entry.visibility === "private"
+            {calendarHidesNames(entry)
               ? t("calendar.showsPrivate", { title })
               : t("calendar.shows", { title })}
           </p>
