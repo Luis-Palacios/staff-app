@@ -41,7 +41,7 @@ summary of what changed and anything that differs from the canvas in the progres
 | **Part 1, branch `feature/insights`** | | |
 | 1. API client and types (`api/insights-api/`) | ✅ | the commit "Add the insights API client and types" |
 | 2. The page `/dashboard/people` | ✅ | the commit "Add the People to check on page" |
-| 3. The block on *My groups* and *For you* (+ For you's empty-state check) | ⬜ | |
+| 3. The block on *My groups* and *For you* (+ For you's empty-state check) | ✅ | the commit "Add the People to check on block" |
 | 4. Menu and revalidation | ⬜ | |
 | 5. Design review fixes (Part 1) | ⬜ | |
 | **Part 2, later** (spec rules 22–32) | not started | |
