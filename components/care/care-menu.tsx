@@ -3,7 +3,8 @@
 import type { CareLogEntry } from "@/api/care-log-api/types";
 import type { CareFormSource } from "./care-form";
 import type { CareLogPerson, CareLogSourceInfo } from "./care-log-form";
-import type { ComponentType, SVGProps } from "react";
+import type { ComponentType, ReactNode, SVGProps } from "react";
+import type { Permissions } from "@/lib/auth/permissions";
 import type { Locale } from "@/lib/locale-shared";
 
 import {
@@ -28,6 +29,66 @@ import { formatCalendarRowDate } from "@/lib/format-date";
 import { firstNameOf } from "@/lib/report-items";
 
 type Dialog = "log" | "start" | "add";
+
+/**
+ * Whether an entry can move into a care at all: its author (`canEdit`) or `careLog: all`, and not
+ * already inside a care (`canEdit` is false once it is cancelled; an elder can still move it).
+ */
+function canMoveEntry(entry: CareLogEntry, permissions: Permissions): boolean {
+  return (
+    (entry.canEdit || can(permissions, { careLog: ["all"] })) &&
+    entry.visibility !== null &&
+    !entry.careCase
+  );
+}
+
+/** Whether `CareMenu` has anything to offer for an entry: the same test it draws itself by. */
+export function hasEntryCareMenuActions(
+  entry: CareLogEntry,
+  permissions: Permissions,
+): boolean {
+  return (
+    canMoveEntry(entry, permissions) &&
+    (can(permissions, { care: ["create"] }) ||
+      can(permissions, { care: ["update"] }))
+  );
+}
+
+/**
+ * The actions row under a timeline entry: `children` (the row's own buttons, when `hasOther`) and the
+ * ⋯ care menu. Nothing is drawn, not even the wrapper, when neither applies; the permissions are
+ * read here so the (server-rendered) timeline row doesn't need them.
+ */
+export function EntryActions({
+  entry,
+  hasOther,
+  today,
+  ariaLabel,
+  children,
+}: {
+  entry: CareLogEntry;
+  /** True when `children` holds a button or more. */
+  hasOther: boolean;
+  today: string;
+  ariaLabel: string;
+  children: ReactNode;
+}) {
+  const permissions = usePermissions();
+
+  if (!hasOther && !hasEntryCareMenuActions(entry, permissions)) return null;
+
+  return (
+    <span className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
+      {children}
+      <CareMenu
+        ariaLabel={ariaLabel}
+        entry={entry}
+        size="inline"
+        today={today}
+      />
+    </span>
+  );
+}
 
 interface Common {
   /** "More actions for Lucía". */
@@ -140,11 +201,7 @@ export function CareMenu({
     // a care. (`canEdit` is false once an entry is cancelled; an elder can still move it.)
     const date = formatCalendarRowDate(entry.occurredOn, locale);
 
-    if (
-      (entry.canEdit || can(permissions, { careLog: ["all"] })) &&
-      entry.visibility !== null &&
-      !entry.careCase
-    ) {
+    if (canMoveEntry(entry, permissions)) {
       careSource = {
         input: { kind: "careLogEntry", entryId: entry.id },
         label: `${t(careTitleKey(entry))} · ${date}`,

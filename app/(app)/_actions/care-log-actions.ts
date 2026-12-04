@@ -16,6 +16,7 @@ import type {
 } from "@/api/care-log-api/types";
 import type { MemberOption } from "@/api/members-api/types";
 
+import { unstable_rethrow } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ApiError } from "@/api/api-client";
@@ -162,6 +163,9 @@ async function run<T>(call: () => Promise<T>): Promise<CareLogResult<T>> {
   try {
     return { ok: true, value: await call() };
   } catch (error) {
+    // A sign-in redirect thrown by the API client is Next's to handle, not a failure to report.
+    unstable_rethrow(error);
+
     return failure(failureCode(error));
   }
 }
@@ -206,6 +210,14 @@ export async function listCareLogParticipantOptionsAction(): Promise<
 export async function createCareLogAction(
   input: CareLogCreateInput,
 ): Promise<CareLogResult<CareLogCreated>> {
+  // An update inside a care is `care: update` on top of `careLog: create` (the API checks it too).
+  if (
+    input.careCaseId !== undefined &&
+    (await forbiddenUnless({ care: ["update"] }))
+  ) {
+    return failure("care_update");
+  }
+
   return run(() => createCareLogEntry(input));
 }
 
@@ -305,5 +317,13 @@ export async function deleteReportCareDraftAction(
 export async function checkCareLogAudienceAction(
   input: CareLogAudienceInput,
 ): Promise<CareLogResult<CareLogAudience>> {
+  // Checking against a care needs to be able to see it.
+  if (
+    input.careCaseId !== undefined &&
+    (await forbiddenUnless({ care: ["view"] }))
+  ) {
+    return failure("forbidden");
+  }
+
   return run(() => checkCareLogAudience(input));
 }

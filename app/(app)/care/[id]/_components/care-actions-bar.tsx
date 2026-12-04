@@ -186,16 +186,24 @@ export function CareActionsBar({
 function Shell({
   title,
   body,
+  saving,
   onClose,
   children,
 }: {
   title: string;
   body: string;
+  /** While the request is on its way the dialog can't be dismissed by a click outside or Esc. */
+  saving: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
   return (
-    <Modal.Backdrop isOpen onOpenChange={(open) => !open && onClose()}>
+    <Modal.Backdrop
+      isOpen
+      isDismissable={!saving}
+      isKeyboardDismissDisabled={saving}
+      onOpenChange={(open) => !open && onClose()}
+    >
       <Modal.Container size="md">
         <Modal.Dialog className="sm:max-w-[480px]">
           <Modal.Header className="flex-col items-start gap-1.5">
@@ -254,7 +262,12 @@ function CloseDialog({
   }
 
   return (
-    <Shell body={t("body")} title={t("title")} onClose={onClose}>
+    <Shell
+      body={t("body")}
+      saving={saving}
+      title={t("title")}
+      onClose={onClose}
+    >
       <Modal.Body className="flex flex-col gap-3 overflow-visible p-1">
         <TextField
           className="gap-1.5"
@@ -355,7 +368,7 @@ function DateDialog({
   }
 
   return (
-    <Shell body={body} title={title} onClose={onClose}>
+    <Shell body={body} saving={saving} title={title} onClose={onClose}>
       <Modal.Body className="flex flex-col gap-3 overflow-visible p-1">
         <CareDatePicker
           isInvalid={Boolean(error)}

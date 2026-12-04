@@ -15,6 +15,7 @@ import type {
 } from "@/api/care-cases-api/types";
 
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ApiError } from "@/api/api-client";
@@ -161,6 +162,9 @@ async function run<T>(
 
     return { ok: true, value };
   } catch (error) {
+    // A sign-in redirect thrown by the API client is Next's to handle, not a failure to report.
+    unstable_rethrow(error);
+
     return failure(failureCode(error));
   }
 }
@@ -238,7 +242,8 @@ export async function markCareReadAction(id: number): Promise<void> {
 
   try {
     await markCareRead(id);
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     // The care stays unread until the next visit.
   }
 }

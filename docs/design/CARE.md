@@ -118,6 +118,7 @@ progress log below.
 | Review fixes (Part 2): no audience for a care you can't open, cancelled entries in the stream, `canOpen: false` after writes, the status switch asks for a check-in, one banner (the board's `bannerKey`), board copy, entry moves for `careLog: all`, sources named in events, 4000-char closing note, *Start care* only on an attendance row with an observation, layout refresh, `people` 422, nits | ✅ | `15eb7da` |
 | Second review fixes (Part 2): mark-read keeps the divider, no not-found flash after losing access, one refresh per write, *Start care* id checks | ✅ | `526d70b` |
 | Second review fixes (Part 2): board copy names the kind, the item and the person | ✅ | the commit "Name the kind and the person in the care move copy" |
+| PR review fixes (#123): the elder's entry care menu, `care: update` / `view` checks with a `careCaseId`, `unstable_rethrow` in actions, in-care entries edited off the care page, search and preview races, system author, *Take it* rule 43, `/care/0`, saving dialogs, calendar counts in parallel | ✅ | the commit "Address the #123 review notes" |
 
 ### Browser checks (Part 1)
 
@@ -1276,6 +1277,31 @@ an elder, a leader with a care and a leader without.
     rule 28; *Care started/closed* shows no "Needs an owner" on a closed care; server actions check ids
     are positive integers before building URLs (`notFound` message otherwise); an empty `?group=` or a
     failed groups read no longer breaks the Care page.
+- *(Part 2, PR #123 review)* **All 13 notes were checked against the code and were valid; none was declined.**
+  - **Entry care menu (1):** `components/care/care-menu.tsx` exports `hasEntryCareMenuActions(entry,
+    permissions)` (movable by the author or `careLog: all`, not in a care, and `care: create` or `update`)
+    and `EntryActions`, the timeline row's actions wrapper. It reads the permissions itself (the timeline
+    row can render on the server, so it can't use the hook) and draws nothing, not even the empty span,
+    when neither the row's own buttons nor the menu apply. An elder now gets the menu on another leader's
+    done or cancelled entry. The entry page no longer gates `CareMenu` on `careLog: create` (the menu hides
+    itself); the calendar panel has no care menu, so it needed no change.
+  - **Actions (2, 3):** `createCareLogAction` with a `careCaseId` also needs `care: update` (else the
+    `care_update` failure) and `checkCareLogAudienceAction` with one needs `care: view`. `run()` in
+    `care-actions.ts` and `care-log-actions.ts`, and `markCareReadAction`, call `unstable_rethrow` first in
+    their catch, so a sign-in redirect isn't turned into a failure message. Other action files were not
+    part of this PR.
+  - **In-care entry outside the care page (4, 5):** the care log form uses `care?.id ?? entry.careCase?.id`
+    for the audience check, skips it when the entry is in a care that isn't known (never sends
+    `visibility`), and offers no *Add person* picker for any in-care entry.
+  - **Pickers and previews (6, 7, 12):** the people search bumps its sequence in its cleanup, so a late answer
+    can't overwrite the owners picker; the move preview effects clear the old note first; *Add to care…*
+    treats a chosen care that the search filtered out as not chosen (*Add* disabled, no move note).
+  - **Care rows (8, 10):** an update with no author reads as "The system"; *Take it* needs a linked member
+    and the viewer not being one of the row's people (rule 43), from `viewerMemberId` and `row.people`
+    since the row has no `canTake`.
+  - **Page and dialogs (9, 11, 13):** `/care/0` and unsafe integers are not found; the close and date dialogs
+    can't be dismissed (click outside, Esc) while saving; the calendar page starts `getCareCounts()` beside
+    the groups read.
 
 ### Browser checks (Part 2)
 

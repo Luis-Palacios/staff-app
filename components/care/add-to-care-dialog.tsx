@@ -83,11 +83,10 @@ export function AddToCareDialog({
   }, []);
 
   useEffect(() => {
-    if (entryId === null || !chosen) {
-      setPreview(null);
+    // The old note is dropped at once, so it never describes the previous care while the new one loads.
+    setPreview(null);
 
-      return;
-    }
+    if (entryId === null || !chosen) return;
 
     let cancelled = false;
 
@@ -117,20 +116,24 @@ export function AddToCareDialog({
           (p.type === "member" ? person.memberId : person.guestId) === p.id,
       ),
     );
+  // A search that filters the chosen care out of the list leaves nothing selected on screen: *Add*
+  // and the move note then wait for another pick instead of acting on a care no longer shown.
+  const picked =
+    chosen && visible.some((row) => row.id === chosen.id) ? chosen : null;
   const about = visible.filter(isAbout);
   const other = visible.filter((row) => !isAbout(row));
 
   function add() {
-    if (!chosen) return;
+    if (!picked) return;
 
     setError(null);
     startTransition(async () => {
-      const result = await linkCareSourceAction(chosen.id, source.input);
+      const result = await linkCareSourceAction(picked.id, source.input);
 
       if (result.ok) {
         onOpenChange(false);
         // The action's revalidation already re-rendered the page.
-        showToast(t("toast", { title: chosen.title }));
+        showToast(t("toast", { title: picked.title }));
       } else if (result.code === "people") {
         // The care's people must include everyone the item is about (422 `people`).
         setError(t("peopleMismatch"));
@@ -229,7 +232,7 @@ export function AddToCareDialog({
             )}
             {group(t("about", { name: aboutNames.join(", ") }), about)}
             {group(t("other"), other)}
-            {preview && (
+            {preview && picked && (
               <MoveNote
                 firstName={source.entryFirstName}
                 kind={source.entryKind}
@@ -253,7 +256,7 @@ export function AddToCareDialog({
             </Button>
             <Button
               className="font-semibold"
-              isDisabled={!chosen}
+              isDisabled={!picked}
               isPending={isPending}
               onPress={add}
             >

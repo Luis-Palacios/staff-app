@@ -70,11 +70,16 @@ export default async function CareDetailPage({
 
   const { id: rawId } = await params;
 
-  if (!/^\d+$/.test(rawId)) notFound();
+  // "0", and digits too long to be an exact number, are not a care's id.
+  const careId = Number(rawId);
+
+  if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(careId) || careId <= 0) {
+    notFound();
+  }
 
   const [permissions, care, me, t, tCare, locale] = await Promise.all([
     getPermissions(),
-    getCare(Number(rawId)).catch((error: unknown) => {
+    getCare(careId).catch((error: unknown) => {
       if (error instanceof ApiError && error.status === 404) notFound();
 
       throw error;

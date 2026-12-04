@@ -51,7 +51,10 @@ export default async function CareCalendarPage({
   // The Care tabs sit above the calendar for anyone who has them (rule 55); `careLog: view` alone
   // gets *Calendar* by itself.
   const showCare = can(permissions, { care: ["view"] });
-  const counts = showCare ? await getCareCounts().catch(() => null) : null;
+  // Started now, awaited after the groups, so the two reads run side by side.
+  const countsRead = showCare
+    ? getCareCounts().catch(() => null)
+    : Promise.resolve(null);
   // Any group for `careLog: all`, otherwise the groups the viewer leads (rule 52).
   const groups = isElder
     ? await settle(listSmallGroups()).then((result) =>
@@ -62,6 +65,7 @@ export default async function CareCalendarPage({
           : null,
       )
     : me.leads.map((lead) => ({ id: lead.smallGroupId, name: lead.name }));
+  const counts = await countsRead;
   const params = {
     from,
     to,

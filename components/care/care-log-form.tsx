@@ -423,6 +423,8 @@ function FormBody({
   // Inside a care an entry has no visibility of its own (rule 9), whether the form was opened in
   // the care or on an entry that is inside one.
   const inCare = Boolean(care) || (entry !== null && entry.visibility === null);
+  // The care an in-care entry belongs to, when the form knows it (the care's page, or the entry's own chip).
+  const careCaseId = care?.id ?? entry?.careCase?.id ?? null;
   // The next check-in rides with a new update from an owner or elder (rule 23), never an edit.
   const asksCheckIn =
     Boolean(care?.canManage) && care?.suggestedDays != null && !editing;
@@ -605,14 +607,21 @@ function FormBody({
     // Without people the API answers 422; there is nothing to warn about yet.
     // Inside a care people may be none (a note about the care as a whole), and who gains is judged
     // against the care's audience (`careCaseId`, no visibility).
-    if (complete || participants.length === 0 || (people.length === 0 && !care))
+    // An entry already in a care, edited away from the care's page, names its care in `careCaseId`;
+    // when the care isn't known there is no audience to compare with (never `visibility`: it is null).
+    if (
+      complete ||
+      participants.length === 0 ||
+      (people.length === 0 && !inCare) ||
+      (inCare && careCaseId === null)
+    )
       return;
 
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       const result = await checkCareLogAudienceAction({
         people: people.map(toPersonInput),
-        ...(care ? { careCaseId: care.id } : { visibility }),
+        ...(careCaseId !== null ? { careCaseId } : { visibility }),
         participants: participants.map((p) => p.memberId),
       });
 
@@ -623,7 +632,7 @@ function FormBody({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [care, complete, participants, people, visibility]);
+  }, [careCaseId, complete, inCare, participants, people, visibility]);
 
   function openPicker(which: "people" | "with") {
     setPicker(which);
@@ -1190,7 +1199,8 @@ function FormBody({
                         {person.name}
                       </button>
                     ))}
-                {!care && people.length < MAX_PEOPLE && (
+                {/* An in-care entry's people are the care's: when the care isn't known here, none to add. */}
+                {!inCare && people.length < MAX_PEOPLE && (
                   <button
                     ref={addPeopleButton}
                     className={addChipClass}

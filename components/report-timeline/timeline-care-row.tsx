@@ -10,7 +10,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { AddToCalendar } from "@/components/care/add-to-calendar";
 import { CareChip } from "@/components/care/care-chip";
-import { CareMenu } from "@/components/care/care-menu";
+import { EntryActions } from "@/components/care/care-menu";
 import { TimelineNotes } from "@/components/care/care-notes";
 import { CareKindIcon } from "@/components/care/care-kind-icon";
 import { LogCareButton } from "@/components/care/log-care-button";
@@ -259,40 +259,40 @@ export function TimelineCareRow({
             )}
             {entry.source && <SourceLine source={entry.source} />}
           </span>
-          {showActions &&
-            (canRecordNow(entry, today) ||
-              entry.canEdit ||
-              canAddToCalendar(entry)) && (
-              <span className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
-                {canRecordNow(entry, today) && (
-                  <LogCareButton
-                    ariaLabel={t("recordAria", { title, date })}
-                    label={t("record")}
-                    target={{ type: "complete", entry }}
-                    today={today}
-                    variant="record"
-                  />
-                )}
-                {entry.canEdit && (
-                  <LogCareButton
-                    ariaLabel={t("editAria", { title, date })}
-                    label={t("edit")}
-                    target={{ type: "edit", entry }}
-                    today={today}
-                    variant="link"
-                  />
-                )}
-                {canAddToCalendar(entry) && (
-                  <AddToCalendar entry={entry} placement="bottom start" />
-                )}
-                <CareMenu
-                  ariaLabel={tCare("menu.entryLabel")}
-                  entry={entry}
-                  size="inline"
+          {showActions && (
+            <EntryActions
+              ariaLabel={tCare("menu.entryLabel")}
+              entry={entry}
+              hasOther={
+                canRecordNow(entry, today) ||
+                entry.canEdit ||
+                canAddToCalendar(entry)
+              }
+              today={today}
+            >
+              {canRecordNow(entry, today) && (
+                <LogCareButton
+                  ariaLabel={t("recordAria", { title, date })}
+                  label={t("record")}
+                  target={{ type: "complete", entry }}
                   today={today}
+                  variant="record"
                 />
-              </span>
-            )}
+              )}
+              {entry.canEdit && (
+                <LogCareButton
+                  ariaLabel={t("editAria", { title, date })}
+                  label={t("edit")}
+                  target={{ type: "edit", entry }}
+                  today={today}
+                  variant="link"
+                />
+              )}
+              {canAddToCalendar(entry) && (
+                <AddToCalendar entry={entry} placement="bottom start" />
+              )}
+            </EntryActions>
+          )}
         </div>
       </div>
     </li>

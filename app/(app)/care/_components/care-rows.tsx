@@ -75,7 +75,8 @@ export async function CareRows({
 
     if (!update) return null;
 
-    const name = update.by?.name ?? "";
+    // An update by no one is the system's (a report deleted, say), as on the care's own page.
+    const name = update.by?.name ?? t("detail.eventSystem");
 
     if (update.text) {
       const who =
@@ -209,7 +210,12 @@ export async function CareRows({
                     <StatusBadge tone="warning" variant="ring-dot">
                       {t("needsOwner")}
                     </StatusBadge>
-                    {canTake && <TakeCareButton careId={row.id} />}
+                    {/* Rule 43: not for someone without a linked member, nor for one of its people. */}
+                    {canTake &&
+                      viewerMemberId !== null &&
+                      !row.people.some(
+                        (person) => person.memberId === viewerMemberId,
+                      ) && <TakeCareButton careId={row.id} />}
                   </span>
                 )}
               </span>

@@ -271,14 +271,14 @@ export default async function CareLogEntryPage({
               variant="record"
             />
           )}
-          {canWrite && (
-            <CareMenu
-              ariaLabel={tCare("menu.entryLabel")}
-              className="max-md:size-11"
-              entry={entry}
-              today={today}
-            />
-          )}
+          {/* Not gated on `careLog: create`: an elder (`careLog: all`) can move another leader's
+              entry, and the menu draws nothing when it has nothing to offer. */}
+          <CareMenu
+            ariaLabel={tCare("menu.entryLabel")}
+            className="max-md:size-11"
+            entry={entry}
+            today={today}
+          />
         </div>
       </div>
 

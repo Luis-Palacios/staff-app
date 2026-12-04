@@ -282,11 +282,10 @@ function FormBody({
 
   // An entry moving in: what the care's audience does to who sees it.
   useEffect(() => {
-    if (entryId === null || visibility === null) {
-      setPreview(null);
+    // The old note is dropped at once, so it never describes the previous choice while the new one loads.
+    setPreview(null);
 
-      return;
-    }
+    if (entryId === null || visibility === null) return;
 
     let cancelled = false;
 
@@ -355,7 +354,12 @@ function FormBody({
       );
     }, SEARCH_DELAY_MS);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      // Leaving (another query, or the owners picker) drops an answer still on its way, so it can't
+      // overwrite the other picker's `searching`, `searchFailed` or list.
+      searchSeq.current += 1;
+      window.clearTimeout(timer);
+    };
     // `people` only filters the list; a new chip doesn't need a new search.
   }, [picker, query]);
 
