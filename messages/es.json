@@ -919,7 +919,7 @@
     "block": {
       "subElder": "Personas de los grupos que quizás necesitan una llamada o una visita.",
       "subLeader": "Personas de tus grupos que quizás necesitan una llamada o una visita.",
-      "seeAll": "Ver las {count, number}"
+      "seeAll": "{count, plural, one {Ver 1} other {Ver las #}}"
     }
   },
   "ForYouDashboard": {

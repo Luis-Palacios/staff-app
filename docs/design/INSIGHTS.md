@@ -230,7 +230,7 @@ label in `Nav`.
 | `PeopleToCheckOn.logCare` / `startCare` / `timeline` | Log care / Start care / Timeline | Registrar cuidado / Iniciar acompañamiento / Historial |
 | `PeopleToCheckOn.guest` | Guest | Invitado |
 | `PeopleToCheckOn.block.subElder` / `subLeader` | People in the groups who may need a call or a visit. / People in your groups who may need a call or a visit. | Personas de los grupos que quizás necesitan una llamada o una visita. / Personas de tus grupos que quizás necesitan una llamada o una visita. |
-| `PeopleToCheckOn.block.seeAll` | See all {count} | Ver las {count} |
+| `PeopleToCheckOn.block.seeAll` | See all {count} (one: See 1) | Ver las {count} (one: Ver 1) |
 
 The care log kind words in *Checked on* (`call`, `message`, …) are their own lowercase
 `PeopleToCheckOn.kinds` keys, since they sit mid-sentence ("call by Ana").

@@ -180,7 +180,11 @@ async function runEntryWrite<T>(
 ): Promise<CareLogResult<T>> {
   const result = await run(call);
 
-  if (result.ok) revalidatePath("/dashboard/people");
+  if (result.ok) {
+    // The home dashboard carries the *People to check on* block (and For you's empty state).
+    revalidatePath("/");
+    revalidatePath("/dashboard/people");
+  }
 
   return result;
 }

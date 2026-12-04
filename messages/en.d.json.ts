@@ -922,7 +922,7 @@ declare const messages: {
     "block": {
       "subElder": "People in the groups who may need a call or a visit.",
       "subLeader": "People in your groups who may need a call or a visit.",
-      "seeAll": "See all {count, number}"
+      "seeAll": "{count, plural, one {See 1} other {See all #}}"
     }
   },
   "ForYouDashboard": {

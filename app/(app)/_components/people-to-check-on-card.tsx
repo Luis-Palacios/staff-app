@@ -128,7 +128,9 @@ export async function PeopleToCheckOnCard({
                     {groups.map((group) => group.name).join(" · ")}
                   </span>
                 </div>
-                <MainReason groups={groups} reason={reasons[0]} size="sm" />
+                {reasons[0] && (
+                  <MainReason groups={groups} reason={reasons[0]} size="sm" />
+                )}
               </div>
               <PersonCareActions
                 compact
