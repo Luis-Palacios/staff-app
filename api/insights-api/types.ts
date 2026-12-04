@@ -106,3 +106,114 @@ export interface PeopleToCheckOn {
 export interface PeopleToCheckOnParams {
   groupId?: number;
 }
+
+// --- Part 2: leader activity and my activity (rules 22 to 32) -------------------------------------
+// `Activity*Schema`, `GroupActivitySchema`, `LeaderActivitySchema` and `ActivitySchema` in the API.
+
+/** The periods, in weeks (rule 22). Kept here (no `"use client"`) so server pages can read it too. */
+export const ACTIVITY_WEEKS = [4, 8, 12, 26] as const;
+
+export type ActivityWeeks = (typeof ACTIVITY_WEEKS)[number];
+
+export const DEFAULT_ACTIVITY_WEEKS: ActivityWeeks = 8;
+
+export interface ActivityGroupRef {
+  id: number;
+  name: string;
+}
+
+export interface ActivityLeaderRef {
+  memberId: number;
+  name: string;
+  role: "leader" | "co_leader";
+}
+
+export interface ActivityReports {
+  expected: number;
+  /** Held and submitted. */
+  filed: number;
+  notHeld: number;
+  notFiled: number;
+  /** Null when nothing was submitted. */
+  medianDaysToSubmit: number | null;
+  submittedWithin2DaysShare: number | null;
+  /** Null when no held report (observations: also when the viewer can't read them). */
+  observationsPerReport: number | null;
+  itemsPerReport: number | null;
+}
+
+export interface ActivityConversations {
+  /** Null when no elder comment was answered. */
+  medianReplyHours: number | null;
+  unanswered: number;
+}
+
+export interface PeopleReached {
+  reached: number;
+  roster: number;
+}
+
+export interface GroupActivity {
+  smallGroup: ActivityGroupRef;
+  leaders: ActivityLeaderRef[];
+  reports: ActivityReports;
+  conversations: ActivityConversations;
+  peopleReached: PeopleReached;
+}
+
+export interface ActivityPlans {
+  done: number;
+  cancelled: number;
+  pastDue: number;
+}
+
+export interface ActivityCareLog {
+  wrote: number;
+  tookPart: number;
+  plans: ActivityPlans;
+}
+
+export interface ActivityCares {
+  owned: number;
+  /** Owned cares with an overdue check-in. */
+  overdue: number;
+}
+
+export interface LeaderActivity {
+  member: { id: number; name: string };
+  groupIds: number[];
+  careLog: ActivityCareLog;
+  conversationComments: number;
+  cares: ActivityCares;
+}
+
+/** `GET /insights/leader-activity` and `GET /insights/my-activity`, in the API's order (by name). */
+export interface Activity {
+  /** Church dates, first and last day of the period. */
+  from: string;
+  to: string;
+  weeks: number;
+  groups: GroupActivity[];
+  leaders: LeaderActivity[];
+}
+
+export interface LeaderActivityParams {
+  weeks?: ActivityWeeks;
+  groupId?: number;
+}
+
+export interface MyActivityParams {
+  weeks?: ActivityWeeks;
+}
+
+/** `?weeks=` as a page reads it: anything but 4, 8, 12 or 26 is 8 (rule 22). */
+export function parseActivityWeeks(
+  value: string | string[] | undefined,
+): ActivityWeeks {
+  const raw = Array.isArray(value) ? value[0] : value;
+
+  return (
+    ACTIVITY_WEEKS.find((weeks) => String(weeks) === raw) ??
+    DEFAULT_ACTIVITY_WEEKS
+  );
+}
