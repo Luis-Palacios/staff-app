@@ -1,6 +1,10 @@
 "use client";
 
-import type { CareCaseRow, CareMovePreview } from "@/api/care-cases-api/types";
+import type {
+  CareCaseRow,
+  CareMovePreview,
+  CareSourceInput,
+} from "@/api/care-cases-api/types";
 import type { CareFormSource } from "./care-form";
 import type { CareLogPerson } from "./care-log-form";
 
@@ -25,6 +29,19 @@ import { firstNameOf } from "@/lib/report-items";
  * the same people first. Linking a report row, section or thread posts a link; an entry moves in
  * (its author or `careLog: all`), and says first what that does to who sees it.
  */
+/** What is being linked, for the sub line ("Link this follow-up item…", the board). */
+function linkedItem(input: CareSourceInput): string {
+  switch (input.kind) {
+    case "section":
+      return input.section;
+    case "attendance":
+    case "conversation":
+      return input.kind;
+    default:
+      return "other";
+  }
+}
+
 export function AddToCareDialog({
   source,
   people,
@@ -174,8 +191,11 @@ export function AddToCareDialog({
             </Modal.Heading>
             <p className="text-sm font-normal text-muted">
               {entryId !== null
-                ? t("subEntry", { date: source.entryDate ?? "" })
-                : t("subLink")}
+                ? t("subEntry", {
+                    date: source.entryDate ?? "",
+                    kind: source.entryKind ?? "note",
+                  })
+                : t("subLink", { item: linkedItem(source.input) })}
             </p>
           </Modal.Header>
           <Modal.Body className="flex max-h-[60dvh] flex-col gap-4 overflow-y-auto p-1">
@@ -205,7 +225,13 @@ export function AddToCareDialog({
             )}
             {group(t("about", { name: aboutNames.join(", ") }), about)}
             {group(t("other"), other)}
-            {preview && <MoveNote preview={preview} />}
+            {preview && (
+              <MoveNote
+                firstName={source.entryFirstName}
+                kind={source.entryKind}
+                preview={preview}
+              />
+            )}
             {error && (
               <p className="text-[13px] text-danger" role="alert">
                 {error}

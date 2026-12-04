@@ -25,6 +25,7 @@ import { can } from "@/lib/auth/permissions";
 import { careTitleKey } from "@/lib/care-log-format";
 import { usePermissions, useViewerMemberId } from "@/lib/contexts/user-context";
 import { formatCalendarRowDate } from "@/lib/format-date";
+import { firstNameOf } from "@/lib/report-items";
 
 type Dialog = "log" | "start" | "add";
 
@@ -150,6 +151,10 @@ export function CareMenu({
         href: `/care-log/${entry.id}`,
         quote: entry.text ?? undefined,
         entryDate: date,
+        entryKind: entry.kind,
+        entryFirstName: entry.people[0]
+          ? firstNameOf(entry.people[0].name)
+          : undefined,
       };
     }
 

@@ -8,6 +8,7 @@ import type {
   CareUpdateInput,
   CareVisibility,
 } from "@/api/care-cases-api/types";
+import type { CareLogKind } from "@/api/care-log-api/types";
 import type { CareLogPerson } from "./care-log-form";
 import type { PickerOption } from "./care-picker-panel";
 import type { RefObject } from "react";
@@ -69,6 +70,9 @@ export interface CareFormSource {
   quote?: string;
   /** An entry's date, already formatted, for *Add to care…*. */
   entryDate?: string;
+  /** An entry's kind and its first person's first name, so the copy says "your call", "Marisol's". */
+  entryKind?: CareLogKind;
+  entryFirstName?: string;
 }
 
 /** The From card's heading follows what the care starts from. */
@@ -868,7 +872,13 @@ function FormBody({
               {t("warnPrivate")}
             </p>
           )}
-          {preview && <MoveNote preview={preview} />}
+          {preview && (
+            <MoveNote
+              firstName={source?.entryFirstName}
+              kind={source?.entryKind}
+              preview={preview}
+            />
+          )}
         </fieldset>
 
         {!editing && (

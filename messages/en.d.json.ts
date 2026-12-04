@@ -2639,8 +2639,8 @@ declare const messages: {
     },
     "add": {
       "title": "Add to care",
-      "subLink": "Link this item to care that’s already open. The item stays in its report; the care shows a link to it.",
-      "subEntry": "Move your entry of {date} into care that’s already open.",
+      "subLink": "Link this {item, select, followUp {follow-up item} prayer {prayer item} praise {praise item} attendance {note} conversation {conversation} other {item}} to care that’s already open. The item stays in its report; the care shows a link to it.",
+      "subEntry": "Move your {kind, select, call {phone call} message {messages} meeting {meeting} visit {visit} other {note}} of {date} into care that’s already open.",
       "search": "Search open care",
       "searchPlaceholder": "Search by title or person",
       "about": "About {name}",
@@ -2654,12 +2654,12 @@ declare const messages: {
     },
     "move": {
       "before": {
-        "leaders": "Elders and its people’s leaders",
+        "leaders": "Elders and {name}’s leaders",
         "private": "Elders and whoever took part"
       },
-      "narrows": "Your entry moves into this care. Fewer people will see it: {after}, instead of {before}.",
-      "widens": "Your entry moves into this care. More people will see it: {after}, instead of {before}.",
-      "same": "Your entry will follow who can see the care: {after}. That’s the same as now.",
+      "narrows": "Your {kind, select, call {call} message {messages} meeting {meeting} visit {visit} other {note}} moves into this care. Fewer people will see it: {after}, instead of {before}.",
+      "widens": "Your {kind, select, call {call} message {messages} meeting {meeting} visit {visit} other {note}} moves into this care. More people will see it: {after}, instead of {before}.",
+      "same": "The {kind, select, call {call} message {messages} meeting {meeting} visit {visit} other {note}} will follow who can see the care: {after}. That’s the same as now.",
       "keep": "{names} keep access to it."
     },
     "noLongerOpen": "You can no longer open this care.",

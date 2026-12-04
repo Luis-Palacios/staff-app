@@ -116,6 +116,8 @@ progress log below.
 | 11. *Care needing attention* on the dashboards, *Care started* on the timeline, "Care: {title}" chips | ✅ | `ed2a627` |
 | 12. Design review fixes (Part 2) | ✅ | `da54315` |
 | Review fixes (Part 2): no audience for a care you can't open, cancelled entries in the stream, `canOpen: false` after writes, the status switch asks for a check-in, one banner (the board's `bannerKey`), board copy, entry moves for `careLog: all`, sources named in events, 4000-char closing note, *Start care* only on an attendance row with an observation, layout refresh, `people` 422, nits | ✅ | `15eb7da` |
+| Second review fixes (Part 2): mark-read keeps the divider, no not-found flash after losing access, one refresh per write, *Start care* id checks | ✅ | `526d70b` |
+| Second review fixes (Part 2): board copy names the kind, the item and the person | ✅ | the commit "Name the kind and the person in the care move copy" |
 
 ### Browser checks (Part 1)
 
@@ -1253,8 +1255,18 @@ an elder, a leader with a care and a leader without.
   - **Closing note (10):** up to 4000 characters, as the API.
   - **Attendance rows (11):** *Start care* and *Add to care…* only when the row has an observation, and
     *Start care* prefills the description with it (the conversation panel too).
-  - **Layout refresh (12):** every write action revalidates the `(app)` layout, so the sidebar badge and
-    counts follow take, start, close, status, owners, add update and read.
+  - **Layout refresh (12):** every care write action (start, edit, take, status, close, reopen, owners,
+    links) revalidates the `(app)` layout, so the sidebar badge and counts follow, and the components
+    don't `router.refresh()` again. *Add update* refreshes from its form (`LogCareButton`). *(Second
+    review)* Marking a care read revalidates nothing: that would re-render the page at once and drop
+    the *New since you last looked* divider; the badge catches up on the next navigation. A write
+    that took the caller's own access away revalidates only `/care`, where they're sent, so the care's
+    page isn't re-rendered into not-found before they leave.
+  - **Board copy, second pass:** *Add to care…* and the move note name the entry's kind ("Move your
+    phone call of Sep 26…", "Your call moves into this care…") and what is linked ("Link this
+    follow-up item…"), and a leaders entry's audience names its first person ("Elders and Marisol's
+    leaders"), as the boards do. Spanish *Elders, owners and their leaders* is "Ancianos, responsables
+    y sus líderes".
   - **`people` 422 on add (13):** "Its people must all be on this care."
   - **Client code and `lib/church-time.ts` (it is `server-only`):** `care-stream.tsx` and `owners-card.tsx`
     (both `"use client"`) used `churchDateOf`, which broke `pnpm build`. They now use `churchDateIn` from

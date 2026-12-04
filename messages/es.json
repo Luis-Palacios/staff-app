@@ -2601,7 +2601,7 @@
       "visPrivate": "Ancianos y responsables",
       "visPrivateDesc": "Administradores, ancianos y los responsables que elijas. Sus otros líderes no lo verán.",
       "visPeoplesLeaders": "Ancianos, responsables y líderes de {name}",
-      "visPeoplesLeadersMany": "Ancianos, responsables y líderes de estas personas",
+      "visPeoplesLeadersMany": "Ancianos, responsables y sus líderes",
       "visPeoplesLeadersDesc": "También los líderes actuales de los grupos en que están estas personas.",
       "visAllLeaders": "Todos los líderes",
       "visAllLeadersDesc": "Todos los líderes y ancianos pueden abrirlo y ayudar: para lo que se comparte con todos para seguir u orar.",
@@ -2636,8 +2636,8 @@
     },
     "add": {
       "title": "Agregar a un acompañamiento",
-      "subLink": "Vincula este punto a un acompañamiento ya abierto. El punto queda en su reporte; el acompañamiento muestra un enlace.",
-      "subEntry": "Pasa tu registro del {date} a un acompañamiento ya abierto.",
+      "subLink": "Vincula {item, select, followUp {este punto de seguimiento} prayer {este pedido de oración} praise {este motivo de alabanza} attendance {esta nota} conversation {esta conversación} other {este punto}} a un acompañamiento ya abierto. El punto queda en su reporte; el acompañamiento muestra un enlace.",
+      "subEntry": "Pasa {kind, select, call {tu llamada} message {tus mensajes} meeting {tu reunión} visit {tu visita} other {tu nota}} del {date} a un acompañamiento ya abierto.",
       "search": "Buscar acompañamientos abiertos",
       "searchPlaceholder": "Buscar por título o persona",
       "about": "Sobre {name}",
@@ -2651,12 +2651,12 @@
     },
     "move": {
       "before": {
-        "leaders": "Ancianos y los líderes de sus personas",
+        "leaders": "Ancianos y líderes de {name}",
         "private": "Ancianos y quienes participaron"
       },
-      "narrows": "Tu registro pasa a este acompañamiento. Lo verán menos personas: {after}, en lugar de {before}.",
-      "widens": "Tu registro pasa a este acompañamiento. Lo verán más personas: {after}, en lugar de {before}.",
-      "same": "Tu registro seguirá a quien pueda ver el acompañamiento: {after}. Es lo mismo que ahora.",
+      "narrows": "{kind, select, call {Tu llamada pasa a este acompañamiento. La} message {Tus mensajes pasan a este acompañamiento. Los} meeting {Tu reunión pasa a este acompañamiento. La} visit {Tu visita pasa a este acompañamiento. La} other {Tu nota pasa a este acompañamiento. La}} verán menos personas: {after}, en lugar de {before}.",
+      "widens": "{kind, select, call {Tu llamada pasa a este acompañamiento. La} message {Tus mensajes pasan a este acompañamiento. Los} meeting {Tu reunión pasa a este acompañamiento. La} visit {Tu visita pasa a este acompañamiento. La} other {Tu nota pasa a este acompañamiento. La}} verán más personas: {after}, en lugar de {before}.",
+      "same": "{kind, select, call {La llamada seguirá} message {Los mensajes seguirán} meeting {La reunión seguirá} visit {La visita seguirá} other {La nota seguirá}} a quién puede ver el acompañamiento: {after}. Es lo mismo que ahora.",
       "keep": "{names} conservan el acceso."
     },
     "noLongerOpen": "Ya no puedes abrir este acompañamiento.",
