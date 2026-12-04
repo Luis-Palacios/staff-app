@@ -39,10 +39,11 @@ summary of what changed and anything that differs from the canvas in the progres
 | --- | --- | --- |
 | 0. Handoff (this file) | ✅ | `4c5be74` |
 | **Part 1, branch `feature/insights`** | | |
-| 1. API client and types (`api/insights-api/`) | ✅ `d006ca2` |
-| 2. The page `/dashboard/people` | ✅ `eac8f0d` |
-| 3. The block on *My groups* and *For you* (+ For you's empty-state check) | ✅ `c0638e5` |
-| 4. Menu and revalidation | ✅ `75f0551` |
+| 1. API client and types (`api/insights-api/`) | ✅ | `d006ca2` |
+| 2. The page `/dashboard/people` | ✅ | `eac8f0d` |
+| 3. The block on *My groups* and *For you* (+ For you's empty-state check) | ✅ | `c0638e5` |
+| 4. Menu and revalidation | ✅ | `75f0551` |
+| Spec review fixes: full-roles nav item needs `smallGroups: all` (leaders got a second Dashboard group), reason keys unique per group, `aria-controls` target always rendered | ✅ | the commit "Address the insights Part 1 review" |
 | 5. Design review fixes (Part 1) | ⬜ | |
 | **Part 2, later** (spec rules 22–32) | not started | |
 
@@ -199,7 +200,12 @@ label in `Nav`.
 | `PeopleToCheckOn.block.subElder` / `subLeader` | People in the groups who may need a call or a visit. / People in your groups who may need a call or a visit. | Personas de los grupos que quizás necesitan una llamada o una visita. / Personas de tus grupos que quizás necesitan una llamada o una visita. |
 | `PeopleToCheckOn.block.seeAll` | See all {count} | Ver las {count} |
 
-The care log kind words in *Checked on* (`call`, `message`, …) reuse the existing `CareLog` namespace words.
+The care log kind words in *Checked on* (`call`, `message`, …) are their own lowercase
+`PeopleToCheckOn.kinds` keys, since they sit mid-sentence ("call by Ana").
+
+Left as they are after the spec review: the *Checked on* pill link is 32 px high (as the board draws
+it; the row's own buttons are full size), and when logging care answers the last open row the
+list is replaced by the empty state, so focus goes back to the page rather than `#people-list`.
 
 ## Not in this spec
 

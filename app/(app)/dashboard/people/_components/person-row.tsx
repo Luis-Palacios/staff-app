@@ -94,7 +94,7 @@ export async function PersonRow({
         {main && <MainReason groups={groups} reason={main} />}
         {others.map((reason) => (
           <span
-            key={reason.kind}
+            key={`${reason.kind}:${reason.groupId}`}
             className="pl-[25px] text-[13.5px] leading-[1.45] text-foreground"
           >
             <ReasonText groups={groups} reason={reason} />

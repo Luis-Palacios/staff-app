@@ -109,11 +109,12 @@ export const siteConfig = {
           href: "/dashboard/reports",
           requires: { smallGroups: ["all"] },
         },
-        // Insights rule 12: for everyone with small group access, no badge.
+        // Insights rule 12, no badge. `all` like its siblings: a looser `requires` would show this whole
+        // group to leaders, who get the item from their own group below.
         {
           labelKey: "dashboardPeople",
           href: "/dashboard/people",
-          requires: { smallGroups: ["view"] },
+          requires: { smallGroups: ["all"] },
         },
         {
           labelKey: "dashboardPrayer",

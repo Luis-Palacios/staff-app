@@ -59,14 +59,14 @@ export function CheckedOnSection({
           />
         </button>
       </h2>
-      {open && (
-        <div
-          className={card({ className: "overflow-hidden" })}
-          id="checked-on-rows"
-        >
-          {children}
-        </div>
-      )}
+      {/* Always rendered, so `aria-controls` points at something while collapsed. */}
+      <div
+        className={card({ className: "overflow-hidden" })}
+        hidden={!open}
+        id="checked-on-rows"
+      >
+        {children}
+      </div>
     </section>
   );
 }
