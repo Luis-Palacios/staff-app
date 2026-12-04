@@ -43,9 +43,41 @@ summary of what changed and anything that differs from the canvas in the progres
 | 2. The page `/dashboard/people` | ✅ | `eac8f0d` |
 | 3. The block on *My groups* and *For you* (+ For you's empty-state check) | ✅ | `c0638e5` |
 | 4. Menu and revalidation | ✅ | `75f0551` |
-| Spec review fixes: full-roles nav item needs `smallGroups: all` (leaders got a second Dashboard group), reason keys unique per group, `aria-controls` target always rendered | ✅ | the commit "Address the insights Part 1 review" |
+| Spec review fixes: full-roles nav item needs `smallGroups: all` (leaders got a second Dashboard group), reason keys unique per group, `aria-controls` target always rendered | ✅ | `38bb52b` |
+| Browser check fix: `REASON_KINDS` moved out of the `"use client"` filters file (the page crashed: a client reference on the server) | ✅ | `b93d468` |
 | 5. Design review fixes (Part 1) | ⬜ | |
 | **Part 2, later** (spec rules 22–32) | not started | |
+
+### Browser checks (Part 1, Dec 4 2026)
+
+Local stack, freshly reseeded, `browser-verifier` in the signed-in Chrome as **admin** (linked to
+member Ricardo Zeledón Pérez), Spanish and English, light, dark at phone width.
+
+| # | Check | Result |
+| --- | --- | --- |
+| 1 | Sidebar: For you · Report status · People to check on · Prayer & follow-up · Applications & access, no badge, current item | PASS |
+| 2 | Header en/es (breadcrumbs, title, description) | PASS |
+| 3 | Rows, order and copy en/es (missed 6 then 4, no church, new, quiet; Guest label; last-touch line; name links) | PASS |
+| 4 | Group filter, `?groupId=` fallback for 999999 and `abc` | PASS |
+| 5 | Reason chips (counts, `aria-pressed`, repeated `?reason=`), no-match empty state and Clear filters | PASS |
+| 6 | *Checked on* section: collapsed, `aria-expanded`, care log (→ `/care-log/{id}`) and observation (→ report) rows | PASS |
+| 7 | Actions: open rows Log care, Start care (prefilled, closed unsaved), Timeline; checked-on rows Log care and Timeline | PASS |
+| 8 | 1024 and 454 px (same-origin iframe; the window couldn't be resized): no page scroll, buttons wrap, chips scroll inside their row; dark at 454 | PASS |
+| 9 | Log care on Omar (one write): row moved to *Checked on* "Checked on · Dec 4, call by Ricardo Zeledón Pérez", count 2 → 3 | PASS |
+| 10 | Block on For you: below Care needing attention and Waiting for your reply, 3 open rows, "See all 8" → 7 after check 9, es copy | PASS |
+| 11 | Console and network after the fix: no errors, no 4xx/5xx | PASS |
+
+The first run failed on check 0 (the page crashed); fixed in `b93d468` and run again.
+
+Not checked: the leader and deacon variants (only an admin was signed in: *My groups*, one
+Dashboard group, "All my groups", "People in your groups…"); a real 1440 px window and desktop dark
+mode; the English no-match empty state (seen in Spanish only); the position against *Coming up*
+(not shown for this account).
+
+Noted: a person who is `new` can still show "Last noted {date}" when that touch is from before
+they joined (rule 7 counts touches since joining; the last-touch line shows any). Josué Barrera
+(joined Nov 15, noted Oct 28) reads "New in the group since Nov 15 · nothing noted yet" with
+"Last noted Oct 28". As the spec says; raised for the design review.
 
 ### Decisions and deviations
 
