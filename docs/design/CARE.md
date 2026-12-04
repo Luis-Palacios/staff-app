@@ -1325,6 +1325,30 @@ English and Spanish where text matters, and in light and dark once.
 10. **Access:** a leader without access to a care sees none of it (list, counts, chips, timeline, its URL is
     the not-found page); a queued draft's row in the report editor has no *Start care*.
 
+**Results (December 4, 2026, `browser-verifier`, local, signed in as admin, linked to Ricardo Zeledón
+Pérez, no group; Spanish and English, light and dark).** The dev DB was migrated to `2440b0ac786a` and
+reseeded first. Every check ran at about 1755 px: the Chrome window wouldn't resize.
+
+| Check | Result |
+| --- | --- |
+| 1. Sidebar | PASS: *Acompañamientos* / *Care* with the badge, updated without a reload after starting an unowned care; no *Care calendar* item; `/care/calendar` with the tab strip |
+| 2. Care page | PASS: eyebrow, title, *Start care*, five tabs with counts plus *Calendar* in both languages; `?tab=`, *Urgent only* and *Mine* in the URL; *For prayer* hides the filters and shows the summaries with "Shared by … · date" and *Open: {title}*. The group filter not tried |
+| 3. Rows | PASS at the wide width: unread dot and bold title, *Urgent*, status, overdue red, due amber, *Needs an owner* with *Take it* |
+| 4. A care's page | PASS on cares 1, 2, 3 and 6: one banner at a time, closed note, visibility labels, people links, prayer card, newest first, event lines naming their source ("… moved a care log entry into this care: Call · Thu, Dec 3"), the aside; a closed care still has *Add update*. **Not verified:** the *New since you last looked* divider (no unread care with others' updates was at hand) |
+| 5. Actions | PASS on care 2: monitoring (prefilled 30 days) and open (14), close refused without a note then closed, reopen with a prefilled date, owner picker leaves out the care's own person, add and remove an owner with their toasts |
+| 6. Add update | PASS: no visibility section (the "seen by whoever can open this care" line), *About* limited to the care's person, *Next check-in* prefilled with the suggestion; the moved date showed on the care |
+| 7. Start care | PASS from the Care page (guidance, nothing chosen and its hint, *I'll own it*, owner picker, lands on the new care) and *Edit care*. **Not run:** from an attendance row with an observation (the seeded report had none) and the leader-private warning (admin) |
+| 8. Add to care… | PASS: the sub line and move note name the kind and the person in Spanish; same-person cares first; refused with "Its people must all be on this care." after *Add*; the moved entry shows its chip and no Start/Add items. **Fixed after the run:** that error stayed on screen when another care was picked (the commit "Clear Add to care's error when another care is picked") |
+| 9. Chips and dashboards | PASS: the chip on the entry page and timeline rows; *Care needing attention* above *Waiting for your reply* on For you; *Care started* rows on the timeline. The calendar panel's chip not opened |
+| 10. Access | PASS: `/care/999999` is not-found. A leader without access: SKIPPED (admin) |
+| Dark mode | PASS (care 1) |
+
+**Not checked:** 390, 1024 and 1440 px (stacking, no sideways scroll); the unread divider; starting from
+an observation; the leader views (non-owner buttons, the private warning, not-found as a leader without
+access); *Take it*; the calendar panel's chip; failed requests (none captured). Writes made: care 2's status,
+close and reopen, an owner added and removed, entry 11 and a moved call; a new care 7 "Prueba navegador
+Parte 2"; cares 1, 2, 3, 6 and 7 marked read.
+
 ## Copy (Part 2)
 
 The boards hold every string in en and es; the keys are copied from them, listed by stage as they

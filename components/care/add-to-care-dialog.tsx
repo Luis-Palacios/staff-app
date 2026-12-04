@@ -163,7 +163,11 @@ export function AddToCareDialog({
                       : "border-border bg-surface hover:bg-surface-secondary",
                   )}
                   type="button"
-                  onClick={() => setChosen(row)}
+                  onClick={() => {
+                    // A refusal was about the care picked before; it doesn't hold for this one.
+                    setError(null);
+                    setChosen(row);
+                  }}
                 >
                   <span className="text-[15px] font-semibold text-heading">
                     {row.title}
