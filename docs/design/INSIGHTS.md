@@ -42,7 +42,7 @@ summary of what changed and anything that differs from the canvas in the progres
 | 1. API client and types (`api/insights-api/`) | ✅ | the commit "Add the insights API client and types" |
 | 2. The page `/dashboard/people` | ✅ | the commit "Add the People to check on page" |
 | 3. The block on *My groups* and *For you* (+ For you's empty-state check) | ✅ | the commit "Add the People to check on block" |
-| 4. Menu and revalidation | ⬜ | |
+| 4. Menu and revalidation | ✅ | the commit "Add People to check on to the menu and revalidate it" |
 | 5. Design review fixes (Part 1) | ⬜ | |
 | **Part 2, later** (spec rules 22–32) | not started | |
 
@@ -55,6 +55,11 @@ summary of what changed and anything that differs from the canvas in the progres
   `visit`, …) are their own lowercase `PeopleToCheckOn.kinds` keys, since the `CareLog` ones are capitalised
   labels (`heard` reads "something heard" / "algo que supimos"). `PeopleToCheckOn` joins
   `CLIENT_NAMESPACES` (the filters and the care actions are client components).
+- **Stage 4, revalidation.** `revalidatePath("/dashboard/people")` is added to `revalidateReports`
+  (create, save, submit, delete, no meeting), `revalidateConversations` (add, edit, delete a comment,
+  resolve, reopen) and the care log actions (create, edit, complete, cancel, delete, through
+  `runEntryWrite`; notes and report care drafts are not touches). Care actions already revalidate
+  `/` (layout) and need nothing more. Marking a conversation read does not revalidate it.
 - **Build environment.** `pnpm build` on this machine needs `SWC_NATIVE_BINDING_CACHE` pointing outside
   `%LOCALAPPDATA%` (e.g. `C:\Users\luisz\.swc-cache`), or SWC refuses its native addon (a DACL check). Not a
   repo change.
