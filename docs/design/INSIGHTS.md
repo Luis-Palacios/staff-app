@@ -85,14 +85,26 @@ The window couldn't be resized (1755 px): 1024 and 390 were checked in a same-or
 
 Check 4: leaders come back from the API in code-point order (`name.casefold()`), so "Álvaro" sorts last and
 "Fátima" after "Freddy". This page shows the API's order (rule 32), so the fix is in membership-management's
-sort key, not here.
+sort key, not here. Fixed there in membership-management#89 (names sort without accents), merged.
 
 The first run hit a 404 on `/insights/leader-activity`: the local API process predated the merge. It was
 restarted and the run repeated.
 
-Not checked: the leader and deacon variants (checks 13–15: My activity, one Dashboard group, no Leader activity,
-`/dashboard/leaders` a 404), the unlinked and no-group notices, a real 1440 / 1024 / 390 window, dark mode at
-narrow widths, the overdue badge at 0.
+Second run, as a **leader** (`lrpalaciosdev+2`, Harold Zeledón Cerda, GP - #1), Spanish and English, dark once,
+1024 and 390 in an iframe:
+
+| # | Check | Result |
+| --- | --- | --- |
+| 13 | Sidebar: one Dashboard group, My groups · People to check on · Prayer & follow-up · My activity (last), no Leader activity | PASS |
+| 14 | `/dashboard/activity`: header en/es, no group select, no totals row; *Your groups* only GP - #1 (6 / 1 / 1 bar, "1 sin reporte", "1 sin responder", 10 of 13 reached), *You* only Harold; period links and `?weeks=abc` → 8 | PASS |
+| 15 | `/dashboard/leaders` is a 404 | PASS |
+| — | Numbers "0,7" / "100 %" in es, "0.7" / "100%" in en; red only on "1 sin reporte"; no sideways scroll at 1024 / 390; no console errors | PASS |
+
+Noted: the 404 for `/dashboard/leaders` keeps the tab title "Actividad de líderes", because the page's metadata is
+built before `notFound()`. The same happens for `/dashboard/activity` as a full role. This is cosmetic.
+
+Not checked: the deacon variant, the unlinked and no-group notices (no test account fits), a real 1440 / 1024 / 390
+window, the overdue badges ("1 vencida") and the overdue badge at 0 (no data).
 
 ### Browser checks (Part 1, Dec 4 2026)
 
