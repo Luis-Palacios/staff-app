@@ -8,13 +8,17 @@ import { getLeaderActivity } from "@/api/insights-api/client";
 import { parseActivityWeeks } from "@/api/insights-api/types";
 import { ActivityView } from "@/components/insights/activity/activity-view";
 import { StaffAppPageHeader } from "@/components/staff-app-page-header";
-import { requirePermission } from "@/lib/auth/get-permissions";
+import { hasPermission, requirePermission } from "@/lib/auth/get-permissions";
 import { getCareGroupOptions } from "@/lib/care-groups";
+import { pageTitle } from "@/lib/page-title";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Activity");
 
-  return { title: t("titleLeaders") };
+  return pageTitle(
+    await hasPermission({ smallGroups: ["all"] }),
+    t("titleLeaders"),
+  );
 }
 
 function one(value: string | string[] | undefined): string | undefined {

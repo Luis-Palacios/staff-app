@@ -13,11 +13,19 @@ import { EmptyState } from "@/components/empty-state";
 import { StaffAppPageHeader } from "@/components/staff-app-page-header";
 import { getPermissions, requirePermission } from "@/lib/auth/get-permissions";
 import { getSmallGroupAccess } from "@/lib/auth/permissions";
+import { pageTitle } from "@/lib/page-title";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Activity");
+  const [t, permissions] = await Promise.all([
+    getTranslations("Activity"),
+    getPermissions(),
+  ]);
 
-  return { title: t("titleMine") };
+  // The page's own check: small group access, but not the full roles (rule 31).
+  return pageTitle(
+    getSmallGroupAccess(permissions) === "scoped",
+    t("titleMine"),
+  );
 }
 
 /** A 409 whose `detail` names the member: the user has no linked member. */

@@ -17,15 +17,20 @@ import { getMe } from "@/api/members-api/client";
 import { EmptyState } from "@/components/empty-state";
 import { card } from "@/components/primitives";
 import { StaffAppPageHeader } from "@/components/staff-app-page-header";
-import { getPermissions, requirePermission } from "@/lib/auth/get-permissions";
+import {
+  getPermissions,
+  hasPermission,
+  requirePermission,
+} from "@/lib/auth/get-permissions";
 import { getSmallGroupAccess } from "@/lib/auth/permissions";
+import { pageTitle } from "@/lib/page-title";
 import { getCareGroupOptions } from "@/lib/care-groups";
 import { getChurchToday } from "@/lib/church-time";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("PeopleToCheckOn");
 
-  return { title: t("title") };
+  return pageTitle(await hasPermission({ smallGroups: ["view"] }), t("title"));
 }
 
 function one(value: string | string[] | undefined): string | undefined {
