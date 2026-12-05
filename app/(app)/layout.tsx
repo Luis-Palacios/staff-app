@@ -54,8 +54,11 @@ export default async function AppLayout({
     notificationsRead,
   ]);
 
-  // A failed read hides the guest controls rather than the app.
-  const features = await getFeatures().catch(() => ({ guestGroups: false }));
+  // A failed read hides the gated controls rather than the app.
+  const features = await getFeatures().catch(() => ({
+    guestGroups: false,
+    careLogSharing: false,
+  }));
   // The signed-in user's member (for *I'll own it* on *Start care*); `/me` is read once per request.
   const memberId = await getMe()
     .then((me) => me.member?.id ?? null)

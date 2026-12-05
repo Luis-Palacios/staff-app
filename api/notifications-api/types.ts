@@ -7,6 +7,7 @@ export interface EmailKinds {
   reportConversation: boolean;
   reportSubmitted: boolean;
   reportReminder: boolean;
+  careLogShare: boolean;
 }
 
 /** `GET`/`PUT /me/notification-preferences`. `email` and `push` are the caller's choice per kind;
@@ -43,13 +44,15 @@ export interface GroupWatch {
 export type NotificationCategory =
   | "report_conversation"
   | "report_submitted"
-  | "report_reminder";
+  | "report_reminder"
+  | "care_log_share";
 
 export type NotificationTemplate =
   | "report-conversation.new"
   | "report-conversation.reply"
   | "report.submitted"
-  | "report.reminder";
+  | "report.reminder"
+  | "care-log.shared";
 
 /** One entry of the list. `data` is exactly the email delivery's data for `template`, so its keys
  *  depend on the template and are read defensively (`lib/notifications/entry.ts`). */

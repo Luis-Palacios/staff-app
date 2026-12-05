@@ -12,7 +12,10 @@ import { requirePermission } from "@/lib/auth/get-permissions";
  * page make the same check); anything else is a 404, including a failed settings read. Scope is the API's: a guest outside it is 404.
  */
 export async function requireGuests(check: PermissionCheck) {
-  const features = await getFeatures().catch(() => ({ guestGroups: false }));
+  const features = await getFeatures().catch(() => ({
+    guestGroups: false,
+    careLogSharing: false,
+  }));
 
   if (!features.guestGroups) notFound();
 

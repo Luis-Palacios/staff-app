@@ -217,6 +217,23 @@ export async function getApiErrorMessage(
   }
 
   if (error instanceof ApiError) {
+    const code = (error.body as { code?: unknown } | null)?.code;
+
+    if (typeof code === "string") {
+      switch (code) {
+        case "sharing_disabled":
+          return t("sharingDisabled");
+        case "already_shared":
+          return t("alreadyShared");
+        case "not_on_entry":
+          return t("notOnEntry");
+        case "not_done":
+          return t("notDone");
+        case "link_member":
+          return t("linkMember");
+      }
+    }
+
     if (error.status === 403) {
       // The member routes have two 403s for scoped callers and no codes; matched, never shown.
       const detail = JSON.stringify(error.body ?? "").toLowerCase();

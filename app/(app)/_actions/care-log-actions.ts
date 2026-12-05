@@ -9,6 +9,7 @@ import type {
   CareLogEntry,
   CareLogErrorCode,
   CareLogPersonOption,
+  CareLogShare,
   CareLogUpdateInput,
   ReportCareDraft,
   ReportCareDraftInput,
@@ -33,6 +34,8 @@ import {
   createReportCareDraft,
   deleteReportCareDraft,
   listReportCareDrafts,
+  markCareLogEntrySeen,
+  shareCareLogEntry,
   updateReportCareDraft,
   updateCareLogNote,
   searchCareLogPeople,
@@ -82,6 +85,10 @@ const API_CODES: ReadonlySet<string> = new Set<CareLogErrorCode>([
   "check_in",
   "care_case",
   "in_care",
+  "sharing_disabled",
+  "not_on_entry",
+  "already_shared",
+  "link_member",
 ]);
 
 /** The API's `code` (never its English `detail`), else the status. */
@@ -136,8 +143,27 @@ function isCareCode(code: CareLogFailureCode): code is CareFailureCode {
   );
 }
 
+type ShareFailureCode =
+  | "sharing_disabled"
+  | "not_on_entry"
+  | "already_shared"
+  | "link_member";
+
+function isShareCode(code: CareLogFailureCode): code is ShareFailureCode {
+  return (
+    code === "sharing_disabled" ||
+    code === "not_on_entry" ||
+    code === "already_shared" ||
+    code === "link_member"
+  );
+}
+
 async function failure<T>(code: CareLogFailureCode): Promise<CareLogResult<T>> {
   const t = await getTranslations("CareLog");
+
+  if (isShareCode(code)) {
+    return { ok: false, code, message: t(`errors.${code}`) };
+  }
 
   if (isCareCode(code)) {
     return { ok: false, code, message: t(`errors.${code}`) };
@@ -345,4 +371,28 @@ export async function checkCareLogAudienceAction(
   }
 
   return run(() => checkCareLogAudience(input));
+}
+
+/** Share a done entry with the elders (care-sharing rule 6). */
+export async function shareCareLogEntryAction(
+  id: number,
+): Promise<CareLogResult<CareLogShare>> {
+  const result = await run(() => shareCareLogEntry(id));
+
+  if (result.ok) {
+    revalidatePath(`/care-log/${id}`);
+  }
+
+  return result;
+}
+
+/** Record that the caller opened a shared entry (care-sharing rule 11); never blocks page render. */
+export async function markCareLogEntrySeenAction(id: number): Promise<void> {
+  if (await forbiddenUnless({ careLog: ["view"] })) return;
+
+  try {
+    await markCareLogEntrySeen(id);
+  } catch (error) {
+    unstable_rethrow(error);
+  }
 }

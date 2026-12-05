@@ -186,3 +186,45 @@ export async function setWatching(
     return toFailure(error);
   }
 }
+
+/** My profile's "Care shared with the elders" email switch (`careLog: all` only). */
+export async function setCareLogShareEmails(
+  enabled: boolean,
+): Promise<ToggleResult> {
+  const denied = await forbiddenUnless({ careLog: ["all"] });
+
+  if (denied) return toFailure(denied);
+
+  try {
+    const preferences = await updateNotificationPreferences({
+      email: { careLogShare: enabled },
+    });
+
+    revalidatePath("/users/me");
+
+    return { ok: true, value: preferences.email.careLogShare };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+/** My profile's "Care shared with the elders" push switch (`careLog: all` only). */
+export async function setCareLogSharePush(
+  enabled: boolean,
+): Promise<ToggleResult> {
+  const denied = await forbiddenUnless({ careLog: ["all"] });
+
+  if (denied) return toFailure(denied);
+
+  try {
+    const preferences = await updateNotificationPreferences({
+      push: { careLogShare: enabled },
+    });
+
+    revalidatePath("/users/me");
+
+    return { ok: true, value: preferences.push.careLogShare };
+  } catch (error) {
+    return toFailure(error);
+  }
+}

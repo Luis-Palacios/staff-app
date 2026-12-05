@@ -107,6 +107,7 @@ export interface MeLead {
 /** Per-church settings the API owns; the app keeps no copy (guest-small-groups rule 1). */
 export interface MeFeatures {
   guestGroups: boolean;
+  careLogSharing: boolean;
 }
 
 /** The signed-in user's member (if linked) and the groups they actively lead. */

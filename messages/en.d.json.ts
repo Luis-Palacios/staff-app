@@ -1250,8 +1250,14 @@ declare const messages: {
       "heard_from": "“Who told us” is missing or too long",
       "meeting_mode": "the meeting’s place is missing",
       "participants": "the people who took part aren’t valid",
+      "sharing_disabled": "sharing with the elders is turned off",
       "other": "it needs a change"
-    }
+    },
+    "sharingDisabled": "Sharing with the elders isn’t enabled.",
+    "alreadyShared": "This entry was already shared with the elders.",
+    "notOnEntry": "Only the author or someone who took part can share this entry.",
+    "notDone": "Only done entries can be shared with the elders.",
+    "linkMember": "Link your account to a member to share this entry."
   },
   "ApplicationStatus": {
     "pending": "Pending",
@@ -2411,6 +2417,10 @@ declare const messages: {
       "note_exists": "You already have a note on this entry. Refresh the page.",
       "not_done": "Notes can only be added once the entry is done.",
       "no_participants": "Notes are for entries that other people took part in.",
+      "sharing_disabled": "Sharing with the elders isn’t enabled.",
+      "not_on_entry": "Only the author or someone who took part can share this entry.",
+      "already_shared": "This entry was already shared with the elders.",
+      "link_member": "Link your account to a member to share this entry.",
       "generic": "Something went wrong. Try again."
     },
     "titles": {

@@ -60,6 +60,8 @@ export interface CareLogCreateInput {
   careCaseId?: number;
   /** A manager's next check-in with the update (rule 23); anyone else sending it is 403 `owner`. */
   nextCheckInOn?: string;
+  /** Share with the elders in the same transaction (care-sharing rule 7). */
+  shareWithElders?: boolean;
 }
 
 /** `POST /care-log`'s answer: the entry plus what the care's date became (null outside a care). */
@@ -106,6 +108,20 @@ export interface CareLogNote {
   canEdit: boolean;
 }
 
+export interface CareLogShareRecipient {
+  memberId: number;
+  name: string;
+  seenAt: string | null;
+}
+
+export interface CareLogShare {
+  sharedBy: { memberId: number; name: string };
+  sharedAt: string;
+  recipientsPending: boolean;
+  /** Null for anyone but the sharer and the recipients (care-sharing rule 12). */
+  recipients: CareLogShareRecipient[] | null;
+}
+
 export interface CareLogEntry {
   id: number;
   kind: CareLogKind;
@@ -135,6 +151,8 @@ export interface CareLogEntry {
   notes: CareLogNote[];
   /** Show *Add your note* only when true. */
   canAddNote: boolean;
+  share: CareLogShare | null;
+  canShare: boolean;
 }
 
 /** One row of `GET /care-log/people-search`: who to log care about. */
@@ -183,6 +201,8 @@ export interface CareLogCompleteInput {
   text: string;
   /** The actual date; the planned one when left out. */
   occurredOn?: string;
+  /** Share with the elders in the same transaction (care-sharing rule 7). */
+  shareWithElders?: boolean;
 }
 
 export interface CareLogComingUp {
@@ -224,7 +244,12 @@ export type CareLogErrorCode =
   | "owner"
   | "check_in"
   | "care_case"
-  | "in_care";
+  | "in_care"
+  // Sharing with the elders (care-sharing Part 1).
+  | "sharing_disabled"
+  | "not_on_entry"
+  | "already_shared"
+  | "link_member";
 
 /** The row an entry is queued on (Part 1d): a member or a guest of the report's attendance. */
 export type ReportCareDraftRow = { memberId: number } | { guestId: number };
@@ -246,6 +271,7 @@ export interface ReportCareDraft {
   heardFrom: string | null;
   others: string | null;
   visibility: CareLogVisibility;
+  shareWithElders: boolean;
   people: CareLogPersonRef[];
   participants: { memberId: number; name: string }[];
   createdAt: string;

@@ -1247,8 +1247,14 @@
       "heard_from": "«Quién nos contó» falta o es demasiado largo",
       "meeting_mode": "falta el lugar de la reunión",
       "participants": "las personas que participaron no son válidas",
+      "sharing_disabled": "avisar a los ancianos está desactivado",
       "other": "necesita un cambio"
-    }
+    },
+    "sharingDisabled": "Compartir con los ancianos no está activado.",
+    "alreadyShared": "Este registro ya se compartió con los ancianos.",
+    "notOnEntry": "Solo quien escribió el registro o quien participó puede compartirlo.",
+    "notDone": "Solo se pueden compartir con los ancianos los registros ya realizados.",
+    "linkMember": "Vincula tu cuenta a un miembro para compartir este registro."
   },
   "ApplicationStatus": {
     "pending": "Pendiente",
@@ -2408,6 +2414,10 @@
       "note_exists": "Ya tienes una nota en este registro. Actualiza la página.",
       "not_done": "Las notas se pueden agregar cuando el registro ya se realizó.",
       "no_participants": "Las notas son para registros en los que participaron otras personas.",
+      "sharing_disabled": "Compartir con los ancianos no está activado.",
+      "not_on_entry": "Solo quien escribió el registro o quien participó puede compartirlo.",
+      "already_shared": "Este registro ya se compartió con los ancianos.",
+      "link_member": "Vincula tu cuenta a un miembro para compartir este registro.",
       "generic": "Algo salió mal. Inténtalo de nuevo."
     },
     "titles": {

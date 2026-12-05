@@ -1,0 +1,53 @@
+# Care sharing with the elders (Part 1): share, seen, notifications, preferences
+
+Implementation spec for **Care sharing with the elders (Part 1)** across the care log entry page (`/care-log/[id]`), care log forms (standalone, *Record how it went*, and the report editor's queued *Log care* form), timeline/calendar marks, in-app notifications, and My profile notification preferences.
+
+**Decided** (cross-repo spec `../../docs/specs/care-sharing.md`, rules 1–15, 29):
+
+- Words: **Share with the elders** / **Compartir con los ancianos**, **Let the elders know** / **Avisar a los ancianos**, **Seen by · Not yet** / **Visto por · Aún no**. Spanish uses *tú*.
+- Only `done` entries can be shared, once per entry, by the author or a participant with `careLog: create` and a linked member.
+- When `features.careLogSharing` is false (from `GET /me`), no share UI or checkbox is shown.
+- Opening `/care-log/[id]` when `entry.share` is non-null calls `POST /care-log/{id}/seen` once per page view.
+- `recipients` in the *Shared with the elders* card are shown only to the sharer and the recipients; everyone else sees only the *"Shared with the elders by {name} · {date}"* line.
+- Lock-screen rule: notifications carry only the sharer's name, the entry's kind, and its date.
+
+**Depends on the API:** `membership-management` Part 1 and `auth-server` Part 1 (already merged to `main`).
+
+Work through it **stage by stage**, one reviewable commit per stage, on the **`feature/care-sharing`** branch. Each stage must lint (`pnpm lint`), type-check (`pnpm exec tsc --noEmit`) and work in light and dark, at 1440 / 1024 / 390, in English and Spanish, before the next one starts.
+
+- **Design (source of truth for look):** [Staff App canvas](https://claude.ai/artifact/PLs9gdHVcigkRSAWJrsKs1), page **"Care"**, row **"Sharing"**.
+- **Boards:**
+  - `CareLogEntry-Share`, `CareLogEntry-Share-Dialog`, `CareLogEntry-Share-Pending`, `CareLogEntry-Shared`, `CareLogEntry-Shared-Elder`, `CareLogEntry-Shared-Other`, `CareLogEntry-Shared-Phone-Dark-ES`
+  - `CareLog-Share`, `CareLog-Share-Planned`, `CareLog-Complete-Share`
+  - `ReportForm-Care-Share-Form`, `ReportForm-Care-Share-Queued`
+  - `CareCalendar-Entry-Shared`, `PersonTimeline-Care-Shared`
+  - `Notifications-CareShared`, `Notifications-CareShared-Phone-Dark-ES`
+  - `MyProfile-CareShare`
+
+## Progress (handoff log)
+
+| Stage | Status | Commit |
+| --- | --- | --- |
+| 1. API client, types, error mapping, and server actions | ⬜ | |
+| 2. Entry page: Share action, confirmation dialog, Shared card, Seen by, and `POST .../seen` | ⬜ | |
+| 3. Forms & marks: *Let the elders know* checkbox in 3 forms + *Shared with the elders* mark | ⬜ | |
+| 4. Notifications & My profile: `care-log.shared` row + `careLogShare` preference row | ⬜ | |
+| 5. Verification (`tsc`, `lint`, `build`) | ⬜ | |
+
+### Decisions and deviations
+
+- (Recorded during implementation.)
+
+## Token changes
+
+None. Uses existing semantic tokens (`--accent`, `--accent-soft`, `--surface`, `--line`, `--muted`, etc.).
+
+## The API
+
+- `GET /me`: `features.careLogSharing: boolean`
+- `POST /care-log/{id}/share` → 201 `CareLogShareSchema` (`{ sharedBy: { memberId, name }, sharedAt, recipientsPending, recipients: { memberId, name, seenAt }[] | null }`). Errors: 404 `sharing_disabled`, 403 `not_on_entry`, 409 `already_shared`, 409 `link_member`, 422 `not_done`.
+- `POST /care-log/{id}/seen` → 204.
+- `CareLogEntrySchema` gains `share: CareLogShareSchema | null` and `canShare: boolean`.
+- `POST /care-log`, `POST /care-log/{id}/complete`, and report care draft create/update accept `shareWithElders?: boolean`; `ReportCareDraftSchema` includes `shareWithElders: boolean`. Report submit can return 422 `sharing_disabled`.
+- `GET/PUT /me/notification-preferences`: key `careLogShare` in `email`, `available`, `push`, `availablePush`.
+- In-app notification template `care-log.shared` with `data: { actorName, kind, occurredOn, reason: "elder" }`, `path: "/care-log/{id}"`.

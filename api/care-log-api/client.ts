@@ -9,6 +9,7 @@ import type {
   CareLogEntry,
   CareLogListParams,
   CareLogPersonOption,
+  CareLogShare,
   CareLogUpdateInput,
   ReportCareDraft,
   ReportCareDraftInput,
@@ -207,5 +208,19 @@ export function listReportCareLog(
 export function deleteCareLogNote(id: number, noteId: number): Promise<void> {
   return request<void>(`/care-log/${id}/notes/${noteId}`, {
     method: "DELETE",
+  });
+}
+
+/** Share a done entry with the elders (`careLog: create`). 201 `CareLogShare`. */
+export function shareCareLogEntry(id: number): Promise<CareLogShare> {
+  return request<CareLogShare>(`/care-log/${id}/share`, {
+    method: "POST",
+  });
+}
+
+/** Mark a shared entry as seen by the caller (`careLog: view`). 204; no-op if not a recipient. */
+export function markCareLogEntrySeen(id: number): Promise<void> {
+  return request<void>(`/care-log/${id}/seen`, {
+    method: "POST",
   });
 }
