@@ -49,7 +49,7 @@ summary of what changed and anything that differs from the canvas in the progres
 | Spec review fixes: full-roles nav item needs `smallGroups: all` (leaders got a second Dashboard group), reason keys unique per group, `aria-controls` target always rendered | ✅ | `38bb52b` |
 | Browser check fix: `REASON_KINDS` moved out of the `"use client"` filters file (the page crashed: a client reference on the server) | ✅ | `b93d468` |
 | PR #125 bot review: care log writes also revalidate `/`, plural "See 1" / "Ver 1", the block guards `reasons[0]` | ✅ | `e722fe3` |
-| 5. Design review fixes (Part 1) | ⬜ | |
+| 5. Design review fixes (Part 1): the not-found tab title on `/dashboard/people`, the gold ring on native selects | ✅ | `210c441`, `d3d018e` |
 | **Part 2, branch `feature/insights` (new, from `main`), spec rules 22–32** | | |
 | 6. Handoff, Part 2 (this section) | ✅ | `56f02be` |
 | 7. API client and types for the two activity routes, `?weeks=` parsing | ✅ | `40c95b1` |
@@ -58,7 +58,7 @@ summary of what changed and anything that differs from the canvas in the progres
 | 10. Menu items (both Dashboard groups) | ✅ | `bf87302` |
 | Spec review fixes (Part 2): empty lists say so, a hidden filter never narrows, whole numbers formatted, chips keyed by id | ✅ | `adee3a2` |
 | PR #126 bot review: `Meter` is full width with a fixed height by default (in the totals' column it could collapse or stretch), `sizing="grow"` in rows; "1 vencida" singular; `rounded-control` instead of `rounded-[10px]` | ✅ | the commit "Address the PR #126 review" |
-| 11. Design review fixes (Part 2) | ⬜ | |
+| 11. Design review fixes (Part 2), branch `fix/insights-design-review`: solid segment tokens, the not-found tab title, the gold ring on native selects | ✅ | `795396c`, `210c441`, `d3d018e` |
 
 ### Browser checks (Part 2, Dec 4 2026)
 
@@ -398,7 +398,22 @@ as a prop), so it is not in `CLIENT_NAMESPACES`.
 
 ### Token changes (Part 2)
 
-None added. The boards' figure colors map onto the existing semantic tokens: filed `bg-success`, no meeting
+**Design review (Dec 5, 2026): three solid segment tokens added**, each with a `-foreground`, in
+`tokens/themes/{light,dark}.json` and `@theme inline`. They fill the reports bar's segments and the legend and
+planned-care swatches, and carry the segment's count as text at AA:
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| `success-solid` / `-foreground` | `success-800` `#1E6B45` / white (6.5:1) | new `success-solid-on-dark` `#3FAE7A` / navy-900 (5.7:1) |
+| `neutral-solid` / `-foreground` | `ink-faint` `#8D9AAB` / navy-900 (5.5:1) | new `neutral-solid-on-dark` `#5E7391` / white (4.8:1) |
+| `danger-solid` / `-foreground` | `danger-700` `#B42318` / white (6.6:1) | new `danger-solid-on-dark` `#E5655B` / navy-900 (4.8:1) |
+
+The dark values are the boards'. Light reuses brand colors close to the boards' (`#146C43`, `#7F92AB`) rather
+than adding two more. `neutral-solid` replaces `subtle` here, because `subtle` is decorative-only. **The
+ekklesiaio Design System and the canvases need a re-sync after this merges.** The text below is the Part 2
+state before the review.
+
+Before: none added. The boards' figure colors map onto the existing semantic tokens: filed `bg-success`, no meeting
 `bg-subtle`, not filed and past due `bg-danger`, tracks `bg-field-border`, meter fill and reached dots `bg-accent`
 (navy in light, gold in dark, as the board's `meter`), badges `StatusBadge`-style `*-soft` pairs. The two dark
 colors the boards use, `#3FAE7A` (filed) and `#E5655B` (not filed), are **not** covered: the app's dark
@@ -421,11 +436,42 @@ legend prints the same count. A solid segment token pair would settle it too.
 
 Run after implementation, against the boards listed above. Record findings in the progress log.
 
-- [ ] Every board matches in light and dark: layout, spacing, type, states.
-- [ ] 1440 / 1024 / 390: nothing clipped, nothing scrolls sideways; the chips scroll sideways inside their
-      own row on the phone.
-- [ ] No color, font, radius or shadow literals in the changed files, and no new `dark:` overrides.
-- [ ] Gold never carries text on a light ground; status shows a dot and a word.
-- [ ] Focus ring visible on every control; the *Checked on* toggle and chips are keyboard operable.
-- [ ] English and Spanish both fit; no hard-coded strings (`react/jsx-no-literals` is clean).
-- [ ] `pnpm lint`, `pnpm exec tsc --noEmit` and `pnpm build` pass.
+- [x] Every board matches in light and dark: layout, spacing, type, states. The segment colors now match (solid
+      tokens).
+- [x] 1440 / 1024 / 390: nothing clipped, nothing scrolls sideways; the chips scroll sideways inside their
+      own row on the phone. Checked in a same-origin iframe: the window would not resize.
+- [x] No color, font, radius or shadow literals in the changed files, and no new `dark:` overrides.
+- [x] Gold never carries text on a light ground; status shows a dot and a word.
+- [x] Focus ring visible on every control (native selects fixed in the review); chips operate with Enter and
+      Space. The *Checked on* toggle was not on the page during the review.
+- [x] English and Spanish both fit; no hard-coded strings (`react/jsx-no-literals` is clean).
+- [x] `pnpm lint`, `pnpm exec tsc --noEmit` and `pnpm build` pass.
+
+### Design review (Dec 5, 2026)
+
+Decisions:
+- **Dark-mode green and red:** add solid tokens to match the boards and lift the *No meeting* contrast (see *Token
+  changes (Part 2)*).
+- **A group with no expected reports:** keeps its real figures.
+- **A new person's "Last noted" line:** stays as is.
+- **The empty-list sentences:** accepted.
+- **The 404 tab title:** fixed. `lib/page-title.ts` returns "Page not found" / "No encontramos esta página"
+  when the page's own check refuses the role (`/dashboard/people`, `/dashboard/leaders`, `/dashboard/activity`).
+
+Checked as **admin**, with the widths in an iframe:
+- **No sideways scroll:** at 1440, 1024 and 390, light and dark, on `/dashboard/people` and `/dashboard/leaders`.
+- **Segment colors**, as measured:
+  - light: `rgb(30,107,69)` / white, `rgb(141,154,171)` / navy, `rgb(180,35,24)` / white;
+  - dark: `rgb(63,174,122)` / navy, `rgb(94,115,145)` / white, `rgb(229,101,91)` / navy;
+  - the legend swatches match.
+- **Refused page:** `/dashboard/activity` reads "No encontramos esta página - ekklesiaio" / "Page not found -
+  ekklesiaio". The pages the role may open keep their titles.
+- **Gold text:** only on navy.
+- **Selects:** the group selects showed only the browser outline. They now draw the gold ring (the global focus
+  rule covers `select`).
+
+Not checked:
+- the leader half of the title check;
+- the planned-care swatches (not on the admin's pages);
+- the *Checked on* toggle;
+- a real resized window.
