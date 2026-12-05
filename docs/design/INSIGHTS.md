@@ -56,7 +56,42 @@ summary of what changed and anything that differs from the canvas in the progres
 | 8. The shared figures and *Leader activity* `/dashboard/leaders` (+ church totals, group filter, number formats) | ✅ | `77c834b` |
 | 9. *My activity* `/dashboard/activity` (409 and no-group notices) | ✅ | `68b1486` |
 | 10. Menu items (both Dashboard groups) | ✅ | `bf87302` |
+| Spec review fixes (Part 2): empty lists say so, a hidden filter never narrows, whole numbers formatted, chips keyed by id | ✅ | `adee3a2` |
 | 11. Design review fixes (Part 2) | ⬜ | |
+
+### Browser checks (Part 2, Dec 4 2026)
+
+Local stack, `browser-verifier` in the signed-in Chrome as **admin**, Spanish and English, light, dark once.
+The window couldn't be resized (1755 px): 1024 and 390 were checked in a same-origin iframe.
+
+| # | Check | Result |
+| --- | --- | --- |
+| 1 | Sidebar: … People to check on · Leader activity · Prayer & follow-up …, no My activity, one Dashboard group | PASS |
+| 2 | Header en/es, group select, period links (8 active), date range | PASS |
+| 3 | Church totals: 43 of 52 reports, 48 of 53 reached, 3 cares, 1 overdue with the red badge | PASS |
+| 4 | Headings; groups by name; leaders by name | FAIL (API order, see below) |
+| 5 | Group card: role tags, badges, bar and legend, tiles, gold unanswered, dots, "—" | PASS |
+| 6 | Leader card: chips, tiles, red overdue only above 0, planned care | PASS |
+| 7 | Numbers: "0.7" / "100%" in en, "0,7" / "100 %" in es | PASS |
+| 8 | Red only on not filed, past due, overdue | PASS |
+| 9 | Group filter `?groupId=4`: only GP - #4 and its two leaders, totals 5 of 7, 6 of 6, 1, 1 | PASS |
+| 10 | Period links `?weeks=4` / `26` / none for 8, date range follows | PASS |
+| 11 | `?weeks=7`, `?weeks=abc` read as 8; `?groupId=999999` loads all groups | PASS |
+| 12 | `/dashboard/activity` is a 404 for a full role | PASS |
+| 16 | No sideways scroll at 1024 and 390 | PASS |
+| 17 | Tab reaches the select and the period links, focus ring visible | PASS |
+| 18 | No console errors, no failed requests | PASS |
+
+Check 4: leaders come back from the API in code-point order (`name.casefold()`), so "Álvaro" sorts last and
+"Fátima" after "Freddy". This page shows the API's order (rule 32), so the fix is in membership-management's
+sort key, not here.
+
+The first run hit a 404 on `/insights/leader-activity`: the local API process predated the merge. It was
+restarted and the run repeated.
+
+Not checked: the leader and deacon variants (checks 13–15: My activity, one Dashboard group, no Leader activity,
+`/dashboard/leaders` a 404), the unlinked and no-group notices, a real 1440 / 1024 / 390 window, dark mode at
+narrow widths, the overdue badge at 0.
 
 ### Browser checks (Part 1, Dec 4 2026)
 
