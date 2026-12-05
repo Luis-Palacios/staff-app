@@ -44,6 +44,9 @@
   --color-success-700: #1F8A55; /* Success icons and fills on light (--success). */
   --color-success-800: #1E6B45; /* Success text on success-50 (--success-soft-foreground). */
   --color-success-on-dark: #8EDDB4; /* Success text, icons and fills on navy (dark --success). */
+  --color-success-solid-on-dark: #3FAE7A; /* A solid green fill that carries navy-900 text on navy (5.7:1): chart segments (dark --success-solid). */
+  --color-danger-solid-on-dark: #E5655B; /* A solid red fill that carries navy-900 text on navy (4.8:1): chart segments (dark --danger-solid). */
+  --color-neutral-solid-on-dark: #5E7391; /* A solid gray fill that carries white text on navy (4.8:1): chart segments (dark --neutral-solid). */
   --color-danger-50: #FDECEA; /* Danger badge and hover fill on light (--danger-soft). */
   --color-danger-700: #B42318; /* Danger text, borders and field errors on light (--danger). */
   --color-navy-700: #1A3D69; /* surface-tertiary on dark */

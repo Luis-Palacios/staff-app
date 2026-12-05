@@ -69,6 +69,12 @@
   --color-heading: var(--heading);
   --color-eyebrow: var(--eyebrow);
   --color-subtle: var(--subtle);
+  --color-success-solid: var(--success-solid);
+  --color-success-solid-foreground: var(--success-solid-foreground);
+  --color-danger-solid: var(--danger-solid);
+  --color-danger-solid-foreground: var(--danger-solid-foreground);
+  --color-neutral-solid: var(--neutral-solid);
+  --color-neutral-solid-foreground: var(--neutral-solid-foreground);
   --color-focus-row: var(--focus-row);
   --color-rail: var(--rail);
   --color-rail-edge: var(--rail-edge);

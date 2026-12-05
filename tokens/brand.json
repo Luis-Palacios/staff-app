@@ -140,6 +140,21 @@
       "$value": "#8EDDB4",
       "$description": "Success text, icons and fills on navy (dark --success)."
     },
+    "success-solid-on-dark": {
+      "$type": "color",
+      "$value": "#3FAE7A",
+      "$description": "A solid green fill that carries navy-900 text on navy (5.7:1): chart segments (dark --success-solid)."
+    },
+    "danger-solid-on-dark": {
+      "$type": "color",
+      "$value": "#E5655B",
+      "$description": "A solid red fill that carries navy-900 text on navy (4.8:1): chart segments (dark --danger-solid)."
+    },
+    "neutral-solid-on-dark": {
+      "$type": "color",
+      "$value": "#5E7391",
+      "$description": "A solid gray fill that carries white text on navy (4.8:1): chart segments (dark --neutral-solid)."
+    },
     "danger-50": {
       "$type": "color",
       "$value": "#FDECEA",

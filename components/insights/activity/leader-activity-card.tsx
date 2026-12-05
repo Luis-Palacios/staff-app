@@ -39,21 +39,21 @@ export function LeaderActivityCard({
       count: plans.done,
       tone: "ok" as const,
       label: t("planDone"),
-      swatch: "bg-success",
+      swatch: "bg-success-solid",
     },
     {
       key: "cancelled",
       count: plans.cancelled,
       tone: "none" as const,
       label: t("planCancelled"),
-      swatch: "bg-subtle",
+      swatch: "bg-neutral-solid",
     },
     {
       key: "pastDue",
       count: plans.pastDue,
       tone: "bad" as const,
       label: t("planPastDue"),
-      swatch: "bg-danger",
+      swatch: "bg-danger-solid",
     },
   ];
 

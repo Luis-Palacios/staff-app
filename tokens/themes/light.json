@@ -150,6 +150,36 @@
     "$type": "color",
     "$value": "{color.danger-700}"
   },
+  "success-solid": {
+    "$type": "color",
+    "$value": "{color.success-800}",
+    "$description": "custom: a solid fill that carries text, chart segments (insights reports bar, planned care)"
+  },
+  "success-solid-foreground": {
+    "$type": "color",
+    "$value": "{color.white}",
+    "$description": "custom: text on success-solid (6.5:1)"
+  },
+  "danger-solid": {
+    "$type": "color",
+    "$value": "{color.danger-700}",
+    "$description": "custom: a solid fill that carries text, chart segments (not filed, past due)"
+  },
+  "danger-solid-foreground": {
+    "$type": "color",
+    "$value": "{color.white}",
+    "$description": "custom: text on danger-solid (6.6:1)"
+  },
+  "neutral-solid": {
+    "$type": "color",
+    "$value": "{color.ink-faint}",
+    "$description": "custom: the gray chart segment between success and danger (no meeting, cancelled); carries text, unlike subtle"
+  },
+  "neutral-solid-foreground": {
+    "$type": "color",
+    "$value": "{color.navy-900}",
+    "$description": "custom: text on neutral-solid (5.5:1)"
+  },
   "accent-soft": {
     "$type": "color",
     "$value": "{color.navy-100}"

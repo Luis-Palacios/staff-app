@@ -163,9 +163,9 @@ export function GroupActivityCard({
                   aria-hidden="true"
                   className={clsx(
                     "size-2.5 rounded-[3px]",
-                    part.tone === "ok" && "bg-success",
-                    part.tone === "none" && "bg-subtle",
-                    part.tone === "bad" && "bg-danger",
+                    part.tone === "ok" && "bg-success-solid",
+                    part.tone === "none" && "bg-neutral-solid",
+                    part.tone === "bad" && "bg-danger-solid",
                   )}
                 />
                 {part.text

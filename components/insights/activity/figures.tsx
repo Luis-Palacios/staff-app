@@ -14,11 +14,12 @@ type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
 export type SegmentTone = "ok" | "none" | "bad" | "track";
 
-// Filed, no meeting (the gray between), not filed. Existing semantic tokens, both modes.
+// Filed, no meeting (the gray between), not filed: the solid segment tokens, which carry their
+// count as text at AA in both modes.
 const SEGMENT_TONE: Record<SegmentTone, string> = {
-  ok: "bg-success text-success-foreground",
-  none: "bg-subtle text-heading",
-  bad: "bg-danger text-danger-foreground",
+  ok: "bg-success-solid text-success-solid-foreground",
+  none: "bg-neutral-solid text-neutral-solid-foreground",
+  bad: "bg-danger-solid text-danger-solid-foreground",
   track: "bg-field-border text-heading",
 };
 
