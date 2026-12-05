@@ -32,8 +32,20 @@ Work through it **stage by stage**, one reviewable commit per stage, on the **`f
 | 2. Entry page: Share action, confirmation dialog, Shared card, Seen by, and `POST .../seen` | ✅ | `741f8a1` |
 | 3. Forms & marks: *Let the elders know* checkbox in 3 forms + *Shared with the elders* mark | ✅ | `8d309b8` |
 | 4. Notifications & My profile: `care-log.shared` row + `careLogShare` preference row | ✅ | `48a8498` |
-| 5. Verification (`tsc`, `lint`, `build`) | ✅ | — |
-| Review fixes (Part 1): weekday in notification date, in-care share checkbox, `router.refresh()` on unseen open, share `not_done` copy | ✅ | the commit "fix(care-sharing): address review findings" |
+| 5. Verification (`tsc`, `lint`, `build`) | ✅ | `43548c5` |
+| Review fixes (Part 1): weekday in notification date, in-care share checkbox, `router.refresh()` on unseen open, share `not_done` copy | ✅ | `9839e6d` |
+
+### Browser checks
+
+Verified locally in Chrome (`http://localhost:3001`, `CARE_LOG_SHARE_NOTIFICATIONS_ENABLED=True` in `membership-management/.env`, signed in as Admin with `careLog: all`) — **PASS**, 0 console errors, 0 failed requests:
+
+- **Log care form checkbox** (`/care/calendar` @ 1440): *Let the elders know* unchecked by default on *It happened*, hidden on *It’s planned*; saving unchecked shows *"Care logged"*, saving checked shows *"Care logged · shared with the elders"*.
+- **Entry page** (`/care-log/14` @ 1440, 1024, 390, EN light + ES dark): *Share with the elders* button, confirmation dialog, toast *"Shared with the elders."*, card *"Shared with the elders by Lesbia Cruz Hernández (you) · Dec 5"* / *"Compartido con los ancianos por Lesbia Cruz Hernández (tú) · 5 dic"*, **Seen by** / **Not yet** (**Visto por** / **Aún no**) with resolved recipient (*Freddy Sequeira Reyes*) persisting on reload, no horizontal overflow.
+- **Timeline & Calendar marks** (`/guests/6/timeline`, `/care/calendar` @ 1440): small *Compartido con los ancianos* mark renders with no seen list and no brand violations.
+- **My profile** (`/users/me` @ 1440): *Cuidado compartido con los ancianos* row (Email + Push switches) toggles, persists on reload, and restores cleanly.
+- **Notifications** (`/notifications` & bell popover @ 1440): renders cleanly with no errors (sharer doesn't receive own share per rule 9).
+- **Report editor queued chip** (`/groups/reports/145/edit` @ 1440): *Avisar a los ancianos* checkbox in *Registrar cuidado* dialog; queued chip displays *"Llamada · vie 4 dic · se avisará a los ancianos"* (discarded without submitting).
+- **Not checked (single Admin session):** receiving `care-log.shared` / opening a shared entry as another elder to populate *Seen by*, and hiding the My profile row for a user without `careLog: all`.
 
 ### Decisions and deviations
 
