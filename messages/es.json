@@ -2471,6 +2471,21 @@
       "submitWithout": "Enviar sin él"
     },
     "sideLabel": "Registro de cuidado",
+    "share": {
+      "action": "Compartir con los ancianos",
+      "dialogTitle": "¿Compartir con los ancianos?",
+      "dialogBody": "Los ancianos recibirán una notificación con un enlace a este registro. Verán todo lo que dice.",
+      "confirm": "Compartir",
+      "sharedToast": "Compartido con los ancianos.",
+      "sharedByLine": "Compartido con los ancianos por {name} · {date}",
+      "telling": "Avisando a los ancianos…",
+      "seenBy": "Visto por",
+      "notYet": "Aún no",
+      "openedOn": "Lo abrió el {date}",
+      "noOneYet": "Nadie lo ha abierto todavía.",
+      "everyone": "Todos lo abrieron.",
+      "badge": "Compartido con los ancianos"
+    },
     "alsoAbout": "También sobre",
     "sourceAttendance": "Asistencia · {group}, {date}",
     "sourceSection": "{section} · {group}, {date}",

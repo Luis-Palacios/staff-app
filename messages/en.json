@@ -2471,6 +2471,21 @@
       "submitWithout": "Submit without it"
     },
     "sideLabel": "Care log",
+    "share": {
+      "action": "Share with the elders",
+      "dialogTitle": "Share with the elders?",
+      "dialogBody": "The elders will get a notification with a link to this entry. They’ll see everything it says.",
+      "confirm": "Share",
+      "sharedToast": "Shared with the elders.",
+      "sharedByLine": "Shared with the elders by {name} · {date}",
+      "telling": "Telling the elders…",
+      "seenBy": "Seen by",
+      "notYet": "Not yet",
+      "openedOn": "Opened {date}",
+      "noOneYet": "No one has opened it yet.",
+      "everyone": "Everyone has opened it.",
+      "badge": "Shared with the elders"
+    },
     "alsoAbout": "Also about",
     "sourceAttendance": "Attendance · {group}, {date}",
     "sourceSection": "{section} · {group}, {date}",

@@ -13,8 +13,11 @@ import { notFound } from "next/navigation";
 import { Fragment } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { CareLogSeenTracker } from "./_components/care-log-seen-tracker";
 import { CopyLinkButton } from "./_components/copy-link-button";
 import { DeleteEntryButton } from "./_components/delete-entry-button";
+import { ShareEntryButton } from "./_components/share-entry-button";
+import { SharedEldersCard } from "./_components/shared-elders-card";
 
 import { ApiError } from "@/api/api-client";
 import { getCareLogEntry } from "@/api/care-log-api/client";
@@ -201,6 +204,7 @@ export default async function CareLogEntryPage({
 
   return (
     <div className="flex max-w-[900px] flex-col gap-5">
+      {entry.share !== null && <CareLogSeenTracker entryId={entry.id} />}
       <StaffAppBreadcrumbs
         items={[
           { labelKey: "careCalendar", href: "/care/calendar" },
@@ -253,6 +257,9 @@ export default async function CareLogEntryPage({
         </div>
         <div className="flex w-full flex-wrap gap-2.5 md:w-auto">
           <CopyLinkButton className="max-md:flex-1" entryId={entry.id} />
+          {entry.canShare && (
+            <ShareEntryButton className="max-md:flex-1" entryId={entry.id} />
+          )}
           {canAddToCalendar(entry) && (
             <AddToCalendar
               className="h-11! max-md:flex-1"
@@ -305,6 +312,14 @@ export default async function CareLogEntryPage({
             variant="primary"
           />
         </div>
+      )}
+
+      {entry.share !== null && (
+        <SharedEldersCard
+          locale={typedLocale}
+          myMemberId={myMemberId}
+          share={entry.share}
+        />
       )}
 
       <section className={card({ className: "flex flex-col" })}>
