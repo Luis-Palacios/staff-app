@@ -11,6 +11,7 @@ import {
   ChatBubbleOvalLeftEllipsisIcon,
   ClockIcon,
   DocumentCheckIcon,
+  PaperAirplaneIcon,
 } from "@heroicons/react/24/outline";
 import clsx from "clsx";
 import NextLink from "next/link";
@@ -32,6 +33,10 @@ const KINDS: Record<
   reminder: {
     icon: ClockIcon,
     tile: "bg-warning-soft text-warning-soft-foreground",
+  },
+  careShared: {
+    icon: PaperAirplaneIcon,
+    tile: "bg-accent-soft text-accent-soft-foreground",
   },
 };
 

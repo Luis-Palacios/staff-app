@@ -8,7 +8,8 @@ export type NotificationKind =
   | "conversation"
   | "submitted"
   | "noMeeting"
-  | "reminder";
+  | "reminder"
+  | "careShared";
 
 export interface NotificationView {
   id: number;

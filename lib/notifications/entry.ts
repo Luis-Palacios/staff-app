@@ -57,6 +57,15 @@ const SECTIONS = {
   followUp: "sectionFollowUp",
 } as const;
 
+const CARE_KINDS = {
+  call: "careKindCall",
+  message: "careKindMessage",
+  meeting: "careKindMeeting",
+  visit: "careKindVisit",
+  heard: "careKindHeard",
+  note: "careKindNote",
+} as const;
+
 function conversation(
   entry: Notification,
   t: Translator,
@@ -183,6 +192,28 @@ function reminder(
   };
 }
 
+function careShared(
+  entry: Notification,
+  t: Translator,
+  locale: Locale,
+): Text | null {
+  const { data } = entry;
+  const actor = text(data.actorName);
+  const occurredOn = isoDate(data.occurredOn);
+  const kind = typeof data.kind === "string" ? data.kind : "";
+
+  if (!actor || !occurredOn || !Object.hasOwn(CARE_KINDS, kind)) return null;
+
+  return {
+    kind: "careShared",
+    title: t("careSharedTitle", { actor }),
+    secondary: t("careSharedSecondary", {
+      kind: t(CARE_KINDS[kind as keyof typeof CARE_KINDS]),
+      date: formatCalendarShortDate(occurredOn, locale),
+    }),
+  };
+}
+
 function textFor(
   entry: Notification,
   t: Translator,
@@ -196,6 +227,8 @@ function textFor(
       return submitted(entry, t, locale);
     case "report.reminder":
       return reminder(entry, t, locale);
+    case "care-log.shared":
+      return careShared(entry, t, locale);
     default:
       // A template this build doesn't know (a newer API): leave the entry out.
       return null;
@@ -238,6 +271,7 @@ export async function toNotificationViews(
     submitted: t("kindSubmitted"),
     noMeeting: t("kindNoMeeting"),
     reminder: t("kindReminder"),
+    careShared: t("kindCareShared"),
   };
   const views: NotificationView[] = [];
 

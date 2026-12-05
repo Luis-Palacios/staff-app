@@ -64,8 +64,11 @@ export async function MyNotifications({
   const canSeeConversations = canSeeConversationsInbox(permissions);
   const canReceiveReminders =
     leadsGroup && can(permissions, REPORT_REMINDER_CHECK);
+  const canReceiveCareShare = can(permissions, { careLog: ["all"] });
 
-  if (!canSeeConversations && !canReceiveReminders) return null;
+  if (!canSeeConversations && !canReceiveReminders && !canReceiveCareShare) {
+    return null;
+  }
 
   const watcher = canSeeConversations && canWatchGroups(permissions);
   // Both start at once; the list is only read when a watch-related kind of email is on.
@@ -91,8 +94,13 @@ export async function MyNotifications({
     preferences.value,
     "reportReminder",
   );
+  const careShare = cells(
+    canReceiveCareShare,
+    preferences.value,
+    "careLogShare",
+  );
 
-  if (!conversations && !submitted && !reminders) return null;
+  if (!conversations && !submitted && !reminders && !careShare) return null;
 
   // The Watched groups list belongs to conversations and submitted reports (rule 14): with neither
   // switch shown, a card that holds only *Weekly report reminders* leaves it out.
@@ -103,6 +111,7 @@ export async function MyNotifications({
 
   return (
     <NotificationsCard
+      careShare={careShare}
       conversations={conversations}
       inApp={inApp}
       pushPublicKey={pushPublicKey}
