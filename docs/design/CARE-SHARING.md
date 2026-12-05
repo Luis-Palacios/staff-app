@@ -28,15 +28,15 @@ Work through it **stage by stage**, one reviewable commit per stage, on the **`f
 
 | Stage | Status | Commit |
 | --- | --- | --- |
-| 1. API client, types, error mapping, and server actions | ⬜ | |
-| 2. Entry page: Share action, confirmation dialog, Shared card, Seen by, and `POST .../seen` | ⬜ | |
-| 3. Forms & marks: *Let the elders know* checkbox in 3 forms + *Shared with the elders* mark | ⬜ | |
-| 4. Notifications & My profile: `care-log.shared` row + `careLogShare` preference row | ⬜ | |
-| 5. Verification (`tsc`, `lint`, `build`) | ⬜ | |
+| 1. API client, types, error mapping, and server actions | ✅ | `3a1f54c` |
+| 2. Entry page: Share action, confirmation dialog, Shared card, Seen by, and `POST .../seen` | ✅ | `741f8a1` |
+| 3. Forms & marks: *Let the elders know* checkbox in 3 forms + *Shared with the elders* mark | ✅ | `8d309b8` |
+| 4. Notifications & My profile: `care-log.shared` row + `careLogShare` preference row | ✅ | `48a8498` |
+| 5. Verification (`tsc`, `lint`, `build`) | ✅ | — |
 
 ### Decisions and deviations
 
-- (Recorded during implementation.)
+- None. Reused existing `ConfirmDialog`, `SettingSwitch`, `GridRow`, `useFeatures()`, and `notifyNotificationsChanged()` patterns.
 
 ## Token changes
 
