@@ -45,7 +45,10 @@ Verified locally in Chrome (`http://localhost:3001`, `CARE_LOG_SHARE_NOTIFICATIO
 - **My profile** (`/users/me` @ 1440): *Cuidado compartido con los ancianos* row (Email + Push switches) toggles, persists on reload, and restores cleanly.
 - **Notifications** (`/notifications` & bell popover @ 1440): renders cleanly with no errors (sharer doesn't receive own share per rule 9).
 - **Report editor queued chip** (`/groups/reports/145/edit` @ 1440): *Avisar a los ancianos* checkbox in *Registrar cuidado* dialog; queued chip displays *"Llamada · vie 4 dic · se avisará a los ancianos"* (discarded without submitting).
-- **Not checked (single Admin session):** receiving `care-log.shared` / opening a shared entry as another elder to populate *Seen by*, and hiding the My profile row for a user without `careLog: all`.
+- **Other-elder check** (`luisz54+reyes@hotmail.com` / Freddy Sequeira Reyes @ 1440 & 390, EN & ES):
+  - `/notifications` & bell popover: unread `care-log.shared` row with gold unread dot and paper-airplane icon — EN *"Lesbia Cruz Hernández shared with the elders"* / *"Call · Sat, Dec 5"*, ES *"Lesbia Cruz Hernández compartió con los ancianos"* / *"Llamada · sáb 5 dic"*.
+  - Opening `/notifications/open/2` → `/care-log/14` immediately updated *Seen by* without manual reload: **Seen by** → *"Freddy Sequeira Reyes (you)"* / *"Opened Dec 5"*, **Not yet** → *"Everyone has opened it."* (ES: **Visto por** → *"Freddy Sequeira Reyes (tú)"* / *"Lo abrió el 5 dic"*, **Aún no** → *"Todos lo abrieron."*), persisted on reload, no horizontal overflow at narrow width, and marked the notification read.
+- **Not checked:** hiding the My profile row for a user without `careLog: all`.
 
 ### Decisions and deviations
 
