@@ -386,11 +386,15 @@ export function ReportCareChips({
               />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-semibold">
-                  {t("fromReport.chip", { title, when })}
+                  {!planned && draft.shareWithElders
+                    ? t("fromReport.chipWithShare", { title, when })
+                    : t("fromReport.chip", { title, when })}
                 </span>
                 {variant === "card" && (
                   <span className="text-[13px] font-normal text-muted">
-                    {t("fromReport.chipSuffix")}
+                    {!planned && draft.shareWithElders
+                      ? t("fromReport.chipSuffixShare")
+                      : t("fromReport.chipSuffix")}
                   </span>
                 )}
               </span>

@@ -7,6 +7,7 @@ import {
   ArrowRightIcon,
   CalendarDaysIcon,
   LockClosedIcon,
+  PaperAirplaneIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import { Button, Modal } from "@heroui/react";
@@ -275,6 +276,16 @@ function PanelBody({
                 {visibility}
               </span>
             )
+          )}
+          {entry.share !== null && (
+            <span className="inline-flex items-center gap-1 font-semibold text-muted">
+              <PaperAirplaneIcon
+                aria-hidden="true"
+                className="size-3 shrink-0"
+                strokeWidth={1.8}
+              />
+              {t("share.badge")}
+            </span>
           )}
           {entry.source && <SourceLine source={entry.source} />}
           <NextLink

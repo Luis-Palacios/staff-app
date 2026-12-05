@@ -67,11 +67,12 @@ export function LogCareDialog({
   if (!open) return null;
 
   function saved(what: CareLogSaved, entry?: CareLogEntry) {
+    const shared = Boolean(entry?.share);
     const message = {
-      logged: t("toastLogged"),
+      logged: shared ? t("toastLoggedShared") : t("toastLogged"),
       planned: t("toastPlanned"),
       updated: t("toastUpdated"),
-      completed: t("toastCompleted"),
+      completed: shared ? t("toastCompletedShared") : t("toastCompleted"),
       cancelled: t("toastCancelled"),
     }[what];
 

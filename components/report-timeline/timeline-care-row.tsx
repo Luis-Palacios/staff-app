@@ -2,7 +2,7 @@ import type { CareLogEntry, CareLogSourceRef } from "@/api/care-log-api/types";
 import type { PersonTimeline } from "@/api/small-groups-api/types";
 import type { Locale } from "@/lib/locale-shared";
 
-import { LockClosedIcon } from "@heroicons/react/24/outline";
+import { LockClosedIcon, PaperAirplaneIcon } from "@heroicons/react/24/outline";
 import clsx from "clsx";
 import NextLink from "next/link";
 import { Fragment } from "react";
@@ -256,6 +256,16 @@ export function TimelineCareRow({
                     : t("visibleLeaders", { name: firstNameOf(person.name) })}
                 </span>
               )
+            )}
+            {entry.share !== null && (
+              <span className="inline-flex items-center gap-1 font-semibold text-muted">
+                <PaperAirplaneIcon
+                  aria-hidden="true"
+                  className="size-3 shrink-0"
+                  strokeWidth={1.8}
+                />
+                {t("share.badge")}
+              </span>
             )}
             {entry.source && <SourceLine source={entry.source} />}
           </span>

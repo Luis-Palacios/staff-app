@@ -59,6 +59,7 @@ import {
   updateReportCareDraftAction,
 } from "@/app/(app)/_actions/care-log-actions";
 import { addDays } from "@/lib/care-format";
+import { useFeatures } from "@/lib/contexts/user-context";
 import { formatCalendarShortWeekdayDate } from "@/lib/format-date";
 import { isPlannableKind } from "@/lib/care-log-format";
 import { normalizeText } from "@/lib/normalize-text";
@@ -491,6 +492,10 @@ function FormBody({
   const [visibility, setVisibility] = useState<CareLogVisibility>(
     seed?.visibility ?? "leaders",
   );
+  const { careLogSharing } = useFeatures();
+  const [shareWithElders, setShareWithElders] = useState(
+    queue?.draft?.shareWithElders ?? false,
+  );
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -516,6 +521,7 @@ function FormBody({
       ? PLANNABLE.includes(kind)
       : !complete && entry?.status === "planned";
   const planned = canPlan && when === "planned";
+  const showShare = careLogSharing && !planned && !inCare && !editing;
   // A plan keeps the date it has even after it has passed (the API lets an existing plan stay in
   // the past); only a new date has to be today or later.
   const minPlanDate =
@@ -706,9 +712,10 @@ function FormBody({
         const result = await completeCareLogAction(entry.id, {
           text: text.trim(),
           occurredOn: date,
+          ...(showShare && shareWithElders ? { shareWithElders: true } : {}),
         });
 
-        if (result.ok) onSaved("completed");
+        if (result.ok) onSaved("completed", result.value);
         else handleFailure(result.code, result.message);
 
         return;
@@ -756,6 +763,7 @@ function FormBody({
         const input = {
           ...body,
           status: planned ? "planned" : "done",
+          shareWithElders: showShare ? shareWithElders : false,
         } as const;
         const queued = queue.draft
           ? await updateReportCareDraftAction(
@@ -784,6 +792,7 @@ function FormBody({
         source: source?.input ?? null,
         ...(care ? { careCaseId: care.id } : {}),
         ...(asksCheckIn && nextCheckIn ? { nextCheckInOn: nextCheckIn } : {}),
+        ...(showShare && shareWithElders ? { shareWithElders: true } : {}),
       });
 
       if (result.ok) onSaved(planned ? "planned" : "logged", result.value);
@@ -1553,6 +1562,40 @@ function FormBody({
                     })
                   : t("seenByLeadersMany")}
           </p>
+        )}
+
+        {showShare && (
+          <div
+            className={clsx(
+              "relative flex items-start gap-3 rounded-xl border-[1.5px] px-3.5 py-3",
+              shareWithElders
+                ? "border-accent bg-surface-secondary"
+                : "border-border bg-surface",
+            )}
+          >
+            <input
+              aria-describedby="cl-elders-hint"
+              checked={shareWithElders}
+              className="mt-0.5 size-[18px] shrink-0 accent-accent"
+              id="cl-elders"
+              type="checkbox"
+              onChange={(event) => setShareWithElders(event.target.checked)}
+            />
+            <span className="flex flex-col gap-0.5">
+              <label
+                className="cursor-pointer text-[15px] font-semibold text-heading after:absolute after:inset-0 after:content-['']"
+                htmlFor="cl-elders"
+              >
+                {t("share.letEldersKnow")}
+              </label>
+              <span
+                className="text-[13.5px] leading-[1.45] text-muted"
+                id="cl-elders-hint"
+              >
+                {queue ? t("share.draftHint") : t("share.formHint")}
+              </span>
+            </span>
+          </div>
         )}
       </div>
 
