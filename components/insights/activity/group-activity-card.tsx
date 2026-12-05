@@ -233,6 +233,7 @@ export function GroupActivityCard({
               thick
               label={t("within2Aria", { value: withinText ?? noValue })}
               part={within ?? 0}
+              sizing="grow"
               whole={1}
             />
             <span className="min-w-[52px] shrink-0 text-right text-lg font-semibold tabular-nums text-heading">
@@ -259,6 +260,7 @@ export function GroupActivityCard({
                   b: peopleReached.roster,
                 })}
                 part={peopleReached.reached}
+                sizing="grow"
                 whole={peopleReached.roster}
               />
             )}

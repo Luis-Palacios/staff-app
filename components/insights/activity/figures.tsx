@@ -69,17 +69,22 @@ export function Meter({
   whole,
   label,
   thick = false,
+  sizing = "full",
 }: {
   part: number;
   whole: number;
   label: string;
   thick?: boolean;
+  /** How it sizes along its parent: full width by default (in a column it keeps its height); a meter
+   * in a row passes `flex-1` to share the row with its number. */
+  sizing?: "full" | "grow";
 }) {
   return (
     <div
       aria-label={label}
       className={clsx(
-        "min-w-0 flex-1 overflow-hidden rounded-full bg-field-border",
+        "min-w-0 overflow-hidden rounded-full bg-field-border",
+        sizing === "grow" ? "flex-1" : "w-full shrink-0",
         thick ? "h-2.5" : "h-2",
       )}
       role="img"

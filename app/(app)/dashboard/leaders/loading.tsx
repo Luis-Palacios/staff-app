@@ -10,7 +10,7 @@ export default function Loading() {
         <Skeleton className="h-4 w-[560px] max-w-full rounded" />
       </div>
       <div className="mb-6 flex flex-wrap gap-3">
-        <Skeleton className="h-11 w-60 rounded-[10px]" />
+        <Skeleton className="h-11 w-60 rounded-control" />
         <Skeleton className="h-11 w-80 max-w-full rounded-full" />
       </div>
       <div className="mb-6 grid grid-cols-2 gap-3.5 lg:grid-cols-4">

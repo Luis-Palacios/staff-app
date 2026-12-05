@@ -918,7 +918,7 @@
     "careTookPart": "Registro de cuidado · con participación",
     "comments": "Comentarios en conversaciones",
     "caresOwned": "Acompañamientos a cargo",
-    "overdue": "{count, number} vencidas",
+    "overdue": "{count, plural, one {# vencida} other {# vencidas}}",
     "planned": "Cuidado programado",
     "planDone": "Hechos",
     "planCancelled": "Cancelados",

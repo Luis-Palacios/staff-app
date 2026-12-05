@@ -57,6 +57,7 @@ summary of what changed and anything that differs from the canvas in the progres
 | 9. *My activity* `/dashboard/activity` (409 and no-group notices) | ✅ | `68b1486` |
 | 10. Menu items (both Dashboard groups) | ✅ | `bf87302` |
 | Spec review fixes (Part 2): empty lists say so, a hidden filter never narrows, whole numbers formatted, chips keyed by id | ✅ | `adee3a2` |
+| PR #126 bot review: `Meter` is full width with a fixed height by default (in the totals' column it could collapse or stretch), `sizing="grow"` in rows; "1 vencida" singular; `rounded-control` instead of `rounded-[10px]` | ✅ | the commit "Address the PR #126 review" |
 | 11. Design review fixes (Part 2) | ⬜ | |
 
 ### Browser checks (Part 2, Dec 4 2026)
@@ -405,6 +406,10 @@ colors the boards use, `#3FAE7A` (filed) and `#E5655B` (not filed), are **not** 
 `success` is `#1F8A55` where the board draws `#146C43`. The page uses the existing tokens (green and red still sit
 apart with the gray between, and counts are printed); if the design review wants the board's exact solids, a
 `success-solid` / `danger-solid` pair in `tokens/themes/{light,dark}.json` is the change.
+
+For the design review (PR #126 bot note): the *No meeting* segment prints its count in `--heading` on `--subtle`.
+In dark mode that pair is 4.47:1, just under AA's 4.5:1 for 13 px text, and `--subtle` is meant as decorative. The
+legend prints the same count. A solid segment token pair would settle it too.
 
 ## Not in this spec
 

@@ -55,7 +55,7 @@ export function ActivityGroupFilter({
       <span className="relative inline-flex flex-1">
         <select
           className={clsx(
-            "h-11 w-full min-w-[220px] appearance-none rounded-[10px] border bg-surface pl-3 pr-9 text-sm font-medium text-heading",
+            "h-11 w-full min-w-[220px] appearance-none rounded-control border bg-surface pl-3 pr-9 text-sm font-medium text-heading",
             groupId === null ? "border-field-border" : "border-accent",
           )}
           value={groupId ?? ""}
