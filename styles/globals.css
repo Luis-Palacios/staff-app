@@ -13,12 +13,13 @@
 
 @layer base {
   /*
-   * Gold focus halo for non-HeroUI elements (plain links and buttons). HeroUI
+   * Gold focus halo for non-HeroUI elements (plain links, buttons and native
+   * selects, which otherwise show only the browser's thin outline). HeroUI
    * components (marked with data-slot) draw their own ring from --focus, and
    * matching every element also hit focused containers like an open menu,
    * where the popover clipped the halo into a stray gold line.
    */
-  :where(a, button:not([data-slot]), summary):focus-visible {
+  :where(a, button:not([data-slot]), select:not([data-slot]), summary):focus-visible {
     outline: none;
     box-shadow: var(--shadow-focus);
   }
