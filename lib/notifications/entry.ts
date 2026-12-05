@@ -209,7 +209,7 @@ function careShared(
     title: t("careSharedTitle", { actor }),
     secondary: t("careSharedSecondary", {
       kind: t(CARE_KINDS[kind as keyof typeof CARE_KINDS]),
-      date: formatCalendarShortDate(occurredOn, locale),
+      date: formatCalendarRowDate(occurredOn, locale),
     }),
   };
 }

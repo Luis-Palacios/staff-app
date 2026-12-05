@@ -202,9 +202,22 @@ export default async function CareLogEntryPage({
   const labelClass =
     "pt-[3px] text-[12.5px] font-semibold uppercase tracking-[0.06em] text-muted";
 
+  const needsSeenRefresh = Boolean(
+    myMemberId !== null &&
+      entry.share?.recipients?.some(
+        (recipient) =>
+          recipient.memberId === myMemberId && recipient.seenAt === null,
+      ),
+  );
+
   return (
     <div className="flex max-w-[900px] flex-col gap-5">
-      {entry.share !== null && <CareLogSeenTracker entryId={entry.id} />}
+      {entry.share !== null && (
+        <CareLogSeenTracker
+          entryId={entry.id}
+          needsRefresh={needsSeenRefresh}
+        />
+      )}
       <StaffAppBreadcrumbs
         items={[
           { labelKey: "careCalendar", href: "/care/calendar" },

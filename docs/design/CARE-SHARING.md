@@ -33,6 +33,7 @@ Work through it **stage by stage**, one reviewable commit per stage, on the **`f
 | 3. Forms & marks: *Let the elders know* checkbox in 3 forms + *Shared with the elders* mark | ✅ | `8d309b8` |
 | 4. Notifications & My profile: `care-log.shared` row + `careLogShare` preference row | ✅ | `48a8498` |
 | 5. Verification (`tsc`, `lint`, `build`) | ✅ | — |
+| Review fixes (Part 1): weekday in notification date, in-care share checkbox, `router.refresh()` on unseen open, share `not_done` copy | ✅ | the commit "fix(care-sharing): address review findings" |
 
 ### Decisions and deviations
 

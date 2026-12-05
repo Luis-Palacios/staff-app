@@ -49,6 +49,7 @@ export type CareLogFailureCode =
   | "forbidden"
   | "notFound"
   | "noteGone"
+  | "share_not_done"
   | "generic";
 
 export type CareLogResult<T> =
@@ -147,14 +148,16 @@ type ShareFailureCode =
   | "sharing_disabled"
   | "not_on_entry"
   | "already_shared"
-  | "link_member";
+  | "link_member"
+  | "share_not_done";
 
 function isShareCode(code: CareLogFailureCode): code is ShareFailureCode {
   return (
     code === "sharing_disabled" ||
     code === "not_on_entry" ||
     code === "already_shared" ||
-    code === "link_member"
+    code === "link_member" ||
+    code === "share_not_done"
   );
 }
 
@@ -263,7 +266,11 @@ export async function createCareLogAction(
     return failure("care_update");
   }
 
-  return runEntryWrite(() => createCareLogEntry(input));
+  const result = await runEntryWrite(() => createCareLogEntry(input));
+
+  return !result.ok && input.shareWithElders && result.code === "not_done"
+    ? failure("share_not_done")
+    : result;
 }
 
 export async function updateCareLogAction(
@@ -287,7 +294,11 @@ export async function completeCareLogAction(
   id: number,
   input: CareLogCompleteInput,
 ): Promise<CareLogResult<CareLogEntry>> {
-  return runEntryWrite(() => completeCareLogEntry(id, input));
+  const result = await runEntryWrite(() => completeCareLogEntry(id, input));
+
+  return !result.ok && input.shareWithElders && result.code === "not_done"
+    ? failure("share_not_done")
+    : result;
 }
 
 export async function cancelCareLogAction(
@@ -381,6 +392,8 @@ export async function shareCareLogEntryAction(
 
   if (result.ok) {
     revalidatePath(`/care-log/${id}`);
+  } else if (result.code === "not_done") {
+    return failure("share_not_done");
   }
 
   return result;

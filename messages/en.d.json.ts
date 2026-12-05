@@ -2435,6 +2435,7 @@ declare const messages: {
       "not_on_entry": "Only the author or someone who took part can share this entry.",
       "already_shared": "This entry was already shared with the elders.",
       "link_member": "Link your account to a member to share this entry.",
+      "share_not_done": "Only done entries can be shared with the elders.",
       "generic": "Something went wrong. Try again."
     },
     "titles": {

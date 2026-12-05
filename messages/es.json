@@ -2432,6 +2432,7 @@
       "not_on_entry": "Solo quien escribió el registro o quien participó puede compartirlo.",
       "already_shared": "Este registro ya se compartió con los ancianos.",
       "link_member": "Vincula tu cuenta a un miembro para compartir este registro.",
+      "share_not_done": "Solo se pueden compartir con los ancianos los registros ya realizados.",
       "generic": "Algo salió mal. Inténtalo de nuevo."
     },
     "titles": {
