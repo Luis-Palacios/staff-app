@@ -1247,9 +1247,9 @@
       "heard_from": "“Who told us” is missing or too long",
       "meeting_mode": "the meeting’s place is missing",
       "participants": "the people who took part aren’t valid",
-      "sharing_disabled": "sharing with the elders is turned off",
       "other": "it needs a change"
     },
+    "reportSharingDisabled": "Sharing with the elders is turned off. Reopen and save any queued care entries that were set to share, then submit.",
     "sharingDisabled": "Sharing with the elders isn’t enabled.",
     "alreadyShared": "This entry was already shared with the elders.",
     "notOnEntry": "Only the author or someone who took part can share this entry.",
@@ -2460,6 +2460,7 @@
       "chipSuffix": "Saved when you submit",
       "chipSuffixShare": "Saved when you submit · elders will be told",
       "chipAria": "Change: {title}, {when}",
+      "chipAriaShare": "Change: {title}, {when} · elders will be told",
       "column": "Note and care",
       "source": "Attendance in this report · {group}, {date}",
       "dateHint": "The meeting date. Change it if it happened another day.",

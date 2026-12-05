@@ -8,19 +8,12 @@ import {
 } from "@heroicons/react/24/outline";
 import { getTranslations } from "next-intl/server";
 
+import { PendingSharePoller } from "./pending-share-poller";
+
+import { InitialsAvatar, initialsOf } from "@/components/initials-avatar";
 import { card } from "@/components/primitives";
 import { churchDateOf } from "@/lib/church-time";
 import { formatCalendarShortDate } from "@/lib/format-date";
-
-function initialsOf(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .map((word) => word[0] ?? "")
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
 
 /**
  * The *Shared with the elders* card on `/care-log/[id]` (care-sharing rule 12).
@@ -83,17 +76,20 @@ export async function SharedEldersCard({
       </div>
 
       {showPending && (
-        <p
-          className="flex items-center gap-2 border-t border-separator pt-3.5 text-[14.5px] text-muted"
-          role="status"
-        >
-          <ArrowPathIcon
-            aria-hidden="true"
-            className="size-4 shrink-0"
-            strokeWidth={1.8}
-          />
-          {t("telling")}
-        </p>
+        <>
+          <PendingSharePoller />
+          <p
+            className="flex items-center gap-2 border-t border-separator pt-3.5 text-[14.5px] text-muted"
+            role="status"
+          >
+            <ArrowPathIcon
+              aria-hidden="true"
+              className="size-4 shrink-0"
+              strokeWidth={1.8}
+            />
+            {t("telling")}
+          </p>
+        </>
       )}
 
       {showLists && (
@@ -112,12 +108,10 @@ export async function SharedEldersCard({
                     key={recipient.memberId}
                     className="flex items-center gap-2.5"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-accent-soft text-[11.5px] font-bold text-accent-soft-foreground"
-                    >
-                      {initialsOf(recipient.name)}
-                    </span>
+                    <InitialsAvatar
+                      className="size-[30px]! text-[11.5px]!"
+                      name={recipient.name}
+                    />
                     <span className="flex min-w-0 flex-1 flex-col gap-px">
                       <span className="text-[14.5px] font-semibold text-heading">
                         {you(recipient)}

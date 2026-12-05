@@ -216,6 +216,7 @@ export default async function CareLogEntryPage({
         <CareLogSeenTracker
           entryId={entry.id}
           needsRefresh={needsSeenRefresh}
+          recipientsPending={entry.share.recipientsPending}
         />
       )}
       <StaffAppBreadcrumbs

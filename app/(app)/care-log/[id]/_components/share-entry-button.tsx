@@ -34,6 +34,12 @@ export function ShareEntryButton({
         router.refresh();
       } else {
         showToast(result.message, "danger");
+        if (
+          result.code === "already_shared" ||
+          result.code === "sharing_disabled"
+        ) {
+          router.refresh();
+        }
       }
     });
   }

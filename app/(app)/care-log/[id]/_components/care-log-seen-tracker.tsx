@@ -14,22 +14,24 @@ import { notifyNotificationsChanged } from "@/lib/notifications/use-unread-count
 export function CareLogSeenTracker({
   entryId,
   needsRefresh,
+  recipientsPending,
 }: {
   entryId: number;
   needsRefresh: boolean;
+  recipientsPending: boolean;
 }) {
   const router = useRouter();
   const sentForId = useRef<number | null>(null);
 
   useEffect(() => {
-    if (sentForId.current === entryId) return;
+    if (recipientsPending || sentForId.current === entryId) return;
     sentForId.current = entryId;
 
     void markCareLogEntrySeenAction(entryId).then(() => {
       notifyNotificationsChanged();
       if (needsRefresh) router.refresh();
     });
-  }, [entryId, needsRefresh, router]);
+  }, [entryId, needsRefresh, recipientsPending, router]);
 
   return null;
 }

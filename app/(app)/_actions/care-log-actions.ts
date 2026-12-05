@@ -394,6 +394,8 @@ export async function shareCareLogEntryAction(
     revalidatePath(`/care-log/${id}`);
   } else if (result.code === "not_done") {
     return failure("share_not_done");
+  } else if (result.code === "notFound") {
+    return failure("noteGone");
   }
 
   return result;

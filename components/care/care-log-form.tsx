@@ -59,7 +59,7 @@ import {
   updateReportCareDraftAction,
 } from "@/app/(app)/_actions/care-log-actions";
 import { addDays } from "@/lib/care-format";
-import { useFeatures } from "@/lib/contexts/user-context";
+import { useFeatures, useViewerMemberId } from "@/lib/contexts/user-context";
 import { formatCalendarShortWeekdayDate } from "@/lib/format-date";
 import { isPlannableKind } from "@/lib/care-log-format";
 import { normalizeText } from "@/lib/normalize-text";
@@ -493,6 +493,7 @@ function FormBody({
     seed?.visibility ?? "leaders",
   );
   const { careLogSharing } = useFeatures();
+  const viewerMemberId = useViewerMemberId();
   const [shareWithElders, setShareWithElders] = useState(
     queue?.draft?.shareWithElders ?? false,
   );
@@ -521,7 +522,8 @@ function FormBody({
       ? PLANNABLE.includes(kind)
       : !complete && entry?.status === "planned";
   const planned = canPlan && when === "planned";
-  const showShare = careLogSharing && !planned && !editing;
+  const showShare =
+    careLogSharing && viewerMemberId !== null && !planned && !editing;
   // A plan keeps the date it has even after it has passed (the API lets an existing plan stay in
   // the past); only a new date has to be today or later.
   const minPlanDate =

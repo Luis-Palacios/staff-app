@@ -1247,9 +1247,9 @@
       "heard_from": "«Quién nos contó» falta o es demasiado largo",
       "meeting_mode": "falta el lugar de la reunión",
       "participants": "las personas que participaron no son válidas",
-      "sharing_disabled": "avisar a los ancianos está desactivado",
       "other": "necesita un cambio"
     },
+    "reportSharingDisabled": "Compartir con los ancianos está desactivado. Vuelve a abrir y guardar los registros de cuidado en espera que estaban marcados para compartir y luego envía el reporte.",
     "sharingDisabled": "Compartir con los ancianos no está activado.",
     "alreadyShared": "Este registro ya se compartió con los ancianos.",
     "notOnEntry": "Solo quien escribió el registro o quien participó puede compartirlo.",
@@ -2460,6 +2460,7 @@
       "chipSuffix": "Se guarda al enviar",
       "chipSuffixShare": "Se guarda al enviar · se avisará a los ancianos",
       "chipAria": "Cambiar: {title}, {when}",
+      "chipAriaShare": "Cambiar: {title}, {when} · se avisará a los ancianos",
       "column": "Nota y cuidado",
       "source": "Asistencia de este reporte · {group}, {date}",
       "dateHint": "La fecha de la reunión. Cámbiala si pasó otro día.",

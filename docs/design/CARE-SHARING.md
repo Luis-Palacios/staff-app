@@ -34,6 +34,7 @@ Work through it **stage by stage**, one reviewable commit per stage, on the **`f
 | 4. Notifications & My profile: `care-log.shared` row + `careLogShare` preference row | ✅ | `48a8498` |
 | 5. Verification (`tsc`, `lint`, `build`) | ✅ | `43548c5` |
 | Review fixes (Part 1): weekday in notification date, in-care share checkbox, `router.refresh()` on unseen open, share `not_done` copy | ✅ | `9839e6d` |
+| PR #130 review fixes (Part 1): gate report chip share text & `showShare` on `careLogSharing` + linked member, `reportSharingDisabled` submit error, `chipAriaShare`, pending share polling + deferred seen mark, refresh on `already_shared`/`sharing_disabled`, 404 → `noteGone`, `InitialsAvatar` reuse, drop unused `careDraftReasons.sharing_disabled` | ✅ | the commit "fix(care-sharing): address PR #130 review findings" |
 
 ### Browser checks
 

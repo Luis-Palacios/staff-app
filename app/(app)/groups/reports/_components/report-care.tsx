@@ -31,6 +31,7 @@ import {
   formatCalendarRowDate,
 } from "@/lib/format-date";
 import { formatCareTime, isPlannableKind } from "@/lib/care-log-format";
+import { useFeatures } from "@/lib/contexts/user-context";
 
 /** A row's person and name: what the form is about. */
 type RowPerson = Pick<Person, "type" | "id"> & { name: string };
@@ -326,6 +327,7 @@ export function ReportCareChips({
 }) {
   const care = useReportCare();
   const drafts = useRowDrafts(person);
+  const { careLogSharing } = useFeatures();
   const t = useTranslations("CareLog");
   const locale = useLocale() as Locale;
 
@@ -352,6 +354,8 @@ export function ReportCareChips({
         const refused =
           care.blocked?.draftId === draft.id ? care.blocked.message : null;
 
+        const willShare = !planned && careLogSharing && draft.shareWithElders;
+
         return (
           <li
             key={draft.id}
@@ -362,7 +366,11 @@ export function ReportCareChips({
               aria-describedby={
                 refused ? `care-draft-${draft.id}-why` : undefined
               }
-              aria-label={t("fromReport.chipAria", { title, when })}
+              aria-label={
+                willShare
+                  ? t("fromReport.chipAriaShare", { title, when })
+                  : t("fromReport.chipAria", { title, when })
+              }
               className={clsx(
                 "flex w-full items-center gap-2.5 border text-left outline-none focus-visible:shadow-[var(--shadow-focus)]",
                 variant === "card"
@@ -386,13 +394,13 @@ export function ReportCareChips({
               />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-semibold">
-                  {!planned && draft.shareWithElders
+                  {willShare
                     ? t("fromReport.chipWithShare", { title, when })
                     : t("fromReport.chip", { title, when })}
                 </span>
                 {variant === "card" && (
                   <span className="text-[13px] font-normal text-muted">
-                    {!planned && draft.shareWithElders
+                    {willShare
                       ? t("fromReport.chipSuffixShare")
                       : t("fromReport.chipSuffix")}
                   </span>

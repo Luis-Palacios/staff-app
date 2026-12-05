@@ -159,12 +159,18 @@ async function toFailure(
   const conflict = getReportConflict(error);
   const draftStartedBy = getDraftStarter(error);
   const careDraft = getCareDraftFailure(error);
+  const isSharingDisabled =
+    error instanceof ApiError &&
+    error.status === 422 &&
+    (error.body as { code?: unknown } | null)?.code === "sharing_disabled";
 
   return {
     ok: false,
     message: careDraft
       ? await careDraftMessage(careDraft)
-      : await getApiErrorMessage(error, { date: meetingDate }),
+      : isSharingDisabled
+        ? (await getTranslations("ApiErrors"))("reportSharingDisabled")
+        : await getApiErrorMessage(error, { date: meetingDate }),
     ...(careDraft && {
       careDraft: {
         draftId: careDraft.draftId,
