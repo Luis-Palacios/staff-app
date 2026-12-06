@@ -281,7 +281,7 @@ export function GroupMembersCard({
             )}
           </div>
         )}
-        {reordering && (
+        {reordering && !isClosed && (
           <div className="hidden flex-wrap gap-2.5 sm:flex">
             <Button
               className="font-semibold text-heading"
@@ -312,7 +312,7 @@ export function GroupMembersCard({
       {reordering && !isClosed ? (
         <>
           <p
-            className="flex items-start gap-2.5 text-sm leading-relaxed text-body-secondary"
+            className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground"
             id="reorder-hint"
           >
             <ArrowsUpDownIcon
