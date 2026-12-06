@@ -11,6 +11,7 @@ import { StaffAppPageHeader } from "@/components/staff-app-page-header";
 import { getEnv } from "@/lib/env/server";
 import { getPermissions } from "@/lib/auth/get-permissions";
 import {
+  can,
   canSeeConversationsInbox,
   getSmallGroupAccess,
 } from "@/lib/auth/permissions";
@@ -45,7 +46,9 @@ export default async function ConversationsPage({
   const requestedTab = first(params.tab);
   const tab = TABS.find((candidate) => candidate === requestedTab) ?? "reply";
   const requestedGroup = Number(first(params.group));
-  const groups = await listSmallGroups();
+  const groups = can(permissions, { smallGroups: ["view"] })
+    ? await listSmallGroups()
+    : [];
   // A group that isn't in the list (a stale link) is no filter, so the select never goes blank.
   const groupId = groups.some(({ id }) => id === requestedGroup)
     ? requestedGroup

@@ -554,7 +554,8 @@
     "placeholderNewSection": "Escribe una pregunta o nota sobre {about}…",
     "viewFullReport": "Ver el reporte completo",
     "sectionStartAria": "Iniciar una conversación sobre {about}",
-    "sectionRowAria": "Conversación sobre {about}: {count, plural, one {# comentario} other {# comentarios}}, {state}"
+    "sectionRowAria": "Conversación sobre {about}: {count, plural, one {# comentario} other {# comentarios}}, {state}",
+    "careLog": "Registro de cuidado"
   },
   "ReportForm": {
     "newTitle": "Nuevo reporte",

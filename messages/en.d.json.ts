@@ -557,7 +557,8 @@ declare const messages: {
     "placeholderNewSection": "Write a question or note about {about}…",
     "viewFullReport": "View full report",
     "sectionStartAria": "Start a conversation about {about}",
-    "sectionRowAria": "Conversation about {about}: {count, plural, one {# comment} other {# comments}}, {state}"
+    "sectionRowAria": "Conversation about {about}: {count, plural, one {# comment} other {# comments}}, {state}",
+    "careLog": "Care log"
   },
   "ReportForm": {
     "newTitle": "New report",

@@ -9,6 +9,7 @@ import {
   canSeeConversationsInbox,
   getSmallGroupAccess,
 } from "@/lib/auth/permissions";
+import { inboxItemKey } from "@/lib/conversation-format";
 import { getEnv } from "@/lib/env/server";
 import { type Settled, settle } from "@/lib/settle";
 
@@ -81,7 +82,7 @@ export async function WaitingForReplyCard({
       </header>
       <ul className="divide-y divide-separator border-t border-separator">
         {items.map((item) => (
-          <li key={item.id}>
+          <li key={inboxItemKey(item)}>
             <ConversationRow
               compact
               guests={item.group?.audience === "guests"}

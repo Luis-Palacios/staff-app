@@ -208,8 +208,11 @@ export const REPORT_REMINDER_CHECK = {
 export function canSeeConversationsInbox(
   permissions: Permissions | null | undefined,
 ): boolean {
-  return canSeeConversations(
-    permissions,
-    getSmallGroupAccess(permissions) === "scoped",
+  return (
+    can(permissions, { careLog: ["view"] }) ||
+    canSeeConversations(
+      permissions,
+      getSmallGroupAccess(permissions) === "scoped",
+    )
   );
 }

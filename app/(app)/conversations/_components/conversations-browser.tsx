@@ -25,6 +25,7 @@ import { EmptyState } from "@/components/empty-state";
 import { DoubleCheckIcon } from "@/components/icons";
 import { StatusTabs } from "@/components/status-tabs";
 import { showToast } from "@/components/toast-host";
+import { inboxItemKey } from "@/lib/conversation-format";
 import { notifyNotificationsChanged } from "@/lib/notifications/use-unread-count";
 import {
   DEFAULT_RESOLVED_PERIOD,
@@ -176,7 +177,7 @@ function ConversationList({
         })}
       >
         {items.map((item) => (
-          <li key={item.id}>
+          <li key={inboxItemKey(item)}>
             <ConversationRow
               guests={item.group?.audience === "guests"}
               item={item}

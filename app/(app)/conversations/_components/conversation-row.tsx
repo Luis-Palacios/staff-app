@@ -11,10 +11,12 @@ import {
   formatActivity,
 } from "@/lib/conversation-format";
 import { formatCalendarShortWeekdayDate } from "@/lib/format-date";
+import { CareKindIcon } from "@/components/care/care-kind-icon";
 import { GuestsBadge } from "@/components/guests-badge";
 import { initialsOf } from "@/components/initials-avatar";
 import { ReportSectionTile } from "@/components/report-section-tile";
 import { StatusBadge } from "@/components/status-badge";
+import { formatList } from "@/lib/format-list";
 
 // One conversation in the inbox (and, compact, in the dashboard block). A single link to the report
 // with the person's panel open. No hooks of its own, so a server page and the client "Show more"
@@ -33,14 +35,24 @@ export function ConversationRow({
   compact?: boolean;
 }) {
   const t = useTranslations("Conversations");
+  const tCareLog = useTranslations("CareLog");
   const locale = useLocale();
+  const typedLocale = locale as Locale;
   const resolved = item.status === "resolved";
-  const { lastComment, anchor } = item;
+  const { lastComment, anchor, careLogEntry } = item;
   // A section thread shows the section's title where a person's name goes (rule 17).
-  const name =
-    anchor.type === "section"
+  // A care thread shows "{Kind} · {date}" (care-sharing rule 23).
+  const name = careLogEntry
+    ? `${tCareLog(`kinds.${careLogEntry.kind}`)} · ${formatCalendarShortWeekdayDate(careLogEntry.occurredOn, typedLocale)}`
+    : anchor.type === "section"
       ? t("sectionTitle", { section: anchor.key })
       : (item.person?.name ?? "");
+  const carePeople = careLogEntry
+    ? formatList(
+        careLogEntry.people.map((p) => p.name),
+        typedLocale,
+      )
+    : "";
   const unreadDot = item.unread && (
     <span className="absolute -right-0.5 -top-0.5 size-[11px] rounded-full border-2 border-surface bg-gold-500" />
   );
@@ -63,7 +75,19 @@ export function ConversationRow({
       )}
       href={conversationHref(item)}
     >
-      {anchor.type === "section" ? (
+      {careLogEntry ? (
+        <span
+          aria-hidden="true"
+          className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-foreground"
+        >
+          <CareKindIcon
+            className="size-5"
+            kind={careLogEntry.kind}
+            strokeWidth={1.7}
+          />
+          {unreadDot}
+        </span>
+      ) : anchor.type === "section" ? (
         <span aria-hidden="true" className="relative shrink-0">
           <ReportSectionTile
             className="size-10 rounded-xl"
@@ -95,25 +119,40 @@ export function ConversationRow({
             <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
           )}
         </span>
-        {item.group && item.report && (
+        {careLogEntry ? (
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
-            <span>
-              {item.group.name}
-              {" · "}
-              {t("reportFor", {
-                date: formatCalendarShortWeekdayDate(
-                  item.report.meetingDate,
-                  locale as Locale,
-                ),
-              })}
-            </span>
-            {guests && <GuestsBadge />}
-            {item.group.closed && (
-              <StatusBadge tone="neutral" variant="ring-dot">
-                {t("closed")}
-              </StatusBadge>
+            {carePeople && (
+              <>
+                <span className="font-semibold text-heading underline decoration-gold-500 underline-offset-[3px]">
+                  {carePeople}
+                </span>
+                <span aria-hidden="true">·</span>
+              </>
             )}
+            <span>{t("careLog")}</span>
           </span>
+        ) : (
+          item.group &&
+          item.report && (
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
+              <span>
+                {item.group.name}
+                {" · "}
+                {t("reportFor", {
+                  date: formatCalendarShortWeekdayDate(
+                    item.report.meetingDate,
+                    typedLocale,
+                  ),
+                })}
+              </span>
+              {guests && <GuestsBadge />}
+              {item.group.closed && (
+                <StatusBadge tone="neutral" variant="ring-dot">
+                  {t("closed")}
+                </StatusBadge>
+              )}
+            </span>
+          )
         )}
         <span
           className={clsx(
