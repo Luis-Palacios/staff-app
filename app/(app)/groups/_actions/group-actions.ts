@@ -3,6 +3,7 @@
 import type { MemberOption, SmallGroupRole } from "@/api/members-api/types";
 import type {
   GroupAudience,
+  RosterPersonRef,
   SmallGroupInput,
 } from "@/api/small-groups-api/types";
 import type {
@@ -23,6 +24,7 @@ import {
   getSmallGroup,
   removeSmallGroupMember,
   setSmallGroupLeader,
+  setSmallGroupRosterOrder,
   updateSmallGroup,
 } from "@/api/small-groups-api/client";
 import {
@@ -50,6 +52,10 @@ export type GroupActionError = "alreadyInGroup" | "hasLeader" | "closed";
 export type GroupActionResult =
   | { ok: true }
   | { ok: false; error?: GroupActionError; message?: string };
+
+export type ReorderGroupMembersResult =
+  | { ok: true }
+  | { ok: false; error?: "closed" | "rosterChanged"; message?: string };
 
 async function toFormFailure(error: unknown): Promise<GroupFormFailure> {
   return { ok: false, formError: await getApiErrorMessage(error) };
@@ -330,6 +336,37 @@ export async function closeGroupAction(
   revalidatePath("/groups");
   revalidatePath(`/groups/${groupId}`);
   revalidatePath("/members", "layout");
+
+  return { ok: true };
+}
+
+export async function reorderGroupMembersAction(
+  groupId: string,
+  people: RosterPersonRef[],
+): Promise<ReorderGroupMembersResult> {
+  const forbidden = await forbiddenUnless({ smallGroups: ["update"] });
+
+  if (forbidden) {
+    return { ok: false, message: await getApiErrorMessage(forbidden) };
+  }
+
+  try {
+    await setSmallGroupRosterOrder(groupId, people);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) {
+      revalidatePath(`/groups/${groupId}`);
+      const code = (error.body as { code?: unknown } | null)?.code;
+
+      return {
+        ok: false,
+        error: code === "roster_changed" ? "rosterChanged" : "closed",
+      };
+    }
+
+    return { ok: false, message: await getApiErrorMessage(error) };
+  }
+
+  revalidatePath(`/groups/${groupId}`);
 
   return { ok: true };
 }

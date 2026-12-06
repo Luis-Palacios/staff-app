@@ -14,6 +14,7 @@ import type {
   TimelineEntry,
   ReportSummaryGroup,
   ReportWeek,
+  RosterPersonRef,
   SmallGroupClosed,
   SmallGroupDetail,
   SmallGroupInput,
@@ -80,6 +81,21 @@ export function closeSmallGroup(id: string): Promise<SmallGroupClosed> {
     getEnv().APPLICATIONS_MEMBERSHIP_API_URL,
     groupPath(id, "/close"),
     { method: "POST" },
+  );
+}
+
+/**
+ * Sets the custom roster order for all active people in the group.
+ * 409 closed (`This small group is closed.`) or `roster_changed` (active people changed).
+ */
+export function setSmallGroupRosterOrder(
+  groupId: string,
+  people: RosterPersonRef[],
+): Promise<SmallGroupDetail> {
+  return authenticatedFetch<SmallGroupDetail>(
+    getEnv().APPLICATIONS_MEMBERSHIP_API_URL,
+    groupPath(groupId, "/roster-order"),
+    { method: "PUT", body: { people } },
   );
 }
 
