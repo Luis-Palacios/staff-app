@@ -24,6 +24,19 @@ Work through it **stage by stage**, one reviewable commit per stage, on the **`f
 | 1. Dependencies, API types, client, server action & error handling | ✅ | `78f5e89` |
 | 2. i18n copy & preserve API order in members/guests cards | ✅ | `5fb656e` |
 | 3. Reorder mode UI (dnd-kit, keyboard/button controls, guest groups, responsive & a11y) | ✅ | `2d689b8` |
+| Review fixes (guard header actions on `!isClosed`, `text-foreground`) | ✅ | `915d39f` |
+
+### Browser checks (Dec 6, 2026 — Chrome DevTools, local stack)
+
+Verified against `http://localhost:3001` (`auth-server :5000`, `membership-management :8000`, `staff-app :3001` on `feature/group-member-order`, signed in as Elder):
+
+- **Active regular group (`/groups/1`, EN, Light, 1440px):** `PASS` — **Order** button in header; hint `"Drag people into the order you fill your reports in."`, header **Cancel**/**Done**, sortable drag handles, **Move {name} up**/**Move {name} down** with edge buttons disabled; **Cancel** reverts order without saving.
+- **Save & persistence (`/groups/1` & `/groups/reports/new?groupId=1`, EN, Light, 1440px):** `PASS` — **Done** shows `"Order saved."`, persists across reload, and matches attendance roster order in the new report form.
+- **Tablet layout (`/groups/1`, EN, Light, 1024px):** `PASS` — header buttons and all rows fit cleanly, zero horizontal overflow.
+- **Phone layout (`/groups/1`, ES, Dark, 390px):** `PASS` — **Ordenar**, hint `"Arrastra a las personas en el orden en que llenas tus reportes."`, `"Subir a {name}"` / `"Bajar a {name}"`, **Cancelar**/**Listo** in sticky bottom bar, zero horizontal overflow, toast `"Orden guardado."`.
+- **Guest group (`/groups/7`, ES, Dark, 390px & 1440px):** `PASS` — separate **Invitados** / **Líderes y miembros** cards out of reorder mode; **Ordenar** hides **Invitados** and unifies all 8 people with **Invitado** badges; interleaved member/guest order persisted across reload.
+- **Console errors / failed requests:** None.
+- **Not checked (`SKIPPED`):** Closed group (0 closed groups in local DB); viewer without `smallGroups: update` (only signed-in Elder account tested).
 
 ### Decisions and deviations
 
@@ -80,11 +93,11 @@ None. Uses existing semantic tokens (`--surface`, `--surface-secondary`, `--bord
 
 ## Design review checklist
 
-- [ ] Every board matches in light and dark: layout, spacing, type, states.
-- [ ] 1440 / 1024 / 390: nothing clipped, nothing scrolls sideways.
-- [ ] No color, font, radius or shadow literals in the changed files, and no new `dark:` overrides a token could replace.
-- [ ] Token changes (if any) are in `tokens/`, `pnpm tokens --check` passes.
-- [ ] Gold never carries text on a light ground; status shows a dot and a word.
-- [ ] Focus ring visible on every control; keyboard order and focus make sense.
-- [ ] English and Spanish both fit; no hard-coded strings (`react/jsx-no-literals` is clean).
-- [ ] `pnpm lint`, `pnpm exec tsc --noEmit`, and `pnpm build` pass.
+- [x] Every board matches in light and dark: layout, spacing, type, states.
+- [x] 1440 / 1024 / 390: nothing clipped, nothing scrolls sideways.
+- [x] No color, font, radius or shadow literals in the changed files, and no new `dark:` overrides a token could replace.
+- [x] Token changes (if any) are in `tokens/`, `pnpm tokens --check` passes.
+- [x] Gold never carries text on a light ground; status shows a dot and a word.
+- [x] Focus ring visible on every control; keyboard order and focus make sense.
+- [x] English and Spanish both fit; no hard-coded strings (`react/jsx-no-literals` is clean).
+- [x] `pnpm lint`, `pnpm exec tsc --noEmit`, and `pnpm build` pass.
