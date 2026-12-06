@@ -64,10 +64,20 @@ export interface SmallGroupDetail {
   /** The two counts are never added together. */
   memberCount: number;
   guestCount: number;
-  /** Active participants: members, then (guest groups) guests. */
+  /** Active participants in the group's roster order (members and, for guest groups, guests). */
   members: SmallGroupMember[];
   /** Unsent drafts, for the close dialog; only set for callers who may close the group. */
   draftCount?: number | null;
+}
+
+/** Identifies one active person in `PUT /small-groups/{id}/roster-order`. */
+export interface RosterPersonRef {
+  type: "member" | "guest";
+  id: number;
+}
+
+export interface SmallGroupRosterOrderInput {
+  people: RosterPersonRef[];
 }
 
 /** What closing a group returns: the group, and how many drafts went with it (auto-save rule 19). */

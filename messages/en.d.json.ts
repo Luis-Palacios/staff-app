@@ -179,6 +179,22 @@ declare const messages: {
     "leaderHint": "{leader} leads this group. Choosing Leader makes them a co-leader.",
     "cancel": "Cancel",
     "submit": "Add to group",
+    "order": "Order",
+    "done": "Done",
+    "cancelOrder": "Cancel",
+    "reorderHint": "Drag people into the order you fill your reports in.",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "dragHandle": "Reorder {name}",
+    "guestBadge": "Guest",
+    "dnd": {
+      "instructions": "To pick up a person, press the space bar. While dragging, use the arrow keys to move them. Press space again to drop them in the new position, or Escape to cancel.",
+      "pickedUp": "Picked up {name}.",
+      "over": "{name} moved to position {position} of {total}.",
+      "dropped": "Dropped {name} at position {position} of {total}.",
+      "cancelled": "Reordering {name} was cancelled.",
+      "moved": "{name} moved to position {position} of {total}."
+    },
     "swap": {
       "title": "Make {name} the leader?",
       "body": "{current} leads this group now. They'll become a co-leader and {name} will lead from today. Both changes stay in their history.",
@@ -193,12 +209,14 @@ declare const messages: {
       "added": "{name} added",
       "roleChanged": "Role changed",
       "leaderSet": "{name} is now the leader",
-      "removed": "{name} removed from the group"
+      "removed": "{name} removed from the group",
+      "orderSaved": "Order saved."
     },
     "errors": {
       "closed": "This group is closed, so it can't be changed.",
       "hasLeader": "This group already has a leader. Refresh the page and try again.",
       "alreadyInGroup": "{name} is already in this group.",
+      "rosterChanged": "Someone joined or left this group while you were ordering. Here's the current list.",
       "generic": "Something went wrong. Try again."
     },
     "onlyActive": "Only active members are listed."
