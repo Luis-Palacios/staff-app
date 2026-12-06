@@ -214,6 +214,31 @@ function careShared(
   };
 }
 
+function careConversation(
+  entry: Notification,
+  t: Translator,
+  locale: Locale,
+): Text | null {
+  const { data } = entry;
+  const actor = text(data.actorName);
+  const occurredOn = isoDate(data.occurredOn);
+  const kind = typeof data.kind === "string" ? data.kind : "";
+
+  if (!actor || !occurredOn || !Object.hasOwn(CARE_KINDS, kind)) return null;
+
+  return {
+    kind: "conversation",
+    title:
+      entry.template === "care-log-conversation.new"
+        ? t("careConversationNew", { actor })
+        : t("careConversationReply", { actor }),
+    secondary: t("careSharedSecondary", {
+      kind: t(CARE_KINDS[kind as keyof typeof CARE_KINDS]),
+      date: formatCalendarRowDate(occurredOn, locale),
+    }),
+  };
+}
+
 function textFor(
   entry: Notification,
   t: Translator,
@@ -229,6 +254,9 @@ function textFor(
       return reminder(entry, t, locale);
     case "care-log.shared":
       return careShared(entry, t, locale);
+    case "care-log-conversation.new":
+    case "care-log-conversation.reply":
+      return careConversation(entry, t, locale);
     default:
       // A template this build doesn't know (a newer API): leave the entry out.
       return null;

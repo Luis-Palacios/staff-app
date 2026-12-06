@@ -65,8 +65,14 @@ export async function MyNotifications({
   const canReceiveReminders =
     leadsGroup && can(permissions, REPORT_REMINDER_CHECK);
   const canReceiveCareShare = can(permissions, { careLog: ["all"] });
+  const canReceiveCareConversation = can(permissions, { careLog: ["view"] });
 
-  if (!canSeeConversations && !canReceiveReminders && !canReceiveCareShare) {
+  if (
+    !canSeeConversations &&
+    !canReceiveReminders &&
+    !canReceiveCareShare &&
+    !canReceiveCareConversation
+  ) {
     return null;
   }
 
@@ -99,8 +105,21 @@ export async function MyNotifications({
     preferences.value,
     "careLogShare",
   );
+  const careConversation = cells(
+    canReceiveCareConversation,
+    preferences.value,
+    "careLogConversation",
+  );
 
-  if (!conversations && !submitted && !reminders && !careShare) return null;
+  if (
+    !conversations &&
+    !submitted &&
+    !reminders &&
+    !careShare &&
+    !careConversation
+  ) {
+    return null;
+  }
 
   // The Watched groups list belongs to conversations and submitted reports (rule 14): with neither
   // switch shown, a card that holds only *Weekly report reminders* leaves it out.
@@ -111,6 +130,7 @@ export async function MyNotifications({
 
   return (
     <NotificationsCard
+      careConversation={careConversation}
       careShare={careShare}
       conversations={conversations}
       inApp={inApp}

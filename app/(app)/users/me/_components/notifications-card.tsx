@@ -8,6 +8,8 @@ import { useTranslations } from "next-intl";
 import { PushDeviceRow } from "./push-device-row";
 
 import {
+  setCareLogConversationEmails,
+  setCareLogConversationPush,
   setCareLogShareEmails,
   setCareLogSharePush,
   setConversationEmails,
@@ -174,6 +176,7 @@ export function NotificationsCard({
   submitted,
   reminders,
   careShare,
+  careConversation,
   watchedGroups,
   inApp,
   pushPublicKey,
@@ -187,6 +190,8 @@ export function NotificationsCard({
   reminders?: KindChoice;
   /** `undefined`: hidden (no `careLog: all`, or the kind is off at the server). */
   careShare?: KindChoice;
+  /** `undefined`: hidden (no `careLog: view`, or the kind is off at the server). */
+  careConversation?: KindChoice;
   /** `undefined`: not a watcher; `null`: the list failed to load. */
   watchedGroups?: WatchedGroup[] | null;
   /** In-app notifications are on at the server (the bell's `unread-count.enabled`). */
@@ -237,8 +242,24 @@ export function NotificationsCard({
     setCareLogSharePush,
     failed,
   );
+  const careConversationEmail = useSavedToggle(
+    careConversation?.email ?? false,
+    setCareLogConversationEmails,
+    failed,
+  );
+  const careConversationPush = useSavedToggle(
+    careConversation?.push ?? false,
+    setCareLogConversationPush,
+    failed,
+  );
 
-  const kinds = [conversations, submitted, reminders, careShare];
+  const kinds = [
+    conversations,
+    submitted,
+    reminders,
+    careShare,
+    careConversation,
+  ];
   const showPush = kinds.some((kind) => kind?.push !== undefined);
   const showEmail = kinds.some((kind) => kind?.email !== undefined);
   const channelsOn =
@@ -306,6 +327,16 @@ export function NotificationsCard({
             onChange={careShareEmail.toggle}
           />
         )}
+        {!showPush && careConversation?.email !== undefined && (
+          <SettingSwitch
+            description={t("careConversationEmailsHint")}
+            error={careConversationEmail.error}
+            isSelected={careConversationEmail.isSelected}
+            label={t("careConversationEmails")}
+            pending={careConversationEmail.pending}
+            onChange={careConversationEmail.toggle}
+          />
+        )}
       </div>
       {showPush && pushPublicKey && <PushDeviceRow publicKey={pushPublicKey} />}
       {showPush && (
@@ -368,6 +399,18 @@ export function NotificationsCard({
               hint={t("careShareHint")}
               label={t("careShareEmails")}
               push={careSharePush}
+              showEmail={showEmail}
+              showPush={showPush}
+            />
+          )}
+          {careConversation && (
+            <GridRow
+              choice={careConversation}
+              columns={columns}
+              email={careConversationEmail}
+              hint={t("careConversationHint")}
+              label={t("careConversationEmails")}
+              push={careConversationPush}
               showEmail={showEmail}
               showPush={showPush}
             />

@@ -1389,6 +1389,8 @@ declare const messages: {
     "reminderEmailsHint": "Get a weekly reminder to submit your small group’s report if it hasn’t been submitted yet.",
     "careShareEmails": "Care shared with the elders",
     "careShareEmailsHint": "Get an email when a leader or another elder shares a care log entry with the elders.",
+    "careConversationEmails": "Care conversations",
+    "careConversationEmailsHint": "Get an email when someone comments on a care log entry you’re on, or one you commented in.",
     "watchedGroupsTitle": "Watched groups",
     "watchedGroupsHint": "You get emails about leaders’ comments and submitted reports in the groups you watch. Unwatching doesn’t stop emails for conversations you’ve commented in.",
     "watchedGroupsHintInApp": "You get notifications (and emails, if they’re on) about leaders’ comments and submitted reports in the groups you watch. Unwatching doesn’t affect conversations you’ve commented in, or notifications you already have.",
@@ -1409,6 +1411,7 @@ declare const messages: {
     "submittedHint": "When a report is submitted in a group you watch.",
     "reminderHint": "A weekly reminder to submit your small group’s report if it hasn’t been submitted yet.",
     "careShareHint": "When a leader or another elder shares a care log entry with the elders.",
+    "careConversationHint": "When someone comments on a care log entry you’re on, or one you commented in.",
     "pushHelp": "What you choose under Push applies to every device where you’ve turned on notifications, not just this one.",
     "deviceTitle": "This device",
     "deviceTurnOn": "Turn on notifications on this device",
@@ -1465,6 +1468,8 @@ declare const messages: {
     "careKindNote": "Note",
     "careSharedTitle": "{actor} shared with the elders",
     "careSharedSecondary": "{kind} · {date}",
+    "careConversationNew": "{actor} started a conversation on a care log entry",
+    "careConversationReply": "{actor} replied on a care log entry",
     "reminderSecondary": "Week of {weekStart}"
   },
   "InviteStaffLink": {

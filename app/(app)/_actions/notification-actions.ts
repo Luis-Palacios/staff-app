@@ -228,3 +228,45 @@ export async function setCareLogSharePush(
     return toFailure(error);
   }
 }
+
+/** My profile's "Care conversations" email switch (`careLog: view`). */
+export async function setCareLogConversationEmails(
+  enabled: boolean,
+): Promise<ToggleResult> {
+  const denied = await forbiddenUnless({ careLog: ["view"] });
+
+  if (denied) return toFailure(denied);
+
+  try {
+    const preferences = await updateNotificationPreferences({
+      email: { careLogConversation: enabled },
+    });
+
+    revalidatePath("/users/me");
+
+    return { ok: true, value: preferences.email.careLogConversation };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+/** My profile's "Care conversations" push switch (`careLog: view`). */
+export async function setCareLogConversationPush(
+  enabled: boolean,
+): Promise<ToggleResult> {
+  const denied = await forbiddenUnless({ careLog: ["view"] });
+
+  if (denied) return toFailure(denied);
+
+  try {
+    const preferences = await updateNotificationPreferences({
+      push: { careLogConversation: enabled },
+    });
+
+    revalidatePath("/users/me");
+
+    return { ok: true, value: preferences.push.careLogConversation };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
