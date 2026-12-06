@@ -6,6 +6,7 @@ import type { Locale } from "@/lib/locale-shared";
 import {
   ArrowRightIcon,
   CalendarDaysIcon,
+  ChatBubbleLeftIcon,
   LockClosedIcon,
   PaperAirplaneIcon,
   XMarkIcon,
@@ -286,6 +287,21 @@ function PanelBody({
               />
               {t("share.badge")}
             </span>
+          )}
+          {entry.conversation && entry.conversation.commentCount > 0 && (
+            <NextLink
+              className="inline-flex items-center gap-1 font-semibold text-foreground underline decoration-separator underline-offset-[3px] hover:decoration-foreground"
+              href={`/care-log/${entry.id}#conversation`}
+            >
+              <ChatBubbleLeftIcon
+                aria-hidden="true"
+                className="size-3 shrink-0"
+                strokeWidth={1.8}
+              />
+              {t("conversation.commentCount", {
+                count: entry.conversation.commentCount,
+              })}
+            </NextLink>
           )}
           {entry.source && <SourceLine source={entry.source} />}
           <NextLink

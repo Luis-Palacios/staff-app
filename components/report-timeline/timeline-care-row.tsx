@@ -2,7 +2,11 @@ import type { CareLogEntry, CareLogSourceRef } from "@/api/care-log-api/types";
 import type { PersonTimeline } from "@/api/small-groups-api/types";
 import type { Locale } from "@/lib/locale-shared";
 
-import { LockClosedIcon, PaperAirplaneIcon } from "@heroicons/react/24/outline";
+import {
+  ChatBubbleLeftIcon,
+  LockClosedIcon,
+  PaperAirplaneIcon,
+} from "@heroicons/react/24/outline";
 import clsx from "clsx";
 import NextLink from "next/link";
 import { Fragment } from "react";
@@ -266,6 +270,21 @@ export function TimelineCareRow({
                 />
                 {t("share.badge")}
               </span>
+            )}
+            {entry.conversation && entry.conversation.commentCount > 0 && (
+              <NextLink
+                className="inline-flex items-center gap-1 font-semibold text-foreground underline decoration-separator underline-offset-[3px] hover:decoration-foreground"
+                href={`/care-log/${entry.id}#conversation`}
+              >
+                <ChatBubbleLeftIcon
+                  aria-hidden="true"
+                  className="size-3 shrink-0"
+                  strokeWidth={1.8}
+                />
+                {t("conversation.commentCount", {
+                  count: entry.conversation.commentCount,
+                })}
+              </NextLink>
             )}
             {entry.source && <SourceLine source={entry.source} />}
           </span>

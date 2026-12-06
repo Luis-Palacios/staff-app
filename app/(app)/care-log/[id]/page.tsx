@@ -13,6 +13,7 @@ import { notFound } from "next/navigation";
 import { Fragment } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { CareLogConversationCard } from "./_components/care-log-conversation-card";
 import { CareLogSeenTracker } from "./_components/care-log-seen-tracker";
 import { CopyLinkButton } from "./_components/copy-link-button";
 import { DeleteEntryButton } from "./_components/delete-entry-button";
@@ -20,7 +21,10 @@ import { ShareEntryButton } from "./_components/share-entry-button";
 import { SharedEldersCard } from "./_components/shared-elders-card";
 
 import { ApiError } from "@/api/api-client";
-import { getCareLogEntry } from "@/api/care-log-api/client";
+import {
+  getCareLogConversation,
+  getCareLogEntry,
+} from "@/api/care-log-api/client";
 import { getMe } from "@/api/members-api/client";
 import { AddToCalendar } from "@/components/care/add-to-calendar";
 import { CareChip } from "@/components/care/care-chip";
@@ -48,6 +52,7 @@ import {
 import { formatList, formatListParts } from "@/lib/format-list";
 import { firstNameOf } from "@/lib/report-items";
 import { personHref } from "@/lib/person-href";
+import { getEnv } from "@/lib/env/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Nav");
@@ -89,6 +94,14 @@ export default async function CareLogEntryPage({
     getTranslations("CareLog"),
     getLocale(),
   ]);
+  const showConversation =
+    entry.status === "done" &&
+    entry.careCase === null &&
+    (entry.conversation != null || Boolean(entry.canComment));
+  const initialThread =
+    showConversation && entry.conversation != null
+      ? await getCareLogConversation(entry.id)
+      : null;
   const typedLocale = locale as Locale;
   const today = getChurchToday();
   const planned = entry.status === "planned";
@@ -272,7 +285,11 @@ export default async function CareLogEntryPage({
         <div className="flex w-full flex-wrap gap-2.5 md:w-auto">
           <CopyLinkButton className="max-md:flex-1" entryId={entry.id} />
           {entry.canShare && (
-            <ShareEntryButton className="max-md:flex-1" entryId={entry.id} />
+            <ShareEntryButton
+              className="max-md:flex-1"
+              entryId={entry.id}
+              insideCare={entry.careCase !== null}
+            />
           )}
           {canAddToCalendar(entry) && (
             <AddToCalendar
@@ -429,6 +446,17 @@ export default async function CareLogEntryPage({
           <OwnerBar entry={entry} title={title} today={today} when={dateOnly} />
         )}
       </section>
+
+      {showConversation && (
+        <CareLogConversationCard
+          canComment={Boolean(entry.canComment)}
+          entryId={entry.id}
+          initialThread={initialThread}
+          initialUnread={Boolean(entry.conversation?.unread)}
+          linked={myMemberId !== null}
+          timeZone={getEnv().CHURCH_TIMEZONE}
+        />
+      )}
     </div>
   );
 }

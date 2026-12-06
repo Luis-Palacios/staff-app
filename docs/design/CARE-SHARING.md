@@ -100,7 +100,7 @@ Implementation spec for **Care sharing Part 2: conversations on care log entries
 
 | Stage | Status | Commit |
 | --- | --- | --- |
-| 1. API client, types, error mapping, and server actions | ⏳ | |
+| 1. API client, types, error mapping, and server actions | ✅ | `a07ccbf` |
 | 2. Entry page, share message, *Add to care* refusal, and timeline/calendar comment counts | ⏳ | |
 | 3. Conversations inbox, sidebar badge/dot, and dashboard *Needs my reply* | ⏳ | |
 | 4. Notifications (`care-log-conversation.*`) & My profile (`careLogConversation`) | ⏳ | |

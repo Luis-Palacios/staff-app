@@ -497,6 +497,9 @@ function FormBody({
   const [shareWithElders, setShareWithElders] = useState(
     queue?.draft?.shareWithElders ?? false,
   );
+  const [shareMessage, setShareMessage] = useState(
+    queue?.draft?.shareMessage ?? "",
+  );
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -711,10 +714,18 @@ function FormBody({
 
     startTransition(async () => {
       if (complete && entry) {
+        const trimmedShareMsg = shareMessage.trim();
         const result = await completeCareLogAction(entry.id, {
           text: text.trim(),
           occurredOn: date,
-          ...(showShare && shareWithElders ? { shareWithElders: true } : {}),
+          ...(showShare && shareWithElders
+            ? {
+                shareWithElders: true,
+                ...(!inCare && trimmedShareMsg
+                  ? { shareMessage: trimmedShareMsg }
+                  : {}),
+              }
+            : {}),
         });
 
         if (result.ok) onSaved("completed", result.value);
@@ -762,10 +773,15 @@ function FormBody({
       }
 
       if (queue) {
+        const trimmedShareMsg = shareMessage.trim();
         const input = {
           ...body,
           status: planned ? "planned" : "done",
           shareWithElders: showShare ? shareWithElders : false,
+          shareMessage:
+            showShare && shareWithElders && !inCare && trimmedShareMsg
+              ? trimmedShareMsg
+              : null,
         } as const;
         const queued = queue.draft
           ? await updateReportCareDraftAction(
@@ -788,13 +804,21 @@ function FormBody({
         return;
       }
 
+      const trimmedShareMsg = shareMessage.trim();
       const result = await createCareLogAction({
         ...body,
         status: planned ? "planned" : "done",
         source: source?.input ?? null,
         ...(care ? { careCaseId: care.id } : {}),
         ...(asksCheckIn && nextCheckIn ? { nextCheckInOn: nextCheckIn } : {}),
-        ...(showShare && shareWithElders ? { shareWithElders: true } : {}),
+        ...(showShare && shareWithElders
+          ? {
+              shareWithElders: true,
+              ...(!inCare && trimmedShareMsg
+                ? { shareMessage: trimmedShareMsg }
+                : {}),
+            }
+          : {}),
       });
 
       if (result.ok) onSaved(planned ? "planned" : "logged", result.value);
@@ -1567,36 +1591,69 @@ function FormBody({
         )}
 
         {showShare && (
-          <div
-            className={clsx(
-              "relative flex items-start gap-3 rounded-xl border-[1.5px] px-3.5 py-3",
-              shareWithElders
-                ? "border-accent bg-surface-secondary"
-                : "border-border bg-surface",
-            )}
-          >
-            <input
-              aria-describedby="cl-elders-hint"
-              checked={shareWithElders}
-              className="mt-0.5 size-[18px] shrink-0 accent-accent"
-              id="cl-elders"
-              type="checkbox"
-              onChange={(event) => setShareWithElders(event.target.checked)}
-            />
-            <span className="flex flex-col gap-0.5">
-              <label
-                className="cursor-pointer text-[15px] font-semibold text-heading after:absolute after:inset-0 after:content-['']"
-                htmlFor="cl-elders"
-              >
-                {t("share.letEldersKnow")}
-              </label>
-              <span
-                className="text-[13.5px] leading-[1.45] text-muted"
-                id="cl-elders-hint"
-              >
-                {queue ? t("share.draftHint") : t("share.formHint")}
+          <div className="flex flex-col gap-3">
+            <div
+              className={clsx(
+                "relative flex items-start gap-3 rounded-xl border-[1.5px] px-3.5 py-3",
+                shareWithElders
+                  ? "border-accent bg-surface-secondary"
+                  : "border-border bg-surface",
+              )}
+            >
+              <input
+                aria-describedby="cl-elders-hint"
+                checked={shareWithElders}
+                className="mt-0.5 size-[18px] shrink-0 accent-accent"
+                id="cl-elders"
+                type="checkbox"
+                onChange={(event) => setShareWithElders(event.target.checked)}
+              />
+              <span className="flex flex-col gap-0.5">
+                <label
+                  className="cursor-pointer text-[15px] font-semibold text-heading after:absolute after:inset-0 after:content-['']"
+                  htmlFor="cl-elders"
+                >
+                  {t("share.letEldersKnow")}
+                </label>
+                <span
+                  className="text-[13.5px] leading-[1.45] text-muted"
+                  id="cl-elders-hint"
+                >
+                  {queue ? t("share.draftHint") : t("share.formHint")}
+                </span>
               </span>
-            </span>
+            </div>
+            {shareWithElders && !inCare && (
+              <div className="flex flex-col gap-1.5">
+                <label
+                  className="text-sm font-semibold text-heading"
+                  htmlFor="cl-elders-message"
+                >
+                  {t("share.messageLabel")}{" "}
+                  <span className="font-medium text-muted">
+                    {t("share.messageOptional")}
+                  </span>
+                </label>
+                <textarea
+                  aria-describedby="cl-elders-message-hint"
+                  className="min-h-[84px] w-full resize-y rounded-[10px] border-[1.5px] border-field-border bg-field-background px-3 py-2 text-[15px] leading-relaxed text-field-foreground focus:border-field-border-focus focus:shadow-focus focus:outline-none"
+                  id="cl-elders-message"
+                  maxLength={4000}
+                  rows={3}
+                  value={shareMessage}
+                  onChange={(event) => setShareMessage(event.target.value)}
+                />
+                <span
+                  className="flex justify-between gap-3 text-[12.5px] text-muted"
+                  id="cl-elders-message-hint"
+                >
+                  <span>{t("share.messageHint")}</span>
+                  <span className="tabular-nums">
+                    {`${shareMessage.length} / 4000`}
+                  </span>
+                </span>
+              </div>
+            )}
           </div>
         )}
       </div>

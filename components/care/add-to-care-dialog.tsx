@@ -60,7 +60,7 @@ export function AddToCareDialog({
   const [query, setQuery] = useState("");
   const [chosen, setChosen] = useState<CareCaseRow | null>(null);
   const [preview, setPreview] = useState<CareMovePreview | null>(null);
-  const [previewFailed, setPreviewFailed] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const entryId =
     source.input.kind === "careLogEntry" ? source.input.entryId : null;
@@ -86,7 +86,7 @@ export function AddToCareDialog({
   useEffect(() => {
     // The old note is dropped at once, so it never describes the previous care while the new one loads.
     setPreview(null);
-    setPreviewFailed(false);
+    setPreviewError(null);
 
     if (entryId === null || !chosen) return;
 
@@ -96,15 +96,24 @@ export function AddToCareDialog({
       (result) => {
         if (cancelled) return;
 
-        setPreview(result.ok ? result.value : null);
-        setPreviewFailed(!result.ok);
+        if (result.ok) {
+          setPreview(result.value);
+          setPreviewError(null);
+        } else {
+          setPreview(null);
+          setPreviewError(
+            result.code === "has_conversation"
+              ? result.message
+              : tCare("move.failed"),
+          );
+        }
       },
     );
 
     return () => {
       cancelled = true;
     };
-  }, [entryId, chosen]);
+  }, [entryId, chosen, tCare]);
 
   const aboutNames = people.map((person) => firstNameOf(person.name));
   const needle = normalizeText(query);
@@ -247,9 +256,12 @@ export function AddToCareDialog({
                 preview={preview}
               />
             )}
-            {previewFailed && picked && (
-              <p className="text-[13px] text-danger" role="alert">
-                {tCare("move.failed")}
+            {previewError && picked && (
+              <p
+                className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-[13.5px] font-semibold text-danger-soft-foreground"
+                role="alert"
+              >
+                {previewError}
               </p>
             )}
             {error && (
