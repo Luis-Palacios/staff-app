@@ -103,8 +103,8 @@ Implementation spec for **Care sharing Part 2: conversations on care log entries
 | 1. API client, types, error mapping, and server actions | ✅ | `a07ccbf` |
 | 2. Entry page, share message, *Add to care* refusal, and timeline/calendar comment counts | ✅ | `9df772d` |
 | 3. Conversations inbox, sidebar badge/dot, and dashboard *Needs my reply* | ✅ | `d43114c` |
-| 4. Notifications (`care-log-conversation.*`) & My profile (`careLogConversation`) | ⏳ | |
-| 5. Verification (`tsc`, `lint`, `build`) | ⏳ | |
+| 4. Notifications (`care-log-conversation.*`) & My profile (`careLogConversation`) | ✅ | `90882cf` |
+| 5. Verification (`tsc`, `lint`, `build`) | ✅ | verified (`pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm build`) |
 
 ### Part 2 Decisions and deviations
 
