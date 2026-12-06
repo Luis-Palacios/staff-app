@@ -201,18 +201,26 @@ export const REPORT_REMINDER_CHECK = {
   smallGroupReports: ["create"],
 } as const satisfies PermissionCheck;
 
+/** Who sees report conversations in the inbox and My profile's *Conversations* row. */
+export function canSeeReportConversationsInbox(
+  permissions: Permissions | null | undefined,
+): boolean {
+  return canSeeConversations(
+    permissions,
+    getSmallGroupAccess(permissions) === "scoped",
+  );
+}
+
 /**
  * Whether the Conversations nav item, page and badge exist for this caller. Without a group in hand
- * "leads a group" is read from the access level: scoped access is the leaders' (rule 6).
+ * "leads a group" is read from the access level: scoped access is the leaders' (rule 6), plus
+ * anyone with `careLog: view` for care log conversations.
  */
 export function canSeeConversationsInbox(
   permissions: Permissions | null | undefined,
 ): boolean {
   return (
     can(permissions, { careLog: ["view"] }) ||
-    canSeeConversations(
-      permissions,
-      getSmallGroupAccess(permissions) === "scoped",
-    )
+    canSeeReportConversationsInbox(permissions)
   );
 }

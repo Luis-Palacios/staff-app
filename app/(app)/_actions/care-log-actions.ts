@@ -277,6 +277,10 @@ export async function createCareLogAction(
 
   const result = await runEntryWrite(() => createCareLogEntry(input));
 
+  if (result.ok && input.shareMessage?.trim()) {
+    revalidatePath("/conversations");
+  }
+
   return !result.ok && input.shareWithElders && result.code === "not_done"
     ? failure("share_not_done")
     : result;
@@ -304,6 +308,10 @@ export async function completeCareLogAction(
   input: CareLogCompleteInput,
 ): Promise<CareLogResult<CareLogEntry>> {
   const result = await runEntryWrite(() => completeCareLogEntry(id, input));
+
+  if (result.ok && input.shareMessage?.trim()) {
+    revalidatePath("/conversations");
+  }
 
   return !result.ok && input.shareWithElders && result.code === "not_done"
     ? failure("share_not_done")

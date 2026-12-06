@@ -12,7 +12,7 @@ import { forbiddenUnless, getPermissions } from "@/lib/auth/get-permissions";
 import {
   REPORT_REMINDER_CHECK,
   WATCH_GROUPS_CHECK,
-  canSeeConversationsInbox,
+  canSeeReportConversationsInbox,
   canWatchGroups,
 } from "@/lib/auth/permissions";
 
@@ -42,7 +42,8 @@ function forbidden(): Promise<ToggleResult> {
 export async function setConversationEmails(
   enabled: boolean,
 ): Promise<ToggleResult> {
-  if (!canSeeConversationsInbox(await getPermissions())) return forbidden();
+  if (!canSeeReportConversationsInbox(await getPermissions()))
+    return forbidden();
 
   try {
     const preferences = await updateNotificationPreferences({
@@ -109,7 +110,8 @@ export async function setReportReminderEmails(
 export async function setConversationPush(
   enabled: boolean,
 ): Promise<ToggleResult> {
-  if (!canSeeConversationsInbox(await getPermissions())) return forbidden();
+  if (!canSeeReportConversationsInbox(await getPermissions()))
+    return forbidden();
 
   try {
     const preferences = await updateNotificationPreferences({

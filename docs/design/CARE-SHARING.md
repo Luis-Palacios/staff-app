@@ -105,6 +105,7 @@ Implementation spec for **Care sharing Part 2: conversations on care log entries
 | 3. Conversations inbox, sidebar badge/dot, and dashboard *Needs my reply* | ✅ | `d43114c` |
 | 4. Notifications (`care-log-conversation.*`) & My profile (`careLogConversation`) | ✅ | `90882cf` |
 | 5. Verification (`tsc`, `lint`, `build`) | ✅ | verified (`pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm build`) |
+| Review fixes (Part 2): sync `CareLogConversationCard` `initialThread` on `router.refresh()`, gate `reportConversation` preferences/actions on `canSeeReportConversationsInbox`, revalidate `/conversations` on create/complete with `shareMessage` | ✅ | `HEAD` |
 
 ### Part 2 Decisions and deviations
 

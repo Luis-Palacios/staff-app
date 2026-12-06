@@ -16,7 +16,7 @@ import {
 import {
   REPORT_REMINDER_CHECK,
   can,
-  canSeeConversationsInbox,
+  canSeeReportConversationsInbox,
   canWatchGroups,
 } from "@/lib/auth/permissions";
 import { settle } from "@/lib/settle";
@@ -61,7 +61,7 @@ export async function MyNotifications({
   /** Whether the caller actively leads or co-leads at least one open group. */
   leadsGroup: boolean;
 }) {
-  const canSeeConversations = canSeeConversationsInbox(permissions);
+  const canSeeConversations = canSeeReportConversationsInbox(permissions);
   const canReceiveReminders =
     leadsGroup && can(permissions, REPORT_REMINDER_CHECK);
   const canReceiveCareShare = can(permissions, { careLog: ["all"] });

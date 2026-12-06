@@ -101,6 +101,10 @@ export function CareLogConversationCard({
   const markedReadId = useRef<number | null>(null);
 
   useEffect(() => {
+    setThread(initialThread);
+  }, [initialThread]);
+
+  useEffect(() => {
     setDraft(readDraft(draftKey(entryId)));
   }, [entryId]);
 
