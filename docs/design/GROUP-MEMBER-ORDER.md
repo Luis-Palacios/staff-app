@@ -7,7 +7,7 @@ Implementation spec for **Group member order** (`Groups`, `/groups/[id]`), which
 - **Done** / **Listo** saves the full roster order in a single `PUT /small-groups/{id}/roster-order` request; **Cancel** / **Cancelar** discards unsaved changes.
 - Out of reorder mode, both the members card and the guests card preserve the API's order instead of re-sorting on the client.
 
-**Decided:** Rules 1–12 in `../docs/specs/group-member-order.md` (no new permission — uses `smallGroups: update`; no save per drag; on `roster_changed` 409, exit reorder mode, refresh the group, and show the roster-changed message).
+**Decided:** Rules 1–12 in the workspace spec `../../../docs/specs/group-member-order.md` (no new permission — uses `smallGroups: update`; no save per drag; on `roster_changed` 409, exit reorder mode, refresh the group, and show the roster-changed message).
 
 **Depends on the API:** `membership-management/docs/GROUP-MEMBER-ORDER-API-HANDOFF.md` (**done**, merged on `main` at `393c182`).
 
@@ -25,6 +25,7 @@ Work through it **stage by stage**, one reviewable commit per stage, on the **`f
 | 2. i18n copy & preserve API order in members/guests cards | ✅ | `5fb656e` |
 | 3. Reorder mode UI (dnd-kit, keyboard/button controls, guest groups, responsive & a11y) | ✅ | `2d689b8` |
 | Review fixes (guard header actions on `!isClosed`, `text-foreground`) | ✅ | `915d39f` |
+| PR #132 review fixes (localized dnd-kit a11y, edge focus + live announcements, shared `ROLE_BADGE`, `useId()`) | ✅ | `cde4980` |
 
 ### Browser checks (Dec 6, 2026 — Chrome DevTools, local stack)
 
