@@ -252,12 +252,18 @@ export function ReorderRosterList({
 
     if (moved) {
       const movedId = rosterItemId(moved);
+      const direction =
+        to === 0
+          ? "down"
+          : to === items.length - 1
+            ? "up"
+            : to < from
+              ? "up"
+              : "down";
 
-      if (to === 0) {
-        pendingFocusRef.current = { id: movedId, direction: "down" };
-      } else if (to === items.length - 1) {
-        pendingFocusRef.current = { id: movedId, direction: "up" };
-      }
+      // React moves the keyed <li> in the DOM on reorder (which blurs in Chrome)
+      // and disables the edge button at 0 / last; restore focus to the active button.
+      pendingFocusRef.current = { id: movedId, direction };
 
       setAnnouncement(
         tm("dnd.moved", {
