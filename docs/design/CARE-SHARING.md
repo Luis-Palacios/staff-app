@@ -104,9 +104,23 @@ Implementation spec for **Care sharing Part 2: conversations on care log entries
 | 2. Entry page, share message, *Add to care* refusal, and timeline/calendar comment counts | ✅ | `9df772d` |
 | 3. Conversations inbox, sidebar badge/dot, and dashboard *Needs my reply* | ✅ | `d43114c` |
 | 4. Notifications (`care-log-conversation.*`) & My profile (`careLogConversation`) | ✅ | `90882cf` |
-| 5. Verification (`tsc`, `lint`, `build`) | ✅ | verified (`pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm build`) |
-| Review fixes (Part 2): sync `CareLogConversationCard` `initialThread` on `router.refresh()`, gate `reportConversation` preferences/actions on `canSeeReportConversationsInbox`, revalidate `/conversations` on create/complete with `shareMessage` | ✅ | `HEAD` |
+| 5. Verification (`tsc`, `lint`, `build`) | ✅ | `be3f6e3` |
+| Review fixes (Part 2): sync `CareLogConversationCard` `initialThread` on `router.refresh()`, gate `reportConversation` preferences/actions on `canSeeReportConversationsInbox`, revalidate `/conversations` on create/complete with `shareMessage` | ✅ | `f12f02c` |
+| Browser-check fix (Part 2): `ConfirmDialog` body wrapper `<p>` → `<div>` to avoid React DOM-nesting errors with share message textarea | ✅ | `0ffb4c9` |
+
+### Part 2 Browser checks
+
+Verified locally in Chrome (`http://localhost:3001`, `CARE_LOG_SHARE_NOTIFICATIONS_ENABLED=True`, `CARE_LOG_CONVERSATION_NOTIFICATIONS_ENABLED=True`, `IN_APP_NOTIFICATIONS_ENABLED=True` in `membership-management/.env`, signed in as Elder / Freddy Sequeira Reyes) — **PASS**, 0 console errors, 0 failed requests:
+
+- **Log care form share message** (`/care/calendar` @ 1440, EN light & ES dark): *Let the elders know* / *Avisar a los ancianos* reveals *"What would you like them to know or answer?"* / *"¿Qué quieres que sepan o respondan?"* (`0 / 4000`); hides when switching to *It’s planned* / *Está programada*; saving done entry (`/care-log/16`) with message creates, shares, and starts conversation with 1 comment.
+- **Entry conversation card & Share dialog message** (`/care-log/16`, `/care-log/17`, `/care-log/18` @ 1440, 1024, 390, EN light & ES dark): unshared done entry shows *"No conversation yet"* / *"Aún no hay conversación"* and *"Start conversation"* / *"Iniciar conversación"*; *Share with the elders?* dialog shows optional message field (`0 / 4000`) and sharing with a message immediately renders the new thread without full reload; re-verified after `0ffb4c9` (`ConfirmDialog` `<div>` wrapper) with 0 console errors. Reply, edit (*"· edited"*), delete (*"Comment deleted · Dec 5"*), *Resolve* / *Resolver* and *Reopen* / *Reabrir* all work; no horizontal overflow or brand-rule violations at 1024 / 390 dark ES.
+- **Add to care refusal** (`/care-log/16` @ 1440): dialog opens cleanly (*"There is no open care you can add this to."* with *Add to care* disabled); cancelled.
+- **Timeline & Calendar comment counts** (`/care/calendar?view=agenda`, `/members/17/timeline` @ 1440, EN & ES): *"1 comment"* / *"1 comentario"* links to `/care-log/[id]#conversation`.
+- **Conversations inbox & Dashboard *Waiting for your reply*** (`/conversations`, `/` @ 1440 & 390, EN & ES): care rows render kind icon tile, *"{Kind} · {date}"*, person name, and *"Care log"* / *"Registro de cuidado"* linking to `/care-log/[id]#conversation`; all 4 tabs switch with 0 console errors (no key collisions); dashboard renders cleanly; no horizontal overflow at 390 dark ES.
+- **Notifications & My profile** (`/notifications`, bell popover, `/users/me` @ 1440 & 390, EN & ES): notifications load cleanly; `/users/me` *"Care conversations"* / *"Conversaciones de cuidado"* Email & Push toggles persist across reload and restore cleanly.
+- **Report editor queued *Log care* form** (`/groups/reports/82/edit` @ 1440, EN): checking *Let the elders know* reveals the optional message field (`0 / 4000`); cancelled without submitting.
+- **Not checked:** open-care selection refusal copy (*"Entries with a conversation can't be moved into a care."*) — local DB had 0 open cares; incoming `care-log-conversation.*` notification rows — signed-in account authored the test comments; other user roles (no sign-out/switch).
 
 ### Part 2 Decisions and deviations
 
-- (none yet)
+- None. Reused `ConversationComment`, `ConversationComposer`, `StatusBadge`, `SettingSwitch`, `GridRow`. `ConfirmDialog` body wrapper switched from `<p>` to `<div>` (`0ffb4c9`) so block children (like the share message field) do not violate HTML nesting.
