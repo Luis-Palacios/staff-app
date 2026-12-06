@@ -334,6 +334,7 @@ export type CareErrorCode =
   | "closed"
   | "already_linked"
   | "in_care"
+  | "has_conversation"
   | "owner"
   | "care_update"
   | "author"

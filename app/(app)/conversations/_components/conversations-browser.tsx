@@ -178,7 +178,7 @@ function ConversationList({
         {items.map((item) => (
           <li key={item.id}>
             <ConversationRow
-              guests={item.group.audience === "guests"}
+              guests={item.group?.audience === "guests"}
               item={item}
               timeZone={timeZone}
             />

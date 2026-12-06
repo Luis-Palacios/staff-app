@@ -95,24 +95,26 @@ export function ConversationRow({
             <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
           )}
         </span>
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
-          <span>
-            {item.group.name}
-            {" · "}
-            {t("reportFor", {
-              date: formatCalendarShortWeekdayDate(
-                item.report.meetingDate,
-                locale as Locale,
-              ),
-            })}
+        {item.group && item.report && (
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
+            <span>
+              {item.group.name}
+              {" · "}
+              {t("reportFor", {
+                date: formatCalendarShortWeekdayDate(
+                  item.report.meetingDate,
+                  locale as Locale,
+                ),
+              })}
+            </span>
+            {guests && <GuestsBadge />}
+            {item.group.closed && (
+              <StatusBadge tone="neutral" variant="ring-dot">
+                {t("closed")}
+              </StatusBadge>
+            )}
           </span>
-          {guests && <GuestsBadge />}
-          {item.group.closed && (
-            <StatusBadge tone="neutral" variant="ring-dot">
-              {t("closed")}
-            </StatusBadge>
-          )}
-        </span>
+        )}
         <span
           className={clsx(
             "text-sm leading-snug text-foreground",

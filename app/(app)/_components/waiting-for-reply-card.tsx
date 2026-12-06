@@ -84,7 +84,7 @@ export async function WaitingForReplyCard({
           <li key={item.id}>
             <ConversationRow
               compact
-              guests={item.group.audience === "guests"}
+              guests={item.group?.audience === "guests"}
               item={item}
               timeZone={getEnv().CHURCH_TIMEZONE}
             />

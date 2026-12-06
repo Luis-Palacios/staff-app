@@ -68,3 +68,44 @@ None. Uses existing semantic tokens (`--accent`, `--accent-soft`, `--surface`, `
 - `POST /care-log`, `POST /care-log/{id}/complete`, and report care draft create/update accept `shareWithElders?: boolean`; `ReportCareDraftSchema` includes `shareWithElders: boolean`. Report submit can return 422 `sharing_disabled`.
 - `GET/PUT /me/notification-preferences`: key `careLogShare` in `email`, `available`, `push`, `availablePush`.
 - In-app notification template `care-log.shared` with `data: { actorName, kind, occurredOn, reason: "elder" }`, `path: "/care-log/{id}"`.
+
+---
+
+# Part 2: conversations on care log entries
+
+Implementation spec for **Care sharing Part 2: conversations on care log entries** across the care log entry page (`/care-log/[id]`), share dialog and *Let the elders know* forms (optional message to the elders), *Add to care* refusal (`has_conversation`), timeline/calendar `{n} comments` links, the Conversations inbox & dashboard *Needs my reply*, in-app notifications (`care-log-conversation.new` / `.reply`), and My profile's *Care conversations* row.
+
+**Decided** (cross-repo spec `../../docs/specs/care-sharing.md`, rules 16–29):
+
+- Words: **Conversation** / **Conversación**, **What would you like them to know or answer?** / **¿Qué quieres que sepan o respondan?**. Spanish uses *tú*.
+- One thread per done entry not inside a care (`entry.careCase == null`). Moving an entry with a conversation into a care is refused (`409 has_conversation`).
+- Anyone who sees the entry reads the thread; anyone who reads it with `careLog: create` and a linked member can comment (`409 link_member` otherwise). Any reader with `careLog: view` + linked member can resolve/reopen.
+- Share dialog and *Let the elders know* checkbox reveal an optional message field (≤ 4000, hidden inside a care). Only send `shareMessage` when `shareWithElders` is checked.
+- Inbox row keys must include kind (`care-${id}` vs `report-${id}`) because care and report threads can share numeric IDs. Care thread actions (`read`, `resolve`, `reopen`) route to `/care-log-conversations/{id}/…`.
+- Users with `careLog: view` (even without report permissions) can access `/conversations`, see the sidebar badge/dot, and see dashboard *Needs my reply*.
+- Lock-screen rule: `care-log-conversation.new` and `.reply` notifications carry only actor name, kind, and date — never comment text or people names.
+
+**Depends on the API:** `membership-management` PR #91 and `auth-server` PR #45 (already merged to `main`).
+
+- **Design (source of truth for look):** [Staff App canvas](https://claude.ai/artifact/PLs9gdHVcigkRSAWJrsKs1), page **"Care"**, row **"Entry conversation"**.
+- **Boards:**
+  - `CareLogEntry-Conversation-New`, `CareLogEntry-Conversation-Leader`, `CareLogEntry-Conversation-Elder`, `CareLogEntry-Conversation-Resolved`, `CareLogEntry-Conversation-Phone-Dark-ES`
+  - `CareLogEntry-Share-Message`, `CareLog-Share-Message`, `AddToCare-Entry-Blocked`
+  - `CareCalendar-Entry-Comments`, `PersonTimeline-Care-Comments`
+  - `Conversations-Care`, `Conversations-Care-Phone`
+  - `Notifications-CareConversation`, `Notifications-CareConversation-Phone-Dark-ES`
+  - `MyProfile-CareConversations`
+
+## Part 2 Progress (handoff log)
+
+| Stage | Status | Commit |
+| --- | --- | --- |
+| 1. API client, types, error mapping, and server actions | ⏳ | |
+| 2. Entry page, share message, *Add to care* refusal, and timeline/calendar comment counts | ⏳ | |
+| 3. Conversations inbox, sidebar badge/dot, and dashboard *Needs my reply* | ⏳ | |
+| 4. Notifications (`care-log-conversation.*`) & My profile (`careLogConversation`) | ⏳ | |
+| 5. Verification (`tsc`, `lint`, `build`) | ⏳ | |
+
+### Part 2 Decisions and deviations
+
+- (none yet)

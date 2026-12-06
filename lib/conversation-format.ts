@@ -60,11 +60,20 @@ export function formatActivity(
   ).format(date);
 }
 
-/** Link to the report with this person's or section's panel open. */
+/** Stable React / state key across report and care threads (separate tables can share ids). */
+export function inboxItemKey(item: ConversationInboxItem): string {
+  return item.careLogEntry ? `care-${item.id}` : `report-${item.id}`;
+}
+
+/** Link to the report with this person's or section's panel open, or the care log entry's thread. */
 export function conversationHref(item: ConversationInboxItem): string {
   const { anchor } = item;
 
+  if (anchor.type === "careLog") {
+    return `/care-log/${anchor.careLogEntryId}#conversation`;
+  }
+
   return anchor.type === "attendance"
-    ? `/groups/reports/${item.report.id}?${personQuery(anchorTarget(anchor))}`
-    : `/groups/reports/${item.report.id}?section=${anchor.key}`;
+    ? `/groups/reports/${item.report?.id}?${personQuery(anchorTarget(anchor))}`
+    : `/groups/reports/${item.report?.id}?section=${anchor.key}`;
 }

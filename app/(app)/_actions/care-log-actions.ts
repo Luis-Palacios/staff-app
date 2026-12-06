@@ -90,6 +90,9 @@ const API_CODES: ReadonlySet<string> = new Set<CareLogErrorCode>([
   "not_on_entry",
   "already_shared",
   "link_member",
+  "share_message",
+  "inside_care",
+  "no_conversation",
 ]);
 
 /** The API's `code` (never its English `detail`), else the status. */
@@ -149,7 +152,10 @@ type ShareFailureCode =
   | "not_on_entry"
   | "already_shared"
   | "link_member"
-  | "share_not_done";
+  | "share_not_done"
+  | "share_message"
+  | "inside_care"
+  | "no_conversation";
 
 function isShareCode(code: CareLogFailureCode): code is ShareFailureCode {
   return (
@@ -157,7 +163,10 @@ function isShareCode(code: CareLogFailureCode): code is ShareFailureCode {
     code === "not_on_entry" ||
     code === "already_shared" ||
     code === "link_member" ||
-    code === "share_not_done"
+    code === "share_not_done" ||
+    code === "share_message" ||
+    code === "inside_care" ||
+    code === "no_conversation"
   );
 }
 
@@ -384,14 +393,22 @@ export async function checkCareLogAudienceAction(
   return run(() => checkCareLogAudience(input));
 }
 
-/** Share a done entry with the elders (care-sharing rule 6). */
+/** Share a done entry with the elders (care-sharing rule 6 & 22). */
 export async function shareCareLogEntryAction(
   id: number,
+  message?: string,
 ): Promise<CareLogResult<CareLogShare>> {
-  const result = await run(() => shareCareLogEntry(id));
+  const result = await run(() => shareCareLogEntry(id, message));
 
   if (result.ok) {
     revalidatePath(`/care-log/${id}`);
+
+    if (message?.trim()) {
+      revalidatePath("/conversations");
+      revalidatePath("/");
+      revalidatePath("/dashboard/reports");
+      revalidatePath("/dashboard/prayer");
+    }
   } else if (result.code === "not_done") {
     return failure("share_not_done");
   } else if (result.code === "notFound") {

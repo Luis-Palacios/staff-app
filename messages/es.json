@@ -445,7 +445,9 @@
       "notOnReport": "Esta persona ya no está en el reporte. Recarga la página.",
       "generic": "No se pudo guardar. Inténtalo de nuevo.",
       "stale": "Hay un comentario nuevo desde que abriste esto. Léelo y vuelve a resolver.",
-      "race": "Alguien más acaba de iniciar esta conversación. Envía tu comentario otra vez."
+      "race": "Alguien más acaba de iniciar esta conversación. Envía tu comentario otra vez.",
+      "insideCare": "Este registro está dentro de un acompañamiento, así que no tiene su propia conversación.",
+      "notDone": "Solo los registros ya realizados pueden tener una conversación."
     },
     "column": "Conversación",
     "startAria": "Iniciar una conversación sobre {first}",
@@ -2433,6 +2435,9 @@
       "already_shared": "Este registro ya se compartió con los ancianos.",
       "link_member": "Vincula tu cuenta a un miembro para compartir este registro.",
       "share_not_done": "Solo se pueden compartir con los ancianos los registros ya realizados.",
+      "share_message": "Revisa el mensaje para los ancianos e inténtalo de nuevo.",
+      "inside_care": "Los registros dentro de un acompañamiento no pueden incluir un mensaje de conversación.",
+      "no_conversation": "Aún no hay conversación en este registro.",
       "generic": "Algo salió mal. Inténtalo de nuevo."
     },
     "titles": {
@@ -2943,6 +2948,7 @@
       "closed": "Este acompañamiento está cerrado. Reábrelo primero.",
       "already_linked": "Eso ya está vinculado a este acompañamiento.",
       "in_care": "Ese registro ya está dentro de un acompañamiento.",
+      "has_conversation": "Los registros con una conversación no se pueden mover a un acompañamiento.",
       "owner_invalid": "Esa persona no puede ser responsable. Necesita acceso a acompañamientos y no puede ser una de las personas de las que trata.",
       "owners_unavailable": "No pudimos comprobar quién puede ser responsable ahora mismo. Inténtalo de nuevo en un momento.",
       "title": "Escribe un título de hasta 120 caracteres.",

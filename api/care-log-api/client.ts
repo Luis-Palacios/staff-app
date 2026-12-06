@@ -1,4 +1,5 @@
 import type { ApiFetchOptions } from "@/api/api-client";
+import type { ConversationThread } from "@/api/conversations-api/types";
 import type {
   CareLogAudience,
   CareLogAudienceInput,
@@ -16,6 +17,7 @@ import type {
   ReportCareDraftReplaceInput,
 } from "@/api/care-log-api/types";
 
+import { ApiError } from "@/api/api-client";
 import { authenticatedFetch } from "@/api/authenticated-fetch";
 import { getEnv } from "@/lib/env/server";
 
@@ -212,15 +214,91 @@ export function deleteCareLogNote(id: number, noteId: number): Promise<void> {
 }
 
 /** Share a done entry with the elders (`careLog: create`). 201 `CareLogShare`. */
-export function shareCareLogEntry(id: number): Promise<CareLogShare> {
+export function shareCareLogEntry(
+  id: number,
+  message?: string,
+): Promise<CareLogShare> {
+  const trimmed = message?.trim();
+
   return request<CareLogShare>(`/care-log/${id}/share`, {
     method: "POST",
+    ...(trimmed ? { body: { message: trimmed } } : {}),
   });
 }
 
 /** Mark a shared entry as seen by the caller (`careLog: view`). 204; no-op if not a recipient. */
 export function markCareLogEntrySeen(id: number): Promise<void> {
   return request<void>(`/care-log/${id}/seen`, {
+    method: "POST",
+  });
+}
+
+/** The entry's conversation thread (`careLog: view`); `null` on 404 `no_conversation`. */
+export async function getCareLogConversation(
+  id: number,
+): Promise<ConversationThread | null> {
+  try {
+    return await request<ConversationThread>(`/care-log/${id}/conversation`);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+
+    throw error;
+  }
+}
+
+/** Creates the thread when there is none (`careLog: create`). */
+export function addCareLogConversationComment(
+  id: number,
+  body: string,
+): Promise<ConversationThread> {
+  return request<ConversationThread>(`/care-log/${id}/conversation/comments`, {
+    method: "POST",
+    body: { body },
+  });
+}
+
+/** Your own comment only (403 otherwise). */
+export function editCareLogConversationComment(
+  commentId: number,
+  body: string,
+): Promise<ConversationThread> {
+  return request<ConversationThread>(
+    `/care-log-conversation-comments/${commentId}`,
+    { method: "PATCH", body: { body } },
+  );
+}
+
+/** Soft delete of your own comment. */
+export function deleteCareLogConversationComment(
+  commentId: number,
+): Promise<ConversationThread> {
+  return request<ConversationThread>(
+    `/care-log-conversation-comments/${commentId}`,
+    { method: "DELETE" },
+  );
+}
+
+export function resolveCareLogConversation(
+  id: number,
+  lastCommentId: number | null,
+): Promise<ConversationThread> {
+  return request<ConversationThread>(`/care-log-conversations/${id}/resolve`, {
+    method: "POST",
+    body: { lastCommentId },
+  });
+}
+
+export function reopenCareLogConversation(
+  id: number,
+): Promise<ConversationThread> {
+  return request<ConversationThread>(`/care-log-conversations/${id}/reopen`, {
+    method: "POST",
+  });
+}
+
+/** 204. Called when the entry page opens on an unread thread. */
+export function markCareLogConversationRead(id: number): Promise<void> {
+  return request<void>(`/care-log-conversations/${id}/read`, {
     method: "POST",
   });
 }

@@ -12,6 +12,8 @@ export type ConversationErrorKind =
   | "notYours"
   | "deleted"
   | "notOnReport"
+  | "insideCare"
+  | "notDone"
   | "generic";
 
 /** Matched on status and a phrase of `detail`, never shown. Anything unknown is `generic`. */
@@ -20,10 +22,15 @@ export function getConversationErrorKind(
 ): ConversationErrorKind {
   if (!(error instanceof ApiError)) return "generic";
 
+  const code = (error.body as { code?: unknown } | null)?.code;
   const detail = JSON.stringify(error.body ?? "").toLowerCase();
 
   if (error.status === 409) {
-    if (detail.includes("link your account")) return "notLinked";
+    if (code === "link_member" || detail.includes("link your account")) {
+      return "notLinked";
+    }
+
+    if (code === "inside_care") return "insideCare";
     if (detail.includes("new comment since you opened")) return "stale";
     if (detail.includes("someone else just started")) return "race";
     if (detail.includes("deleted")) return "deleted";
@@ -33,8 +40,9 @@ export function getConversationErrorKind(
     return "notYours";
   }
 
-  if (error.status === 422 && detail.includes("attendance row")) {
-    return "notOnReport";
+  if (error.status === 422) {
+    if (code === "not_done") return "notDone";
+    if (detail.includes("attendance row")) return "notOnReport";
   }
 
   return "generic";

@@ -83,10 +83,15 @@ export function ConversationIndicator({
             "data-conversation-person": personFocusKey(anchorTarget(anchor)),
           },
         }
-      : {
-          href: `?section=${anchor.key}`,
-          data: { "data-conversation-section": anchor.key },
-        };
+      : anchor.type === "section"
+        ? {
+            href: `?section=${anchor.key}`,
+            data: { "data-conversation-section": anchor.key },
+          }
+        : {
+            href: `/care-log/${anchor.careLogEntryId}#conversation`,
+            data: {},
+          };
 
   if (!summary) {
     return (

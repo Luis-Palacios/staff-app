@@ -1,6 +1,7 @@
 // Shapes of membership-management's report conversation routes (camelCase, as sent).
 // Comment bodies are plain text; a deleted comment has `body: null`.
 
+import type { CareLogKind, CareLogPersonRef } from "@/api/care-log-api/types";
 import type {
   GroupAudience,
   Person,
@@ -21,7 +22,8 @@ export type ConversationInboxTab = "reply" | "unread" | "open" | "resolved";
 export type ConversationAnchor =
   | { type: "attendance"; memberId: number; guestId?: never }
   | { type: "attendance"; guestId: number; memberId?: never }
-  | { type: "section"; key: ReportSectionKey };
+  | { type: "section"; key: ReportSectionKey }
+  | { type: "careLog"; careLogEntryId: number };
 
 /** One row indicator on Report detail. */
 export interface ConversationSummary {
@@ -85,8 +87,14 @@ export interface ConversationInboxItem {
     name: string;
     closed: boolean;
     audience: GroupAudience;
-  };
-  report: { id: number; meetingDate: string };
+  } | null;
+  report: { id: number; meetingDate: string } | null;
+  careLogEntry?: {
+    id: number;
+    kind: CareLogKind;
+    occurredOn: string;
+    people: CareLogPersonRef[];
+  } | null;
   /** Always present; `deleted` with a null `excerpt` when every comment was deleted. */
   lastComment: {
     authorName: string;

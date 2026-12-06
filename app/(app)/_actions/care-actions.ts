@@ -57,6 +57,7 @@ const API_CODES: ReadonlySet<string> = new Set<CareErrorCode>([
   "closed",
   "already_linked",
   "in_care",
+  "has_conversation",
   "owner",
   "care_update",
   "author",

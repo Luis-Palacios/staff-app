@@ -12,6 +12,14 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 
 import {
+  addCareLogConversationComment,
+  deleteCareLogConversationComment,
+  editCareLogConversationComment,
+  markCareLogConversationRead,
+  reopenCareLogConversation,
+  resolveCareLogConversation,
+} from "@/api/care-log-api/client";
+import {
   addComment,
   addSectionComment,
   deleteComment,
@@ -26,7 +34,7 @@ import {
   getConversationErrorKind,
   getStaleConversation,
 } from "@/app/(app)/groups/reports/_lib/conversation-errors";
-import { forbiddenUnless } from "@/lib/auth/get-permissions";
+import { forbiddenUnless, hasPermission } from "@/lib/auth/get-permissions";
 import { anchorTarget } from "@/lib/conversation-format";
 
 const MAX_BODY = 4000;
@@ -82,6 +90,23 @@ function forbidden() {
   return forbiddenUnless({ smallGroupReports: ["view"] });
 }
 
+/** Inbox access: either report views or care log views. */
+async function forbiddenInbox(): Promise<boolean> {
+  return !(
+    (await hasPermission({ smallGroupReports: ["view"] })) ||
+    (await hasPermission({ careLog: ["view"] }))
+  );
+}
+
+function revalidateCareLogConversation(entryId: number) {
+  revalidatePath(`/care-log/${entryId}`);
+  revalidatePath("/conversations");
+  revalidatePath("/");
+  revalidatePath("/dashboard/reports");
+  revalidatePath("/dashboard/prayer");
+  revalidatePath("/dashboard/people");
+}
+
 function isValidBody(body: string): boolean {
   const trimmed = body.trim();
 
@@ -98,6 +123,8 @@ export async function addCommentAction(
   if (!isValidBody(body)) return failure("generic");
 
   try {
+    if (anchor.type === "careLog") return failure("generic");
+
     const conversation =
       anchor.type === "attendance"
         ? await addComment(reportId, anchorTarget(anchor), body.trim())
@@ -219,7 +246,7 @@ export async function markAllConversationsReadAction(
 ): Promise<MarkAllReadActionResult> {
   const t = await getTranslations("Conversations");
 
-  if (await forbidden()) return { ok: false, message: t("markAllError") };
+  if (await forbiddenInbox()) return { ok: false, message: t("markAllError") };
 
   try {
     const { marked } = await markAllConversationsRead(
@@ -231,6 +258,7 @@ export async function markAllConversationsReadAction(
     revalidatePath("/dashboard/reports");
     revalidatePath("/dashboard/prayer");
     revalidatePath("/groups/reports/[id]", "page");
+    revalidatePath("/care-log/[id]", "page");
 
     return { ok: true, marked };
   } catch {
@@ -244,11 +272,125 @@ export async function listConversationsAction(
 ): Promise<ConversationInboxResult> {
   const t = await getTranslations("Conversations.errors");
 
-  if (await forbidden()) return { ok: false, message: t("generic") };
+  if (await forbiddenInbox()) return { ok: false, message: t("generic") };
 
   try {
     return { ok: true, inbox: await listConversations(params) };
   } catch {
     return { ok: false, message: t("generic") };
+  }
+}
+
+// --- Care log entry conversations (care-sharing Part 2) ---
+
+export async function addCareLogCommentAction(
+  entryId: number,
+  body: string,
+): Promise<ConversationResult> {
+  if (await forbiddenUnless({ careLog: ["create"] })) return failure("generic");
+  if (!isValidBody(body)) return failure("generic");
+
+  try {
+    const conversation = await addCareLogConversationComment(
+      entryId,
+      body.trim(),
+    );
+
+    revalidateCareLogConversation(entryId);
+
+    return { ok: true, conversation };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function editCareLogCommentAction(
+  entryId: number,
+  commentId: number,
+  body: string,
+): Promise<ConversationResult> {
+  if (await forbiddenUnless({ careLog: ["create"] })) return failure("generic");
+  if (!isValidBody(body)) return failure("generic");
+
+  try {
+    const conversation = await editCareLogConversationComment(
+      commentId,
+      body.trim(),
+    );
+
+    revalidateCareLogConversation(entryId);
+
+    return { ok: true, conversation };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function deleteCareLogCommentAction(
+  entryId: number,
+  commentId: number,
+): Promise<ConversationResult> {
+  if (await forbiddenUnless({ careLog: ["create"] })) return failure("generic");
+
+  try {
+    const conversation = await deleteCareLogConversationComment(commentId);
+
+    revalidateCareLogConversation(entryId);
+
+    return { ok: true, conversation };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function resolveCareLogConversationAction(
+  entryId: number,
+  conversationId: number,
+  lastCommentId: number | null,
+): Promise<ConversationResult> {
+  if (await forbiddenUnless({ careLog: ["view"] })) return failure("generic");
+
+  try {
+    const conversation = await resolveCareLogConversation(
+      conversationId,
+      lastCommentId,
+    );
+
+    revalidateCareLogConversation(entryId);
+
+    return { ok: true, conversation };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function reopenCareLogConversationAction(
+  entryId: number,
+  conversationId: number,
+): Promise<ConversationResult> {
+  if (await forbiddenUnless({ careLog: ["view"] })) return failure("generic");
+
+  try {
+    const conversation = await reopenCareLogConversation(conversationId);
+
+    revalidateCareLogConversation(entryId);
+
+    return { ok: true, conversation };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function markCareLogConversationReadAction(
+  conversationId: number,
+): Promise<{ ok: boolean }> {
+  if (await forbiddenUnless({ careLog: ["view"] })) return { ok: false };
+
+  try {
+    await markCareLogConversationRead(conversationId);
+
+    return { ok: true };
+  } catch {
+    return { ok: false };
   }
 }

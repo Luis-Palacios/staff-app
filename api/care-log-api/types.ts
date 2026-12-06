@@ -2,6 +2,7 @@
 // like the API. A person is only ever a member or a guest; the care log has no other kind.
 
 import type { CareRef } from "@/api/care-cases-api/types";
+import type { ConversationStatus } from "@/api/conversations-api/types";
 
 export type CareLogKind =
   | "call"
@@ -62,6 +63,8 @@ export interface CareLogCreateInput {
   nextCheckInOn?: string;
   /** Share with the elders in the same transaction (care-sharing rule 7). */
   shareWithElders?: boolean;
+  /** Optional message to start a conversation when `shareWithElders` is true (care-sharing rule 22). */
+  shareMessage?: string | null;
 }
 
 /** `POST /care-log`'s answer: the entry plus what the care's date became (null outside a care). */
@@ -122,6 +125,14 @@ export interface CareLogShare {
   recipients: CareLogShareRecipient[] | null;
 }
 
+export interface CareLogConversationSummary {
+  id: number;
+  status: ConversationStatus;
+  commentCount: number;
+  unread: boolean;
+  needsMyReply: boolean;
+}
+
 export interface CareLogEntry {
   id: number;
   kind: CareLogKind;
@@ -153,6 +164,8 @@ export interface CareLogEntry {
   canAddNote: boolean;
   share: CareLogShare | null;
   canShare: boolean;
+  conversation?: CareLogConversationSummary | null;
+  canComment?: boolean;
 }
 
 /** One row of `GET /care-log/people-search`: who to log care about. */
@@ -203,6 +216,8 @@ export interface CareLogCompleteInput {
   occurredOn?: string;
   /** Share with the elders in the same transaction (care-sharing rule 7). */
   shareWithElders?: boolean;
+  /** Optional message to start a conversation when `shareWithElders` is true (care-sharing rule 22). */
+  shareMessage?: string | null;
 }
 
 export interface CareLogComingUp {
@@ -245,11 +260,14 @@ export type CareLogErrorCode =
   | "check_in"
   | "care_case"
   | "in_care"
-  // Sharing with the elders (care-sharing Part 1).
+  // Sharing with the elders (care-sharing Part 1 & 2).
   | "sharing_disabled"
   | "not_on_entry"
   | "already_shared"
-  | "link_member";
+  | "link_member"
+  | "share_message"
+  | "inside_care"
+  | "no_conversation";
 
 /** The row an entry is queued on (Part 1d): a member or a guest of the report's attendance. */
 export type ReportCareDraftRow = { memberId: number } | { guestId: number };
@@ -272,6 +290,7 @@ export interface ReportCareDraft {
   others: string | null;
   visibility: CareLogVisibility;
   shareWithElders: boolean;
+  shareMessage: string | null;
   people: CareLogPersonRef[];
   participants: { memberId: number; name: string }[];
   createdAt: string;

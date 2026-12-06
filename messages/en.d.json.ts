@@ -448,7 +448,9 @@ declare const messages: {
       "notOnReport": "This person is no longer on the report. Reload the page.",
       "generic": "Couldn’t save. Try again.",
       "stale": "There’s a new comment since you opened this. Read it, then resolve again.",
-      "race": "Someone else just started this conversation. Send your comment again."
+      "race": "Someone else just started this conversation. Send your comment again.",
+      "insideCare": "This entry is inside a care, so it doesn’t have its own conversation.",
+      "notDone": "Only done entries can have a conversation."
     },
     "column": "Conversation",
     "startAria": "Start a conversation about {first}",
@@ -2436,6 +2438,9 @@ declare const messages: {
       "already_shared": "This entry was already shared with the elders.",
       "link_member": "Link your account to a member to share this entry.",
       "share_not_done": "Only done entries can be shared with the elders.",
+      "share_message": "Check the message to the elders and try again.",
+      "inside_care": "Entries inside a care can’t include a conversation message.",
+      "no_conversation": "There’s no conversation on this entry yet.",
       "generic": "Something went wrong. Try again."
     },
     "titles": {
@@ -2946,6 +2951,7 @@ declare const messages: {
       "closed": "This care is closed. Reopen it first.",
       "already_linked": "That is already linked to this care.",
       "in_care": "That entry is already inside a care.",
+      "has_conversation": "Entries with a conversation can’t be moved into a care.",
       "owner_invalid": "That person can’t own this care. They need access to care, and can’t be one of the people it is about.",
       "owners_unavailable": "We couldn’t check who can own a care right now. Try again in a moment.",
       "title": "Write a title of up to 120 characters.",
