@@ -20,10 +20,10 @@ Work through it **stage by stage**, one reviewable commit per stage, on the **`f
 
 | Stage | Status | Commit |
 | --- | --- | --- |
-| Handoff written | ✅ | — |
-| 1. Dependencies, API types, client, server action & error handling | ⬜ | |
-| 2. i18n copy & preserve API order in members/guests cards | ⬜ | |
-| 3. Reorder mode UI (dnd-kit, keyboard/button controls, guest groups, responsive & a11y) | ⬜ | |
+| Handoff written | ✅ | `f7abeca` |
+| 1. Dependencies, API types, client, server action & error handling | ✅ | `78f5e89` |
+| 2. i18n copy & preserve API order in members/guests cards | ✅ | `5fb656e` |
+| 3. Reorder mode UI (dnd-kit, keyboard/button controls, guest groups, responsive & a11y) | ✅ | `2d689b8` |
 
 ### Decisions and deviations
 
