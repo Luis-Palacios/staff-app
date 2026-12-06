@@ -182,7 +182,16 @@
     "reorderHint": "Arrastra a las personas en el orden en que llenas tus reportes.",
     "moveUp": "Subir a {name}",
     "moveDown": "Bajar a {name}",
+    "dragHandle": "Reordenar a {name}",
     "guestBadge": "Invitado",
+    "dnd": {
+      "instructions": "Para levantar a una persona, presiona la barra espaciadora. Mientras la mueves, usa las flechas del teclado. Presiona espacio de nuevo para soltarla en la nueva posición, o Escape para cancelar.",
+      "pickedUp": "Se levantó a {name}.",
+      "over": "{name} se movió a la posición {position} de {total}.",
+      "dropped": "Se soltó a {name} en la posición {position} de {total}.",
+      "cancelled": "Se canceló el reordenamiento de {name}.",
+      "moved": "{name} se movió a la posición {position} de {total}."
+    },
     "swap": {
       "title": "¿Hacer líder a {name}?",
       "body": "{current} lidera este grupo ahora. Pasará a ser colíder y {name} liderará desde hoy. Ambos cambios quedan en su historial.",

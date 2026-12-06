@@ -9,7 +9,7 @@ import type { GroupActionResult } from "@/app/(app)/groups/_actions/group-action
 import type { SmallGroupAccess } from "@/lib/auth/permissions";
 import type { Locale } from "@/lib/locale-shared";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import {
   ArrowsUpDownIcon,
   CheckIcon,
@@ -24,7 +24,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { AddMemberDialog, SCOPED_ADD_ROLES } from "./add-member-dialog";
 import { MemberRowMenu, ROLES, SCOPED_ROLES } from "./member-row-menu";
-import { ReorderRosterList } from "./reorder-roster-list";
+import { ROLE_BADGE, ReorderRosterList } from "./reorder-roster-list";
 
 import {
   changeGroupMemberRoleAction,
@@ -38,19 +38,10 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { InitialsAvatar } from "@/components/initials-avatar";
 import { card } from "@/components/primitives";
 import { SavedToast } from "@/components/saved-toast";
-import { StatusBadge, type StatusBadgeProps } from "@/components/status-badge";
+import { StatusBadge } from "@/components/status-badge";
 import { can } from "@/lib/auth/permissions";
 import { usePermissions } from "@/lib/contexts/user-context";
 import { formatCalendarDate } from "@/lib/format-date";
-
-const ROLE_BADGE: Record<
-  SmallGroupRole,
-  Pick<StatusBadgeProps, "tone" | "variant">
-> = {
-  leader: { tone: "warning", variant: "solid-dot" },
-  co_leader: { tone: "accent", variant: "solid-dot" },
-  member: { tone: "neutral", variant: "ring-dot" },
-};
 
 interface ToastState {
   id: number;
@@ -87,6 +78,8 @@ export function GroupMembersCard({
   const tRole = useTranslations("SmallGroupRole");
   const locale = useLocale() as Locale;
   const router = useRouter();
+  const titleId = useId();
+  const hintId = useId();
   const [isPending, startTransition] = useTransition();
   const [internalReordering, setInternalReordering] = useState(false);
   const [draftOrder, setDraftOrder] = useState<SmallGroupMember[]>(
@@ -244,7 +237,7 @@ export function GroupMembersCard({
       })}
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <DetailCardHeading eyebrow={t("eyebrow")} id="members-title">
+        <DetailCardHeading eyebrow={t("eyebrow")} id={titleId}>
           {isGuestGroup && !reordering ? t("titleGuestGroup") : t("title")}
         </DetailCardHeading>
         {!isClosed && !reordering && (canReorder || canManage) && (
@@ -313,7 +306,7 @@ export function GroupMembersCard({
         <>
           <p
             className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground"
-            id="reorder-hint"
+            id={hintId}
           >
             <ArrowsUpDownIcon
               aria-hidden="true"
@@ -323,10 +316,10 @@ export function GroupMembersCard({
             <span>{tm("reorderHint")}</span>
           </p>
           <ReorderRosterList
-            describedBy="reorder-hint"
+            describedBy={hintId}
             isDisabled={isPending}
             items={draftOrder}
-            labelledBy="members-title"
+            labelledBy={titleId}
             onChange={setDraftOrder}
           />
           <div className="sticky bottom-0 z-20 -mx-6 -mb-4 mt-2 flex gap-3 rounded-b-2xl border-t border-border bg-surface-secondary px-4 pb-4 pt-3.5 sm:hidden">

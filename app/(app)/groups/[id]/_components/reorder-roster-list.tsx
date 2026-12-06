@@ -3,8 +3,9 @@
 import type { SmallGroupRole } from "@/api/members-api/types";
 import type { SmallGroupMember } from "@/api/small-groups-api/types";
 import type { Locale } from "@/lib/locale-shared";
-import type { DragEndEvent } from "@dnd-kit/core";
+import type { DragEndEvent, UniqueIdentifier } from "@dnd-kit/core";
 
+import { useEffect, useRef, useState } from "react";
 import {
   DndContext,
   KeyboardSensor,
@@ -31,7 +32,7 @@ import { InitialsAvatar } from "@/components/initials-avatar";
 import { StatusBadge, type StatusBadgeProps } from "@/components/status-badge";
 import { formatCalendarDate } from "@/lib/format-date";
 
-const ROLE_BADGE: Record<
+export const ROLE_BADGE: Record<
   SmallGroupRole,
   Pick<StatusBadgeProps, "tone" | "variant">
 > = {
@@ -97,7 +98,7 @@ function SortableRosterRow({
         type="button"
         {...attributes}
         {...listeners}
-        aria-label={member.person.name}
+        aria-label={tm("dragHandle", { name: member.person.name })}
         className={clsx(
           "flex h-10 w-7 shrink-0 touch-none items-center justify-center rounded-lg transition-colors",
           isDragging
@@ -147,6 +148,8 @@ function SortableRosterRow({
           isIconOnly
           aria-label={tm("moveUp", { name: member.person.name })}
           className="size-11 sm:size-9"
+          data-roster-id={id}
+          data-roster-move="up"
           isDisabled={isDisabled || index === 0}
           variant="outline"
           onPress={() => onMove(index, index - 1)}
@@ -161,6 +164,8 @@ function SortableRosterRow({
           isIconOnly
           aria-label={tm("moveDown", { name: member.person.name })}
           className="size-11 sm:size-9"
+          data-roster-id={id}
+          data-roster-move="down"
           isDisabled={isDisabled || index === total - 1}
           variant="outline"
           onPress={() => onMove(index, index + 1)}
@@ -189,6 +194,14 @@ export function ReorderRosterList({
   describedBy: string;
   onChange: (next: SmallGroupMember[]) => void;
 }) {
+  const tm = useTranslations("GroupMembers");
+  const listRef = useRef<HTMLUListElement>(null);
+  const pendingFocusRef = useRef<{
+    id: string;
+    direction: "up" | "down";
+  } | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, {
@@ -200,6 +213,24 @@ export function ReorderRosterList({
   );
 
   const ids = items.map(rosterItemId);
+  const total = String(items.length);
+
+  function nameOf(id: UniqueIdentifier): string {
+    return items.find((m) => rosterItemId(m) === String(id))?.person.name ?? "";
+  }
+
+  useEffect(() => {
+    const pending = pendingFocusRef.current;
+
+    if (!pending) return;
+
+    pendingFocusRef.current = null;
+    listRef.current
+      ?.querySelector<HTMLButtonElement>(
+        `button[data-roster-id="${pending.id}"][data-roster-move="${pending.direction}"]`,
+      )
+      ?.focus();
+  }, [items]);
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
@@ -217,11 +248,66 @@ export function ReorderRosterList({
   function handleMove(from: number, to: number) {
     if (to < 0 || to >= items.length) return;
 
+    const moved = items[from];
+
+    if (moved) {
+      const movedId = rosterItemId(moved);
+
+      if (to === 0) {
+        pendingFocusRef.current = { id: movedId, direction: "down" };
+      } else if (to === items.length - 1) {
+        pendingFocusRef.current = { id: movedId, direction: "up" };
+      }
+
+      setAnnouncement(
+        tm("dnd.moved", {
+          name: moved.person.name,
+          position: String(to + 1),
+          total,
+        }),
+      );
+    }
+
     onChange(arrayMove(items, from, to));
   }
 
   return (
     <DndContext
+      accessibility={{
+        screenReaderInstructions: { draggable: tm("dnd.instructions") },
+        announcements: {
+          onDragStart: ({ active }) =>
+            tm("dnd.pickedUp", { name: nameOf(active.id) }),
+          onDragOver: ({ active, over }) => {
+            if (!over) return undefined;
+
+            const index = ids.indexOf(String(over.id));
+
+            if (index === -1) return undefined;
+
+            return tm("dnd.over", {
+              name: nameOf(active.id),
+              position: String(index + 1),
+              total,
+            });
+          },
+          onDragEnd: ({ active, over }) => {
+            if (!over) return undefined;
+
+            const index = ids.indexOf(String(over.id));
+
+            if (index === -1) return undefined;
+
+            return tm("dnd.dropped", {
+              name: nameOf(active.id),
+              position: String(index + 1),
+              total,
+            });
+          },
+          onDragCancel: ({ active }) =>
+            tm("dnd.cancelled", { name: nameOf(active.id) }),
+        },
+      }}
       collisionDetection={closestCenter}
       id="group-roster-dnd"
       sensors={sensors}
@@ -229,6 +315,7 @@ export function ReorderRosterList({
     >
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
         <ul
+          ref={listRef}
           aria-describedby={describedBy}
           aria-labelledby={labelledBy}
           className="flex flex-col"
@@ -245,6 +332,9 @@ export function ReorderRosterList({
           ))}
         </ul>
       </SortableContext>
+      <div aria-atomic="true" aria-live="polite" className="sr-only">
+        {announcement}
+      </div>
     </DndContext>
   );
 }
