@@ -10,7 +10,12 @@ import type { SmallGroupAccess } from "@/lib/auth/permissions";
 import type { Locale } from "@/lib/locale-shared";
 
 import { useState, useTransition } from "react";
-import { StarIcon, UserPlusIcon } from "@heroicons/react/24/outline";
+import {
+  ArrowsUpDownIcon,
+  CheckIcon,
+  StarIcon,
+  UserPlusIcon,
+} from "@heroicons/react/24/outline";
 import { Button } from "@heroui/react";
 import clsx from "clsx";
 import NextLink from "next/link";
@@ -19,11 +24,13 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { AddMemberDialog, SCOPED_ADD_ROLES } from "./add-member-dialog";
 import { MemberRowMenu, ROLES, SCOPED_ROLES } from "./member-row-menu";
+import { ReorderRosterList } from "./reorder-roster-list";
 
 import {
   changeGroupMemberRoleAction,
   listMembersForPickerAction,
   removeGroupMemberAction,
+  reorderGroupMembersAction,
   setGroupLeaderAction,
 } from "@/app/(app)/groups/_actions/group-actions";
 import { DetailCardHeading } from "@/app/(app)/applications/[id]/_components/detail-card-heading";
@@ -48,7 +55,7 @@ const ROLE_BADGE: Record<
 interface ToastState {
   id: number;
   message: string;
-  tone: "success" | "danger";
+  tone: "success" | "danger" | "warning";
 }
 
 // The members card: the list, and (for active groups) everything that changes
@@ -62,6 +69,8 @@ export function GroupMembersCard({
   access,
   currentMemberId,
   today,
+  isReordering,
+  onReorderingChange,
 }: {
   group: SmallGroupDetail;
   access: SmallGroupAccess;
@@ -69,6 +78,9 @@ export function GroupMembersCard({
   currentMemberId: number | null;
   /** Today at the church ("YYYY-MM-DD"): the join date's default and latest value. */
   today: string;
+  /** Controlled reorder mode (used on guest groups to hide the guests card). */
+  isReordering?: boolean;
+  onReorderingChange?: (reordering: boolean) => void;
 }) {
   const t = useTranslations("GroupMembersCard");
   const tm = useTranslations("GroupMembers");
@@ -76,6 +88,10 @@ export function GroupMembersCard({
   const locale = useLocale() as Locale;
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [internalReordering, setInternalReordering] = useState(false);
+  const [draftOrder, setDraftOrder] = useState<SmallGroupMember[]>(
+    group.members,
+  );
   const [adding, setAdding] = useState(false);
   const [swapTarget, setSwapTarget] = useState<SmallGroupMember | null>(null);
   const [removeTarget, setRemoveTarget] = useState<SmallGroupMember | null>(
@@ -96,12 +112,67 @@ export function GroupMembersCard({
   const permissions = usePermissions();
   const canManage = can(permissions, { smallGroups: ["manageMembers"] });
   const canSetLeader = can(permissions, { smallGroups: ["setLeader"] });
+  const canUpdate = can(permissions, { smallGroups: ["update"] });
   const isFull = access === "full";
+  const reordering = isReordering ?? internalReordering;
+  const canReorder = !isClosed && canUpdate && group.members.length > 1;
   // A member's profile opens when the caller can view members and the member is in their scope:
   // everyone with `members: all`, otherwise the active members of an open group they lead (rule 3).
   const canOpenProfile =
     can(permissions, { members: ["view"] }) &&
     (can(permissions, { members: ["all"] }) || !isClosed);
+
+  function setReordering(next: boolean) {
+    setInternalReordering(next);
+    onReorderingChange?.(next);
+  }
+
+  function startReorder() {
+    setDraftOrder(group.members);
+    setReordering(true);
+  }
+
+  function cancelReorder() {
+    setDraftOrder(group.members);
+    setReordering(false);
+  }
+
+  function saveOrder() {
+    startTransition(async () => {
+      const result = await reorderGroupMembersAction(
+        groupId,
+        draftOrder.map((person) => ({
+          type: person.person.type,
+          id: person.person.id,
+        })),
+      );
+
+      if (result.ok) {
+        setReordering(false);
+        showToast(tm("toasts.orderSaved"));
+
+        return;
+      }
+
+      if (result.error === "rosterChanged") {
+        setReordering(false);
+        router.refresh();
+        showToast(tm("errors.rosterChanged"), "warning");
+
+        return;
+      }
+
+      if (result.error === "closed") {
+        setReordering(false);
+        router.refresh();
+        showToast(tm("errors.closed"), "danger");
+
+        return;
+      }
+
+      showToast(result.message ?? tm("errors.generic"), "danger");
+    });
+  }
 
   function showToast(message: string, tone: ToastState["tone"] = "success") {
     setToast((current) => ({ id: (current?.id ?? 0) + 1, message, tone }));
@@ -172,30 +243,116 @@ export function GroupMembersCard({
         ),
       })}
     >
-      <div className="flex items-start justify-between gap-4">
-        <DetailCardHeading eyebrow={t("eyebrow")}>
-          {isGuestGroup ? t("titleGuestGroup") : t("title")}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <DetailCardHeading eyebrow={t("eyebrow")} id="members-title">
+          {isGuestGroup && !reordering ? t("titleGuestGroup") : t("title")}
         </DetailCardHeading>
-        {!isClosed && canManage && (
-          <Button
-            className="gap-2 font-semibold text-heading"
-            isDisabled={isPending}
-            variant="outline"
-            onPress={openAdd}
-          >
-            <UserPlusIcon
-              aria-hidden="true"
-              className="size-4"
-              strokeWidth={2}
-            />
-            {tm("addMember")}
-          </Button>
+        {!isClosed && !reordering && (canReorder || canManage) && (
+          <div className="flex flex-wrap gap-2.5">
+            {canReorder && (
+              <Button
+                className="gap-2 font-semibold text-heading"
+                isDisabled={isPending}
+                variant="outline"
+                onPress={startReorder}
+              >
+                <ArrowsUpDownIcon
+                  aria-hidden="true"
+                  className="size-4"
+                  strokeWidth={2}
+                />
+                {tm("order")}
+              </Button>
+            )}
+            {canManage && (
+              <Button
+                className="gap-2 font-semibold text-heading"
+                isDisabled={isPending}
+                variant="outline"
+                onPress={openAdd}
+              >
+                <UserPlusIcon
+                  aria-hidden="true"
+                  className="size-4"
+                  strokeWidth={2}
+                />
+                {tm("addMember")}
+              </Button>
+            )}
+          </div>
+        )}
+        {reordering && (
+          <div className="hidden flex-wrap gap-2.5 sm:flex">
+            <Button
+              className="font-semibold text-heading"
+              isDisabled={isPending}
+              variant="outline"
+              onPress={cancelReorder}
+            >
+              {tm("cancelOrder")}
+            </Button>
+            <Button
+              className="gap-2 font-semibold"
+              isPending={isPending}
+              onPress={saveOrder}
+            >
+              <CheckIcon
+                aria-hidden="true"
+                className="size-4"
+                strokeWidth={2}
+              />
+              {tm("done")}
+            </Button>
+          </div>
         )}
       </div>
-      {isGuestGroup && !isClosed && (
+      {isGuestGroup && !isClosed && !reordering && (
         <p className="text-sm text-muted">{t("guestGroupHelp")}</p>
       )}
-      {isClosed || members.length === 0 ? (
+      {reordering && !isClosed ? (
+        <>
+          <p
+            className="flex items-start gap-2.5 text-sm leading-relaxed text-body-secondary"
+            id="reorder-hint"
+          >
+            <ArrowsUpDownIcon
+              aria-hidden="true"
+              className="mt-0.5 size-[18px] shrink-0 text-eyebrow"
+              strokeWidth={1.8}
+            />
+            <span>{tm("reorderHint")}</span>
+          </p>
+          <ReorderRosterList
+            describedBy="reorder-hint"
+            isDisabled={isPending}
+            items={draftOrder}
+            labelledBy="members-title"
+            onChange={setDraftOrder}
+          />
+          <div className="sticky bottom-0 z-20 -mx-6 -mb-4 mt-2 flex gap-3 rounded-b-2xl border-t border-border bg-surface-secondary px-4 pb-4 pt-3.5 sm:hidden">
+            <Button
+              className="h-11 flex-1 font-semibold text-heading"
+              isDisabled={isPending}
+              variant="outline"
+              onPress={cancelReorder}
+            >
+              {tm("cancelOrder")}
+            </Button>
+            <Button
+              className="h-11 flex-1 gap-2 font-semibold"
+              isPending={isPending}
+              onPress={saveOrder}
+            >
+              <CheckIcon
+                aria-hidden="true"
+                className="size-4"
+                strokeWidth={2}
+              />
+              {tm("done")}
+            </Button>
+          </div>
+        </>
+      ) : isClosed || members.length === 0 ? (
         <div className="flex flex-col gap-1 py-3">
           <p className="text-[15px] font-semibold text-heading">
             {group.closedAt
