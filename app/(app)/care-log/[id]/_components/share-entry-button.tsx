@@ -80,10 +80,7 @@ export function ShareEntryButton({
         isOpen={open}
         title={t("dialogTitle")}
         onConfirm={share}
-        onOpenChange={(next) => {
-          if (!next) setMessage("");
-          setOpen(next);
-        }}
+        onOpenChange={setOpen}
       >
         <p>{t("dialogBody")}</p>
         {!insideCare && (

@@ -198,6 +198,7 @@ async function toFailure(
 function revalidateReports(groupId: number | string, reportId?: number) {
   revalidatePath("/groups/reports");
   revalidatePath(`/groups/${groupId}`);
+  revalidatePath("/conversations");
   revalidatePath("/");
   revalidatePath("/dashboard/reports");
   // Attendance, observations and tags are what People to check on is built from.

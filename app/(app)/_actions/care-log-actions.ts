@@ -279,6 +279,8 @@ export async function createCareLogAction(
 
   if (result.ok && input.shareMessage?.trim()) {
     revalidatePath("/conversations");
+    revalidatePath("/dashboard/reports");
+    revalidatePath("/dashboard/prayer");
   }
 
   return !result.ok && input.shareWithElders && result.code === "not_done"
@@ -311,6 +313,8 @@ export async function completeCareLogAction(
 
   if (result.ok && input.shareMessage?.trim()) {
     revalidatePath("/conversations");
+    revalidatePath("/dashboard/reports");
+    revalidatePath("/dashboard/prayer");
   }
 
   return !result.ok && input.shareWithElders && result.code === "not_done"

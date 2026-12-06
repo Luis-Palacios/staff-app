@@ -10,6 +10,7 @@ import {
   LockClosedIcon,
 } from "@heroicons/react/24/outline";
 import { Button } from "@heroui/react";
+import NextLink from "next/link";
 import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -379,7 +380,7 @@ export function CareLogConversationCard({
         </p>
       )}
 
-      {canComment && (
+      {canComment && linked ? (
         <ConversationComposer
           isPending={isPending}
           note={composerNote}
@@ -391,6 +392,15 @@ export function CareLogConversationCard({
           onChange={updateDraft}
           onSubmit={send}
         />
+      ) : (
+        !linked && (
+          <p className="flex-none border-t border-separator bg-surface-secondary px-5 py-4 text-[13.5px] text-muted">
+            {t("errors.notLinked")}{" "}
+            <NextLink className="font-semibold underline" href="/users/me">
+              {t("openMyProfile")}
+            </NextLink>
+          </p>
+        )
       )}
     </section>
   );

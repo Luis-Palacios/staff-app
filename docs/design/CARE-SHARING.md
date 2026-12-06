@@ -107,6 +107,7 @@ Implementation spec for **Care sharing Part 2: conversations on care log entries
 | 5. Verification (`tsc`, `lint`, `build`) | ✅ | `be3f6e3` |
 | Review fixes (Part 2): sync `CareLogConversationCard` `initialThread` on `router.refresh()`, gate `reportConversation` preferences/actions on `canSeeReportConversationsInbox`, revalidate `/conversations` on create/complete with `shareMessage` | ✅ | `f12f02c` |
 | Browser-check fix (Part 2): `ConfirmDialog` body wrapper `<p>` → `<div>` to avoid React DOM-nesting errors with share message textarea | ✅ | `0ffb4c9` |
+| PR #131 review fixes (Part 2): gate composer on `canComment && linked` with unlinked profile hint, preserve `ShareEntryButton` message on failure, revalidate `/conversations` + dashboards on care/report submit | ✅ | `HEAD` |
 
 ### Part 2 Browser checks
 
