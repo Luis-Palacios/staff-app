@@ -176,6 +176,13 @@
     "leaderHint": "{leader} lidera este grupo. Si eliges Líder, pasará a ser colíder.",
     "cancel": "Cancelar",
     "submit": "Agregar al grupo",
+    "order": "Ordenar",
+    "done": "Listo",
+    "cancelOrder": "Cancelar",
+    "reorderHint": "Arrastra a las personas en el orden en que llenas tus reportes.",
+    "moveUp": "Subir a {name}",
+    "moveDown": "Bajar a {name}",
+    "guestBadge": "Invitado",
     "swap": {
       "title": "¿Hacer líder a {name}?",
       "body": "{current} lidera este grupo ahora. Pasará a ser colíder y {name} liderará desde hoy. Ambos cambios quedan en su historial.",
@@ -190,12 +197,14 @@
       "added": "Se agregó a {name} al grupo",
       "roleChanged": "Rol cambiado",
       "leaderSet": "{name} ahora es líder",
-      "removed": "Se quitó a {name} del grupo"
+      "removed": "Se quitó a {name} del grupo",
+      "orderSaved": "Orden guardado."
     },
     "errors": {
       "closed": "Este grupo está cerrado, así que no se puede cambiar.",
       "hasLeader": "Este grupo ya tiene un líder. Actualiza la página e inténtalo de nuevo.",
       "alreadyInGroup": "{name} ya está en este grupo.",
+      "rosterChanged": "Alguien entró o salió de este grupo mientras ordenabas. Esta es la lista actual.",
       "generic": "Algo salió mal. Inténtalo de nuevo."
     },
     "onlyActive": "Solo se muestran los miembros activos."

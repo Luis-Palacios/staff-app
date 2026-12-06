@@ -63,9 +63,7 @@ export function GroupGuestsCard({
     can(permissions, { guests: ["search"] });
   const canView = can(permissions, { guests: ["view"] });
   const canEdit = can(permissions, { guests: ["update"] });
-  const guests = group.members
-    .filter((row) => row.person.type === "guest")
-    .sort((a, b) => a.person.name.localeCompare(b.person.name));
+  const guests = group.members.filter((row) => row.person.type === "guest");
 
   function showToast(message: string, tone: ToastState["tone"] = "success") {
     setToast((current) => ({ id: (current?.id ?? 0) + 1, message, tone }));

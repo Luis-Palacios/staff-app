@@ -45,21 +45,6 @@ const ROLE_BADGE: Record<
   member: { tone: "neutral", variant: "ring-dot" },
 };
 
-const ROLE_ORDER: Record<SmallGroupRole, number> = {
-  leader: 0,
-  co_leader: 1,
-  member: 2,
-};
-
-/** Leader, co-leaders, members; then by name. */
-function sortMembers(members: SmallGroupMember[]): SmallGroupMember[] {
-  return [...members].sort(
-    (a, b) =>
-      ROLE_ORDER[a.role] - ROLE_ORDER[b.role] ||
-      a.person.name.localeCompare(b.person.name),
-  );
-}
-
 interface ToastState {
   id: number;
   message: string;
@@ -101,10 +86,10 @@ export function GroupMembersCard({
     null,
   );
   const [pickerError, setPickerError] = useState<string | null>(null);
-  // A guest group's guests have their own card; this one holds its leaders and members.
-  const people = group.members.filter((row) => row.person.type === "member");
-  const members = sortMembers(people);
-  const leader = people.find((member) => member.role === "leader");
+  // A guest group's guests have their own card; this one holds its leaders and members,
+  // preserving the API's roster order.
+  const members = group.members.filter((row) => row.person.type === "member");
+  const leader = members.find((member) => member.role === "leader");
   const isGuestGroup = group.audience === "guests";
   const groupId = String(group.id);
   const isClosed = group.closedAt !== null;
