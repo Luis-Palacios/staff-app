@@ -26,7 +26,7 @@ Work through it **stage by stage**, one reviewable commit per stage, on the **`f
 | 3. Reorder mode UI (dnd-kit, keyboard/button controls, guest groups, responsive & a11y) | ✅ | `2d689b8` |
 | Review fixes (guard header actions on `!isClosed`, `text-foreground`) | ✅ | `915d39f` |
 | PR #132 review fixes (localized dnd-kit a11y, edge focus + live announcements, shared `ROLE_BADGE`, `useId()`) | ✅ | `cde4980` |
-| Follow-up (`fix/group-member-order-guest-reports`): guest group report form in one list, in the group's order; *Order* on the guests card too | ✅ | (this commit) |
+| Follow-up (`fix/group-member-order-guest-reports`): guest group report form in one list, in the group's order; *Order* on the guests card too | ✅ | `79f6966` |
 
 ### Browser checks (Dec 6, 2026 — Chrome DevTools, local stack)
 
