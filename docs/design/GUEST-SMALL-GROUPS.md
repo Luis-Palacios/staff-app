@@ -70,13 +70,13 @@ below.
 
 | Stage | Status | Commit |
 | --- | --- | --- |
-| 1. Permissions, types, API client, the setting | ✅ | `9014126` |
-| 2. Menu, Groups badge, New group audience | ✅ | `316cc84` |
-| 3. Group detail for guest groups | ✅ | `89bf3fa`, `64f30f6` |
-| 4. Report form and report detail with guests | ✅ | `c98b0c8`, `2a73445` |
-| 5. Guests list, detail and form | ✅ | `eaeb7f0` |
-| 6. Badges elsewhere and `person` everywhere | ✅ | `fd937c1` |
-| 7. Design review fixes | ✅ | this commit |
+| 1. Permissions, types, API client, the setting | ✅ | `13501b6` |
+| 2. Menu, Groups badge, New group audience | ✅ | `f89889d` |
+| 3. Group detail for guest groups | ✅ | `f383393`, `f6dcb1a` |
+| 4. Report form and report detail with guests | ✅ | `8a5162c`, `2d6b4b3` |
+| 5. Guests list, detail and form | ✅ | `1ab5453` |
+| 6. Badges elsewhere and `person` everywhere | ✅ | `bf3082b` |
+| 7. Design review fixes | ✅ | `1725c70` |
 
 ### Where to pick up
 
