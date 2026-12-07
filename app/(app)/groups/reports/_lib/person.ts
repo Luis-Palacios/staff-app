@@ -25,11 +25,3 @@ export const MISSED_STREAK_MIN = 2;
 export function personKey(person: Pick<Person, "type" | "id">): string {
   return `${person.type}:${person.id}`;
 }
-
-/** Guests first, then leaders and members, each in the API's order. Member groups stay as they are. */
-export function guestsFirst<T extends { person: Person }>(people: T[]): T[] {
-  return [
-    ...people.filter((row) => row.person.type === "guest"),
-    ...people.filter((row) => row.person.type !== "guest"),
-  ];
-}

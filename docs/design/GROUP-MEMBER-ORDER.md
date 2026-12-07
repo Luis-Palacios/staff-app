@@ -26,6 +26,7 @@ Work through it **stage by stage**, one reviewable commit per stage, on the **`f
 | 3. Reorder mode UI (dnd-kit, keyboard/button controls, guest groups, responsive & a11y) | ✅ | `2d689b8` |
 | Review fixes (guard header actions on `!isClosed`, `text-foreground`) | ✅ | `915d39f` |
 | PR #132 review fixes (localized dnd-kit a11y, edge focus + live announcements, shared `ROLE_BADGE`, `useId()`) | ✅ | `cde4980` |
+| Follow-up (`fix/group-member-order-guest-reports`): guest group report form in one list, in the group's order; *Order* on the guests card too | ✅ | (this commit) |
 
 ### Browser checks (Dec 6, 2026 — Chrome DevTools, local stack)
 
@@ -42,6 +43,18 @@ Verified against `http://localhost:3001` (`auth-server :5000`, `membership-manag
 ### Decisions and deviations
 
 - Drag-and-drop library: `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` (first drag-and-drop library in `staff-app`, chosen for pointer, touch, and keyboard accessibility with React 19).
+- **Guest group report form (follow-up, Dec 7, 2026):** the form used to show a guest group's guests
+  first (`guestsFirst`) in a *Guests* block and then a *Leaders and members* block, which split a
+  family of guests and members. It now lists everyone in one list in the API's order, in the quick
+  list, the review, edit and one person at a time. A guest's row carries a *Guest* / *Invitado* tag
+  (`GuestsBadge`, `ReportForm.guestTag`) next to the name; *Someone new came* sits below the list.
+  `ReportForm.guestsBlock`, `membersBlock` and `noGuestsYet` were removed. The group page keeps its two
+  cards (rule 10). The canvas board `ReportFormGuests` still shows the two blocks.
+- **Order on the guests card (follow-up, Dec 7, 2026):** a guest group's *Guests* card also has
+  *Order* / *Ordenar*, before *Add a guest*. It opens the same reorder mode as the members card's
+  (`GroupRosterSection` holds the state; `canReorderGroup` in `group-members-card.tsx` is the one
+  visibility check), and the members card resets its draft whenever reorder mode starts. Not on the
+  canvas yet.
 
 ## Token changes
 
@@ -63,7 +76,7 @@ None. Uses existing semantic tokens (`--surface`, `--surface-secondary`, `--bord
 
 ### Reorder mode
 
-- **Entry:** **Order** / **Ordenar** button in the `GroupMembersCard` header (visible only when `!isClosed`, caller has `smallGroups: update`, and `group.members.length > 1`).
+- **Entry:** **Order** / **Ordenar** button in the `GroupMembersCard` header, and in a guest group also in the `GroupGuestsCard` header (visible only when `!isClosed`, caller has `smallGroups: update`, and `group.members.length > 1`: `canReorderGroup`).
 - **Guest groups:** Out of reorder mode, `GroupGuestsCard` and `GroupMembersCard` each render their own people in the API's relative order. In reorder mode, `GroupGuestsCard` is hidden and `GroupMembersCard` renders the unified `group.members` list (members + guests).
 - **Header & footer actions:**
   - Desktop (`sm` and up): **Cancel** / **Cancelar** and **Done** / **Listo** in the card header.
@@ -88,7 +101,8 @@ None. Uses existing semantic tokens (`--surface`, `--surface-secondary`, `--bord
 
 ## Not in this spec
 
-- Report form and saved report view (they already render the API's order).
+- Saved report view (it already renders the API's order). The report form also renders it, except a
+  guest group's form, which put guests first until the follow-up above.
 - Families/households as data or dividers between families.
 - Custom order in other lists (insights, care, prayer).
 

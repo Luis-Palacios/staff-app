@@ -21,7 +21,6 @@ import {
   PencilSquareIcon,
   PlusIcon,
   UserGroupIcon,
-  UsersIcon,
 } from "@heroicons/react/24/outline";
 import { Label, TextArea, TextField } from "@heroui/react";
 import clsx from "clsx";
@@ -49,6 +48,7 @@ import {
   personKey,
 } from "@/app/(app)/groups/reports/_lib/person";
 import { TEXT_MAX } from "@/app/(app)/groups/reports/_lib/report-schema";
+import { GuestsBadge } from "@/components/guests-badge";
 import { InitialsAvatar } from "@/components/initials-avatar";
 import { card, title } from "@/components/primitives";
 import { formatCalendarShortDate } from "@/lib/format-date";
@@ -144,39 +144,6 @@ function ColumnTitle({
   );
 }
 
-// The title strip of one block of a guest group's attendance: icon, name and how many. It sticks
-// while its block scrolls past: under the top bar on a phone, under the column header from `md`.
-function BlockHeading({
-  id,
-  icon: Icon,
-  count,
-  children,
-}: {
-  id: string;
-  icon: typeof HandRaisedIcon;
-  count: number;
-  children: ReactNode;
-}) {
-  return (
-    <h3
-      className={clsx(
-        "sticky top-(--topbar-height) z-10 flex items-center gap-2 border-y border-separator px-4 py-2.5 text-sm font-semibold text-heading first:border-t-0 sm:px-5",
-        "md:top-[calc(var(--topbar-height)+var(--attendance-header-height))]",
-        stripBackground,
-      )}
-      id={id}
-    >
-      <Icon
-        aria-hidden="true"
-        className="size-4 text-eyebrow"
-        strokeWidth={1.8}
-      />
-      {children}
-      <span className="font-normal text-muted tabular-nums">{count}</span>
-    </h3>
-  );
-}
-
 function PersonRow({
   person,
   meetingDate,
@@ -253,8 +220,15 @@ function PersonRow({
       <div className="flex min-w-0 items-center gap-3">
         <InitialsAvatar name={person.name} size="md" />
         <div className="flex min-w-0 flex-col">
-          <span className="truncate text-sm font-semibold text-heading">
-            {person.name}
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-sm font-semibold text-heading">
+              {person.name}
+            </span>
+            {/* Guests and members share one list, so a guest's row says so even when the line
+                below shows a hint instead of "Participant". */}
+            {isGuest && (
+              <GuestsBadge className="shrink-0" label={t("guestTag")} />
+            )}
           </span>
           <span
             className={clsx(
@@ -387,7 +361,7 @@ export function ReportListStep({
   onItems,
   footer,
 }: {
-  /** In display order: a guest group lists its guests first. */
+  /** In the group's order, as the API sends it. */
   people: ReportRosterPerson[];
   answers: Record<string, ReportDraftAnswer>;
   meetingDate: string;
@@ -399,7 +373,7 @@ export function ReportListStep({
   showOpen?: boolean;
   items: DraftItems;
   tagContext: TagContext;
-  /** A guest group splits the list into Guests and Leaders and members. */
+  /** A guest group adds *Someone new came* below the list. */
   audience: GroupAudience;
   guests: ReportGuestControls | null;
   /** `key` is the person's `personKey`. */
@@ -422,8 +396,6 @@ export function ReportListStep({
   const marked = people.filter((person) =>
     isMarked(answers[personKey(person.person)]),
   ).length;
-  const guestRows = people.filter((person) => person.person.type === "guest");
-  const otherRows = people.filter((person) => person.person.type !== "guest");
 
   function toggleNote(key: string) {
     setOpenNotes((current) => {
@@ -514,47 +486,16 @@ export function ReportListStep({
                 : ""}
           </span>
         </div>
-        {audience === "guests" ? (
-          <>
-            <section aria-labelledby="guests-block-title">
-              <BlockHeading
-                count={guestRows.length}
-                icon={HandRaisedIcon}
-                id="guests-block-title"
-              >
-                {t("guestsBlock")}
-              </BlockHeading>
-              {guestRows.length > 0 ? (
-                <ul className="divide-y divide-separator">{rows(guestRows)}</ul>
-              ) : (
-                <p className="px-4 py-3.5 text-sm text-muted sm:px-5">
-                  {t("noGuestsYet")}
-                </p>
-              )}
-              {guests && (
-                <SomeoneNewButton
-                  className="border-t border-separator px-4 py-4 sm:px-5"
-                  controls={guests}
-                />
-              )}
-            </section>
-            {otherRows.length > 0 && (
-              <section aria-labelledby="members-block-title">
-                <BlockHeading
-                  count={otherRows.length}
-                  icon={UsersIcon}
-                  id="members-block-title"
-                >
-                  {t("membersBlock")}
-                </BlockHeading>
-                <ul className="divide-y divide-separator">{rows(otherRows)}</ul>
-              </section>
-            )}
-          </>
-        ) : (
-          <ul className="divide-y divide-separator border-t border-separator md:border-t-0">
-            {rows(people)}
-          </ul>
+        {/* Everyone in the group's order (group member order, rule 7): in a guest group guests and
+            members share one list, so a family stays together. */}
+        <ul className="divide-y divide-separator border-t border-separator md:border-t-0">
+          {rows(people)}
+        </ul>
+        {audience === "guests" && guests && (
+          <SomeoneNewButton
+            className="border-t border-separator px-4 py-4 sm:px-5"
+            controls={guests}
+          />
         )}
       </section>
 

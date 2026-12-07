@@ -72,7 +72,7 @@ import {
 } from "@/app/(app)/groups/reports/_actions/report-actions";
 import { formatChurchSunday } from "@/app/(app)/groups/reports/_lib/format-church-sunday";
 import { defaultMeetingDate } from "@/app/(app)/groups/reports/_lib/meeting-dates";
-import { guestsFirst, personKey } from "@/app/(app)/groups/reports/_lib/person";
+import { personKey } from "@/app/(app)/groups/reports/_lib/person";
 import { emptyDraftItems } from "@/app/(app)/groups/reports/_lib/report-items-draft";
 import { firstNameOf } from "@/lib/report-items";
 import { tagContextOf } from "@/app/(app)/groups/reports/_lib/report-tags";
@@ -651,7 +651,7 @@ export function ReportFlow({
 
     if (next === "guided") {
       const firstOpen = firstOpenIndex(
-        guestsFirst(roster.roster.people),
+        roster.roster.people,
         draftRef.current.answers,
       );
 
@@ -838,8 +838,9 @@ export function ReportFlow({
 
   const ready = roster.status === "ready" ? roster : null;
   const audience = ready?.roster.smallGroup.audience ?? "members";
-  // A guest group lists its guests first, in the quick list, the review and one person at a time.
-  const people = guestsFirst(ready?.roster.people ?? []);
+  // Everyone in the group's order (group member order), guests and members together, in the quick
+  // list, the review and one person at a time.
+  const people = ready?.roster.people ?? [];
   const guestActions = useReportGuests({
     groupId,
     groupName: group.name,
@@ -854,7 +855,7 @@ export function ReportFlow({
 
       // One person at a time: go to the new guest, who now needs the second answer.
       if (step === "people") {
-        const index = guestsFirst(next.people).findIndex(
+        const index = next.people.findIndex(
           (row) => personKey(row.person) === key,
         );
 

@@ -4,7 +4,11 @@ import type { SmallGroupDetail } from "@/api/small-groups-api/types";
 import type { Locale } from "@/lib/locale-shared";
 
 import { useState, useTransition } from "react";
-import { ClockIcon, UserPlusIcon } from "@heroicons/react/24/outline";
+import {
+  ArrowsUpDownIcon,
+  ClockIcon,
+  UserPlusIcon,
+} from "@heroicons/react/24/outline";
 import { Button } from "@heroui/react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -35,12 +39,19 @@ interface ToastState {
 export function GroupGuestsCard({
   group,
   today,
+  onReorder,
 }: {
   group: SmallGroupDetail;
   /** Today at the church ("YYYY-MM-DD"). */
   today: string;
+  /**
+   * Opens the group's reorder mode (the same one as the members card's *Order*). Given only when
+   * the caller can reorder; without it the button doesn't show.
+   */
+  onReorder?: () => void;
 }) {
   const t = useTranslations("GroupGuestsCard");
+  const tm = useTranslations("GroupMembers");
   const tToast = useTranslations("GuestStatusToast");
   const locale = useLocale() as Locale;
   const [isPending, startTransition] = useTransition();
@@ -94,23 +105,43 @@ export function GroupGuestsCard({
         className: "flex min-w-0 flex-col gap-2 px-6 pb-4 pt-5",
       })}
     >
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <DetailCardHeading eyebrow={t("eyebrow")}>
           {t("title")}
         </DetailCardHeading>
-        {canAdd && (
-          <Button
-            className="gap-2 font-semibold"
-            isDisabled={isPending}
-            onPress={() => setAdding(true)}
-          >
-            <UserPlusIcon
-              aria-hidden="true"
-              className="size-4"
-              strokeWidth={2}
-            />
-            {t("add")}
-          </Button>
+        {(onReorder || canAdd) && (
+          <div className="flex flex-wrap gap-2.5">
+            {/* The same reorder mode as the members card's: everyone in one list. */}
+            {onReorder && (
+              <Button
+                className="gap-2 font-semibold text-heading"
+                isDisabled={isPending}
+                variant="outline"
+                onPress={onReorder}
+              >
+                <ArrowsUpDownIcon
+                  aria-hidden="true"
+                  className="size-4"
+                  strokeWidth={2}
+                />
+                {tm("order")}
+              </Button>
+            )}
+            {canAdd && (
+              <Button
+                className="gap-2 font-semibold"
+                isDisabled={isPending}
+                onPress={() => setAdding(true)}
+              >
+                <UserPlusIcon
+                  aria-hidden="true"
+                  className="size-4"
+                  strokeWidth={2}
+                />
+                {t("add")}
+              </Button>
+            )}
+          </div>
         )}
       </div>
 

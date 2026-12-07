@@ -49,6 +49,18 @@ interface ToastState {
   tone: "success" | "danger" | "warning";
 }
 
+/** Who sees *Order* (rule 9): `smallGroups: update`, an open group, and two people or more. */
+export function canReorderGroup(
+  group: SmallGroupDetail,
+  permissions: Parameters<typeof can>[0],
+): boolean {
+  return (
+    group.closedAt === null &&
+    can(permissions, { smallGroups: ["update"] }) &&
+    group.members.length > 1
+  );
+}
+
 // The members card: the list, and (for active groups) everything that changes
 // it. Each action saves on its own through a server action, confirms first
 // when it swaps the leader or removes someone, and ends in a toast. The page
@@ -105,10 +117,17 @@ export function GroupMembersCard({
   const permissions = usePermissions();
   const canManage = can(permissions, { smallGroups: ["manageMembers"] });
   const canSetLeader = can(permissions, { smallGroups: ["setLeader"] });
-  const canUpdate = can(permissions, { smallGroups: ["update"] });
   const isFull = access === "full";
   const reordering = isReordering ?? internalReordering;
-  const canReorder = !isClosed && canUpdate && group.members.length > 1;
+  const canReorder = canReorderGroup(group, permissions);
+  // Reorder mode can also start from the guests card (a guest group), so every start begins from
+  // the group's current order, whichever card opened it.
+  const [wasReordering, setWasReordering] = useState(reordering);
+
+  if (reordering !== wasReordering) {
+    setWasReordering(reordering);
+    if (reordering) setDraftOrder(group.members);
+  }
   // A member's profile opens when the caller can view members and the member is in their scope:
   // everyone with `members: all`, otherwise the active members of an open group they lead (rule 3).
   const canOpenProfile =

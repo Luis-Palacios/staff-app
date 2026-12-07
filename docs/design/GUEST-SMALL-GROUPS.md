@@ -140,8 +140,9 @@ work: the admin user (lrpalaciosdev@gmail.com) to member #1 Lesbia Cruz, and *Lu
   Prueba, Beto Prueba).
 - **Stage 4:** the form keys answers by `personKey` (`"member:12"` / `"guest:4"`, `_lib/person.ts`);
   drafts saved with plain member ids are migrated on load. The attendance input sends `memberId` or
-  `guestId`. A guest group's roster is shown guests first (`guestsFirst`), in the quick list, review,
-  edit and one person at a time; the API also sends `audience` on the roster and detail `smallGroup`
+  `guestId`. A guest group's roster was shown guests first (`guestsFirst`), in the quick list, review,
+  edit and one person at a time; since group member order it is one list in the group's order, with
+  a *Guest* tag on guests (`GROUP-MEMBER-ORDER.md`); the API also sends `audience` on the roster and detail `smallGroup`
   (typed now). `_components/report-guests.tsx` holds `useReportGuests` (add/remove dialogs, toast,
   roster reload, marks), `SomeoneNewButton` and `StoppedComingPanel`; `ReportListStep` and
   `PersonStep` get `guests` (null for member groups) and `audience`.
