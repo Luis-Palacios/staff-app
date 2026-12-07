@@ -51,7 +51,7 @@ export function parseCalendarQuery(
   const filter = first(search.filter);
   const group = first(search.group);
   const kinds = [search.kind ?? []].flat();
-  const mine = filter !== "all";
+  const mine = filter === "mine";
 
   return {
     view: view === "month" || view === "agenda" ? view : null,
@@ -82,10 +82,10 @@ export function calendarHref(
 
   if (next.month !== monthOf(today)) params.set("month", next.month);
 
-  if (next.filter === "all") {
-    params.set("filter", "all");
-
-    if (next.groupId !== null) params.set("group", String(next.groupId));
+  if (next.filter === "mine") {
+    params.set("filter", "mine");
+  } else if (next.groupId !== null) {
+    params.set("group", String(next.groupId));
   }
 
   for (const kind of next.kinds) params.append("kind", kind);
