@@ -17,7 +17,6 @@ import type { Locale } from "@/lib/locale-shared";
 import { useState } from "react";
 import {
   BuildingLibraryIcon,
-  HandRaisedIcon,
   PencilSquareIcon,
   PlusIcon,
   UserGroupIcon,
@@ -72,8 +71,8 @@ const rowGrid = (withNotes: boolean, withCare = false) =>
   );
 
 /**
- * The tint of the column header and block headings: `surface-secondary` at 50% over the card,
- * mixed into one opaque colour because both strips stick and the rows scroll underneath them.
+ * The tint of the column header: `surface-secondary` at 50% over the card, mixed into one opaque
+ * colour because the strip sticks and the rows scroll underneath it.
  */
 const stripBackground =
   "bg-[color-mix(in_oklab,var(--surface-secondary)_50%,var(--surface))]";
@@ -81,6 +80,8 @@ const stripBackground =
 // The two questions, with the icons the report's summary tiles use for the same totals.
 const MeetingIcon = UserGroupIcon;
 const ChurchIcon = BuildingLibraryIcon;
+
+type HeroIcon = typeof UserGroupIcon;
 
 export function isMarked(answer: ReportDraftAnswer | undefined) {
   return (
@@ -98,7 +99,7 @@ function AnswerColumn({
   title,
   children,
 }: {
-  icon: typeof HandRaisedIcon;
+  icon: HeroIcon;
   title: string;
   children: ReactNode;
 }) {
@@ -129,7 +130,7 @@ function ColumnTitle({
   icon: Icon,
   children,
 }: {
-  icon: typeof HandRaisedIcon;
+  icon: HeroIcon;
   children: ReactNode;
 }) {
   return (
