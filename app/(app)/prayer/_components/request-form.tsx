@@ -108,7 +108,7 @@ export function RequestForm({
 
     setSaving(true);
 
-    const text = toItemInput({ key: "", segments }).segments;
+    const text = toItemInput({ segments }).segments;
     const result = editing
       ? await updatePrayerRequestAction(request.id, {
           ...(textLocked ? {} : { segments: text }),

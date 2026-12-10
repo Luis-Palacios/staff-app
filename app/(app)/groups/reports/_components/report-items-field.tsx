@@ -6,12 +6,13 @@ import type {
   DraftItems,
   DraftSegment,
 } from "@/app/(app)/groups/reports/_lib/report-items-draft";
+import type { ReactNode } from "react";
 import type { TagContext } from "@/app/(app)/groups/reports/_lib/report-tags";
 import type { FocusRequest, ItemBreak } from "./report-item-editor";
 
 import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import { ReportItemEditor, ROW_BUTTON } from "./report-item-editor";
 import { ShortNamesContext } from "./report-tag-node";
@@ -315,10 +316,13 @@ export function ReportItemsField({
 export function ReportItemsFields({
   items,
   tagContext,
+  stillPraying,
   onChange,
 }: {
   items: DraftItems;
   tagContext?: TagContext;
+  /** *Still praying for*, shown above the prayer items (held reports only). */
+  stillPraying?: ReactNode;
   onChange: (section: ReportSectionKey, items: DraftItem[]) => void;
 }) {
   // Chip labels are per report (rule 11), so they're worked out across all three sections.
@@ -328,13 +332,15 @@ export function ReportItemsFields({
     <ShortNamesContext.Provider value={names}>
       <div className="flex max-w-[760px] flex-col gap-7">
         {REPORT_SECTION_KEYS.map((section) => (
-          <ReportItemsField
-            key={section}
-            items={items[section]}
-            section={section}
-            tagContext={tagContext}
-            onChange={(next) => onChange(section, next)}
-          />
+          <Fragment key={section}>
+            {section === "prayer" && stillPraying}
+            <ReportItemsField
+              items={items[section]}
+              section={section}
+              tagContext={tagContext}
+              onChange={(next) => onChange(section, next)}
+            />
+          </Fragment>
         ))}
       </div>
     </ShortNamesContext.Provider>

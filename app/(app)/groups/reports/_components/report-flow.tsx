@@ -55,6 +55,7 @@ import { ReportFooterStatus } from "./report-footer-status";
 import { useReportGuests } from "./report-guests";
 import { isMarked, ReportListStep } from "./report-list-step";
 import { ReportStepper } from "./report-stepper";
+import { StillPraying } from "./still-praying";
 import { ResumeCard } from "./resume-card";
 import { ReportStatusPill, SaveStatus } from "./save-status";
 
@@ -73,8 +74,13 @@ import {
 import { formatChurchSunday } from "@/app/(app)/groups/reports/_lib/format-church-sunday";
 import { defaultMeetingDate } from "@/app/(app)/groups/reports/_lib/meeting-dates";
 import { personKey } from "@/app/(app)/groups/reports/_lib/person";
-import { emptyDraftItems } from "@/app/(app)/groups/reports/_lib/report-items-draft";
-import { firstNameOf } from "@/lib/report-items";
+import {
+  type DraftSegment,
+  emptyDraftItems,
+  isEmptyItem,
+  newDraftItem,
+} from "@/app/(app)/groups/reports/_lib/report-items-draft";
+import { firstNameOf, ITEMS_MAX } from "@/lib/report-items";
 import { tagContextOf } from "@/app/(app)/groups/reports/_lib/report-tags";
 import {
   addedPeople,
@@ -605,6 +611,20 @@ export function ReportFlow({
     );
   }
 
+  /** An answered request adds a praise item linked to it (rule 16); the leader can edit it. */
+  function addPraise(segments: DraftSegment[], requestId: number) {
+    const praise = draftRef.current.items.praise;
+    const [only] = praise;
+    const next =
+      praise.length === 1 && only && isEmptyItem(only)
+        ? [newDraftItem(segments, requestId)]
+        : praise.length >= ITEMS_MAX
+          ? praise
+          : [...praise, newDraftItem(segments, requestId)];
+
+    changeItems("praise", next);
+  }
+
   function changeGroup(nextId: number) {
     if (nextId === groupId || savedId !== null) return;
 
@@ -970,6 +990,15 @@ export function ReportFlow({
     people,
     answers: draft.answers,
   });
+  const stillPraying =
+    can(permissions, { prayerRequest: ["view"] }) && draft.met ? (
+      <StillPraying
+        groupId={groupId}
+        reportId={savedId}
+        today={today}
+        onPraise={addPraise}
+      />
+    ) : undefined;
   const heading = submitted
     ? t("editTitle")
     : step === "review"
@@ -1389,6 +1418,7 @@ export function ReportFlow({
         {step === "group" && (
           <GroupStep
             items={draft.items}
+            stillPraying={stillPraying}
             tagContext={tagContext}
             onBack={() => setStep("people")}
             onChange={changeItems}
@@ -1503,6 +1533,7 @@ export function ReportFlow({
                 people={people}
                 shortSundayLabel={shortSundayLabel}
                 showOpen={step !== "review"}
+                stillPraying={stillPraying}
                 tagContext={tagContext}
                 tintUnanswered={step !== "quick"}
                 onAnswer={answer}

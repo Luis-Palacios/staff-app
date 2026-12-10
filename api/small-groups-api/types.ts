@@ -1,3 +1,4 @@
+import type { PrayerRequestRef } from "@/api/prayer-requests-api/types";
 import type { CareLogEntry } from "@/api/care-log-api/types";
 import type { ConversationStatus } from "@/api/conversations-api/types";
 import type { GuestInactiveReason } from "@/api/guests-api/types";
@@ -335,6 +336,10 @@ export type ReportSegment =
 export interface ReportItem {
   id: number;
   segments: ReportSegment[];
+  /** The prayer request this item owns or links to; only for viewers who can see it. */
+  prayerRequest?: PrayerRequestRef | null;
+  /** Only for viewers who can edit the report: send it back on save so the link survives. */
+  prayerRequestId?: number | null;
 }
 
 export type ReportSections = Record<ReportSectionKey, ReportItem[]>;
@@ -346,6 +351,8 @@ export type ReportSegmentInput =
 
 export interface ReportItemInput {
   segments: ReportSegmentInput[];
+  /** Keeps the item tied to its prayer request (a praise item answering one, or an edited prayer item). */
+  prayerRequestId?: number | null;
 }
 
 export type ReportSectionsInput = Record<ReportSectionKey, ReportItemInput[]>;

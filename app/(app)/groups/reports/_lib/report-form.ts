@@ -60,6 +60,7 @@ function itemsOf(report: ReportDetail): DraftItems {
                       },
                     },
             ),
+            item.prayerRequestId ?? null,
           ),
         )
       : [newDraftItem()];

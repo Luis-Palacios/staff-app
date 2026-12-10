@@ -18,6 +18,8 @@ export interface DraftItem {
   /** Identity for React and focus only; never sent. */
   key: string;
   segments: DraftSegment[];
+  /** The prayer request this item is tied to, carried so a save sends it back. */
+  prayerRequestId?: number | null;
 }
 
 export type DraftItems = Record<ReportSectionKey, DraftItem[]>;
@@ -30,8 +32,15 @@ export function newItemKey(): string {
   return `item-${Date.now().toString(36)}-${counter}`;
 }
 
-export function newDraftItem(segments: DraftSegment[] = []): DraftItem {
-  return { key: newItemKey(), segments: mergeText(segments) };
+export function newDraftItem(
+  segments: DraftSegment[] = [],
+  prayerRequestId: number | null = null,
+): DraftItem {
+  return {
+    key: newItemKey(),
+    segments: mergeText(segments),
+    ...(prayerRequestId !== null && { prayerRequestId }),
+  };
 }
 
 /** A section always shows at least one (empty) item to type in. */
@@ -83,7 +92,9 @@ export function itemsFromText(text: string): DraftItem[] {
 }
 
 /** The API's item: whitespace collapsed, ends trimmed, people as ids only. */
-export function toItemInput(item: DraftItem): ReportItemInput {
+export function toItemInput(
+  item: Pick<DraftItem, "segments" | "prayerRequestId">,
+): ReportItemInput {
   const segments = mergeText(item.segments).map((segment) =>
     segment.type === "text"
       ? { type: "text" as const, text: segment.text.replace(/\s+/g, " ") }
@@ -98,5 +109,10 @@ export function toItemInput(item: DraftItem): ReportItemInput {
   if (first?.type === "text") first.text = first.text.trimStart();
   if (last?.type === "text") last.text = last.text.trimEnd();
 
-  return { segments: segments.filter((s) => s.type !== "text" || s.text) };
+  return {
+    segments: segments.filter((s) => s.type !== "text" || s.text),
+    ...(item.prayerRequestId != null && {
+      prayerRequestId: item.prayerRequestId,
+    }),
+  };
 }

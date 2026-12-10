@@ -757,7 +757,17 @@ declare const messages: {
     "nmDraftTitle": "Replace the draft with no meeting?",
     "nmDraftBody": "You started a report for {date} ({answered, number} of {total, number} people answered). Saving the date as no meeting deletes that draft.",
     "nmKeep": "Keep the draft",
-    "nmConfirm": "Delete draft and save"
+    "nmConfirm": "Delete draft and save",
+    "still": {
+      "title": "Still praying for",
+      "optional": "(optional)",
+      "hint": "Update these now. They save right away, not with the report.",
+      "waitSave": "Save the report first to record that you prayed. Answered and No longer needed work now.",
+      "still": "Still praying",
+      "answered": "Answered",
+      "readOnly": "You can see this request but not change it.",
+      "showAll": "Show all {count}"
+    }
   },
   "GroupReportsCard": {
     "eyebrow": "Reports",

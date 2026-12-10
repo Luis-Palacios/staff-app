@@ -356,6 +356,7 @@ export function ReportListStep({
   showOpen = false,
   items,
   tagContext,
+  stillPraying,
   audience,
   guests,
   onAnswer,
@@ -374,6 +375,8 @@ export function ReportListStep({
   showOpen?: boolean;
   items: DraftItems;
   tagContext: TagContext;
+  /** *Still praying for*, above the prayer items. */
+  stillPraying?: ReactNode;
   /** A guest group adds *Someone new came* below the list. */
   audience: GroupAudience;
   guests: ReportGuestControls | null;
@@ -517,6 +520,7 @@ export function ReportListStep({
         </div>
         <ReportItemsFields
           items={items}
+          stillPraying={stillPraying}
           tagContext={tagContext}
           onChange={onItems}
         />

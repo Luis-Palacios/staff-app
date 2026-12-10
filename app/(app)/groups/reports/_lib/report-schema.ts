@@ -12,6 +12,7 @@ const optionalText = (max: number) =>
 // The 20 items, 1024 characters and 10 tags limits are the API's, which answers 422 with a text
 // the form maps; here only the shape is checked.
 const itemSchema = z.object({
+  prayerRequestId: z.number().int().positive().nullable().optional(),
   segments: z.array(
     z.discriminatedUnion("type", [
       z.strictObject({ type: z.literal("text"), text: z.string() }),

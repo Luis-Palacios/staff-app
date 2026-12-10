@@ -4,6 +4,7 @@ import type {
   PrayerCreateInput,
   PrayerErrorCode,
   PrayerListParams,
+  PrayerOpenRow,
   PrayerRequestDetail,
   PrayerRequestList,
   PrayerStatusInput,
@@ -22,6 +23,7 @@ import {
   deletePrayerRequest,
   deletePrayerUpdate,
   editPrayerUpdate,
+  listOpenPrayerRequests,
   listPrayerRequests,
   markPrayerPrayed,
   setPrayerStatus,
@@ -192,6 +194,18 @@ export async function deletePrayerUpdateAction(
   updateId: number,
 ): Promise<PrayerResult<void>> {
   return write("update", () => deletePrayerUpdate(updateId), [updateId]);
+}
+
+/** The group's praying requests for the report form's *Still praying for* list. */
+export async function listOpenPrayerRequestsAction(
+  groupId: number,
+  reportId: number | null,
+): Promise<PrayerResult<PrayerOpenRow[]>> {
+  return runPrayer(
+    "view",
+    () => listOpenPrayerRequests(groupId, reportId ?? undefined),
+    [groupId],
+  );
 }
 
 /** *Show more* on the Prayer page: the next page of the same tab and filters. */

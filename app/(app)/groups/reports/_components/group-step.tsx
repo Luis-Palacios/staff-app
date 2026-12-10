@@ -6,6 +6,7 @@ import type {
   DraftItems,
 } from "@/app/(app)/groups/reports/_lib/report-items-draft";
 import type { TagContext } from "@/app/(app)/groups/reports/_lib/report-tags";
+import type { ReactNode } from "react";
 
 import {
   ArrowLeftIcon,
@@ -24,12 +25,14 @@ import { card, title } from "@/components/primitives";
 export function GroupStep({
   items,
   tagContext,
+  stillPraying,
   onChange,
   onBack,
   onNext,
 }: {
   items: DraftItems;
   tagContext: TagContext;
+  stillPraying?: ReactNode;
   onChange: (section: ReportSectionKey, items: DraftItem[]) => void;
   onBack: () => void;
   onNext: () => void;
@@ -75,6 +78,7 @@ export function GroupStep({
         </p>
         <ReportItemsFields
           items={items}
+          stillPraying={stillPraying}
           tagContext={tagContext}
           onChange={onChange}
         />

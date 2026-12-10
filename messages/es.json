@@ -754,7 +754,17 @@
     "nmDraftTitle": "¿Reemplazar el borrador con sin reunión?",
     "nmDraftBody": "Empezaste un reporte para el {date} ({answered, number} de {total, number} personas respondidas). Guardar la fecha sin reunión borra ese borrador.",
     "nmKeep": "Conservar el borrador",
-    "nmConfirm": "Borrar borrador y guardar"
+    "nmConfirm": "Borrar borrador y guardar",
+    "still": {
+      "title": "Seguimos orando por",
+      "optional": "(opcional)",
+      "hint": "Actualízalas ahora. Se guardan al instante, no con el informe.",
+      "waitSave": "Guarda primero el informe para anotar que oraron. Respondida y Ya no hace falta funcionan ya.",
+      "still": "Seguimos orando",
+      "answered": "Respondida",
+      "readOnly": "Puedes ver esta petición, pero no cambiarla.",
+      "showAll": "Ver las {count}"
+    }
   },
   "GroupReportsCard": {
     "eyebrow": "Reportes",
