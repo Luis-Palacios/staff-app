@@ -393,6 +393,7 @@ const TIMELINE_KINDS: ReadonlySet<string> = new Set<TimelineEntry["kind"]>([
   "status",
   "careLog",
   "care",
+  "prayerRequest",
 ]);
 
 /**

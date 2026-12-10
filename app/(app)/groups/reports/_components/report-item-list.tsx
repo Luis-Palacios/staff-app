@@ -4,6 +4,7 @@ import clsx from "clsx";
 
 import { ReportPersonChip } from "./report-person-chip";
 
+import { PrayerPill } from "@/components/prayer/prayer-status-badge";
 import { personHref } from "@/lib/person-href";
 import { shortNames, toPersonKey } from "@/lib/report-items";
 
@@ -61,6 +62,7 @@ export function ReportItemList({
                 />
               ),
             )}
+            {item.prayerRequest && <PrayerPill request={item.prayerRequest} />}
           </p>
         </li>
       ))}

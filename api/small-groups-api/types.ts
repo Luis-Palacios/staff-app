@@ -1,4 +1,7 @@
-import type { PrayerRequestRef } from "@/api/prayer-requests-api/types";
+import type {
+  PrayerRequestRef,
+  PrayerRequestRow,
+} from "@/api/prayer-requests-api/types";
 import type { CareLogEntry } from "@/api/care-log-api/types";
 import type { ConversationStatus } from "@/api/conversations-api/types";
 import type { GuestInactiveReason } from "@/api/guests-api/types";
@@ -442,11 +445,20 @@ export interface TimelineCareEntry {
   };
 }
 
+/** A prayer request that tags the person, asked with no report or answered (prayer rule 27). */
+export interface TimelinePrayerEntry {
+  kind: "prayerRequest";
+  date: string;
+  event: "requested" | "answered";
+  prayerRequest: PrayerRequestRow;
+}
+
 export type TimelineEntry =
   | TimelineReportEntry
   | TimelineStatusEntry
   | TimelineCareLogEntry
-  | TimelineCareEntry;
+  | TimelineCareEntry
+  | TimelinePrayerEntry;
 
 export interface PersonTimeline {
   person: Person;

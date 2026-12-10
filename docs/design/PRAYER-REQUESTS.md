@@ -40,7 +40,7 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 | 1. `prayerRequest` permission, API client and types, `PrayerIcon`, nav item | ✅ | `559b9f8` |
 | 2. Prayer page `/prayer` (tabs, filters, rows) and WhatsApp copy | ✅ | `cba6556` |
 | 3. Request page `/prayer/[id]`, add/edit form, status dialogs, server actions | ✅ | `66ea59a` |
-| 4. Report form: *Still praying for*, `prayerRequestId` sent back | ⬜ | |
+| 4. Report form: *Still praying for*, `prayerRequestId` sent back | ✅ | `d5feb91` |
 | 5. Pills on Report detail and Prayer & follow-up, timeline rows | ⬜ | |
 | 6. Review fixes | ⬜ | |
 
@@ -51,6 +51,7 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 - Stage 3: `/prayer/[id]` redirects to `/prayer` without `prayerRequest: view`; edit needs `update` and `canChange`.
 - Stage 4: *Still praying for* is a slot (`stillPraying`) in `ReportItemsFields`, filled by `report-flow.tsx` for anyone with `prayerRequest: view` on a held report; it loads the open list through `listOpenPrayerRequestsAction` and shows it only when it is not empty. Before the report's first save there is no report id, so *Still praying* is disabled with a note; *Answered* and *No longer needed* work at once.
 - Stage 4: the answered dialog adds a praise item (answer text, then the request's tags up to 10, text cut to fit 1024) with `prayerRequestId`. Items carry `prayerRequestId` through `DraftItem`, `formFromReport` and `toItemInput`, and the zod schema accepts it; a text-only older draft in the device copy simply has none.
+- Stage 5: `PrayerPill` is drawn by `ReportItemList` (Report detail, Prayer & follow-up, the conversation panel) and by the timeline's report rows, from the item's `prayerRequest`. Timeline kind `prayerRequest` has its own row (`timeline-prayer-row.tsx`), shown under *All* and the *Prayer* chip. The month heading's "reports" count and the chip summary count prayer rows with reports under *Prayer* only; the chip counts come from the API.
 
 ## Token changes
 

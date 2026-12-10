@@ -2336,7 +2336,12 @@
     "markedInactive": "Marcado como inactivo",
     "reactivated": "Reactivado",
     "statusBy": "por {name}",
-    "footStatus": "Los cambios de estado, con el motivo y la nota, los ve todo el que puede abrir este historial."
+    "footStatus": "Los cambios de estado, con el motivo y la nota, los ve todo el que puede abrir este historial.",
+    "prayerSide": "Oración",
+    "prayerRequested": "Petición de oración",
+    "prayerAnswered": "Oración respondida",
+    "openPrayer": "Abrir la petición de oración",
+    "openPrayerAria": "Abrir la petición de oración"
   },
   "CareLog": {
     "eyebrow": "Registro de cuidado",

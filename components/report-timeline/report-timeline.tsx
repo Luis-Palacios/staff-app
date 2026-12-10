@@ -9,6 +9,7 @@ import { Fragment } from "react";
 import { TimelineCareRow } from "./timeline-care-row";
 import { TimelineCareStartedRow } from "./timeline-care-started-row";
 import { TimelineMonth } from "./timeline-month";
+import { TimelinePrayerRow } from "./timeline-prayer-row";
 import { TimelineRow, TimelineStatusRow } from "./timeline-row";
 
 import { compareComingUp, isComingUp } from "@/lib/care-log-format";
@@ -45,6 +46,8 @@ function Entry({
       );
     case "care":
       return <TimelineCareStartedRow compact={compact} entry={entry} />;
+    case "prayerRequest":
+      return <TimelinePrayerRow compact={compact} entry={entry} />;
     case "careLog":
       return (
         <TimelineCareRow
@@ -66,6 +69,8 @@ function entryKey(entry: TimelineEntry, index: number): string {
       return `care-log-${entry.entry.id}`;
     case "care":
       return `care-${entry.care.id}-${entry.event}`;
+    case "prayerRequest":
+      return `prayer-${entry.prayerRequest.id}-${entry.event}`;
     default:
       return `status-${entry.date}-${index}`;
   }

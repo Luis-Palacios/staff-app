@@ -26,6 +26,7 @@ import {
   GuestInactiveReasonChip,
   InactiveReasonChip,
 } from "@/components/inactive-reason-chip";
+import { PrayerPill } from "@/components/prayer/prayer-status-badge";
 import { textLink } from "@/components/primitives";
 import { ReportSectionTile } from "@/components/report-section-tile";
 import { StatusBadge } from "@/components/status-badge";
@@ -113,6 +114,7 @@ function ItemList({
                 />
               );
             })}
+            {item.prayerRequest && <PrayerPill request={item.prayerRequest} />}
           </p>
         </li>
       ))}

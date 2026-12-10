@@ -2339,7 +2339,12 @@ declare const messages: {
     "markedInactive": "Marked inactive",
     "reactivated": "Reactivated",
     "statusBy": "by {name}",
-    "footStatus": "Status changes, with the reason and note, show to everyone who can open this timeline."
+    "footStatus": "Status changes, with the reason and note, show to everyone who can open this timeline.",
+    "prayerSide": "Prayer",
+    "prayerRequested": "Prayer request",
+    "prayerAnswered": "Prayer answered",
+    "openPrayer": "Open the prayer request",
+    "openPrayerAria": "Open the prayer request"
   },
   "CareLog": {
     "eyebrow": "Care log",
