@@ -99,15 +99,29 @@ export default async function PrayerPage({
     ...filters,
     ...(tab === "answered" && { from: range.from, to: range.to }),
   };
-  const [counts, list] = await Promise.all([
+  const everyGroup = { ...params };
+
+  delete everyGroup.groupId;
+  const [counts, { list, shown }] = await Promise.all([
     settle(getPrayerCounts(filters)),
-    listPrayerRequests(params).catch(
-      (error: unknown): Promise<PrayerRequestList> =>
-        // A group the API refuses (404) falls back to every group.
-        error instanceof ApiError && error.status === 404 && knownGroupId
-          ? listPrayerRequests({ tab })
-          : Promise.reject(error),
-    ),
+    listPrayerRequests(params)
+      .then((list) => ({ list, shown: params }))
+      .catch(
+        (
+          error: unknown,
+        ): Promise<{
+          list: PrayerRequestList;
+          shown: Omit<PrayerListParams, "cursor">;
+        }> =>
+          // A group the API refuses (404) falls back to every group, keeping the other filters,
+          // and *Show more* and *Copy all* then ask for what's shown.
+          error instanceof ApiError && error.status === 404 && knownGroupId
+            ? listPrayerRequests(everyGroup).then((list) => ({
+                list,
+                shown: everyGroup,
+              }))
+            : Promise.reject(error),
+      ),
   ]);
   const answeredTab = tab === "answered";
   const canCreate = can(permissions, { prayerRequest: ["create"] });
@@ -138,7 +152,11 @@ export default async function PrayerPage({
         <PrayerTabs active={tab} counts={counts.ok ? counts.value : null} />
         <PrayerFilters
           groupValue={
-            noGroup ? "none" : knownGroupId ? String(knownGroupId) : "all"
+            noGroup
+              ? "none"
+              : shown.groupId !== undefined
+                ? String(shown.groupId)
+                : "all"
           }
           groups={groups}
           isElder={isElder}
@@ -162,7 +180,7 @@ export default async function PrayerPage({
           <PrayerList
             initialCursor={list.nextCursor}
             initialItems={list.items}
-            params={params}
+            params={shown}
             rangeKind={range.kind}
             rangeLabel={
               answeredTab

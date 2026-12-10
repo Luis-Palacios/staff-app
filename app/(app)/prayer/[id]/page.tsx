@@ -235,7 +235,7 @@ export default async function PrayerRequestPage({
             </span>
           </div>
         )}
-        {!request.canChange && (
+        {!canChange && (
           <div
             className="flex items-start gap-2.5 rounded-xl bg-accent-soft px-4 py-3 text-[14px] leading-[1.5] text-accent-soft-foreground"
             role="status"

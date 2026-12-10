@@ -73,7 +73,8 @@ export function StatusDialog({
   const [saving, setSaving] = useState(false);
   const answering = kind === "answer";
   const blank = answering && answer.trim() === "";
-  const dateProblem = answering && answeredOn < request.requestedOn;
+  const dateProblem =
+    answering && (answeredOn < request.requestedOn || answeredOn > today);
 
   async function save() {
     if (blank || dateProblem) {

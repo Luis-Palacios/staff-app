@@ -45,6 +45,7 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 | 6. Handoff closed | ✅ | `3db1692` |
 | 7. Review fixes | ✅ | `4d812fd` |
 | 8. Browser checks and the church-date fix | ✅ | see `git log` (`fix(prayer): last activity on the church's day`) |
+| 9. PR review fixes (#135 bot review) | ✅ | see `git log` (`fix(prayer): PR review notes`) |
 
 ### Browser checks
 
@@ -178,3 +179,13 @@ Open questions: whether the timeline group filter hides church requests (the API
 9. `?range=6m` reads "in the last 6 months".
 10. The timeline's "N reports" summary counts reports only.
 11. Handoff ticks and text corrected.
+
+### PR review (#135)
+
+1. `listOpenPrayerRequestsAction` validates `reportId` too, like every other id a server action takes.
+2. The *Answered* range's *Custom* pickers show from the URL only (`range=custom`); no local state left to go stale after switching tabs.
+3. When the API refuses the picked group (404), the list drops only the group, keeps the other filters, and *Show more*, *Copy all* and the group picker use what's shown.
+4. *Copy all* copies nothing and shows the copy-failed toast when a later page fails, and is pending while it pages (no double run).
+5. Switching the form's group to *Church* keeps tagged people's names as plain text instead of cutting them out.
+6. The read-only notice on `/prayer/[id]` follows the page's `canChange` (which includes the `prayerRequest: update` permission).
+7. The Answered dialog also marks a future date invalid before saving.

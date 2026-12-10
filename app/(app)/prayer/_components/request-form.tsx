@@ -97,8 +97,15 @@ export function RequestForm({
     setGroup(next);
     // `group` is only valid with a group.
     if (next === CHURCH && visibility === "group") setVisibility(null);
-    // A tagged person can't be searched without a group.
-    if (next === CHURCH) setSegments((s) => s.filter((x) => x.type === "text"));
+    // Tagging needs a group: tagged people stay in the sentence as plain names.
+    if (next === CHURCH)
+      setSegments((s) =>
+        mergeText(
+          s.map((x) =>
+            x.type === "person" ? { type: "text", text: x.person.name } : x,
+          ),
+        ),
+      );
   }
 
   async function save() {

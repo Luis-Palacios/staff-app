@@ -220,7 +220,7 @@ export async function listOpenPrayerRequestsAction(
   return runPrayer(
     "view",
     () => listOpenPrayerRequests(groupId, reportId ?? undefined),
-    [groupId],
+    reportId === null ? [groupId] : [groupId, reportId],
   );
 }
 

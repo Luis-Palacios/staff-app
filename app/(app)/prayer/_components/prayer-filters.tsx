@@ -49,10 +49,10 @@ export function PrayerFilters({
   const search = useSearchParams();
   const [pending, startTransition] = useTransition();
   const [text, setText] = useState(q);
-  const [pickingCustom, setPickingCustom] = useState(false);
   const [draft, setDraft] = useState({ from: range.from, to: range.to });
   const [rangeError, setRangeError] = useState(false);
-  const showCustom = range.kind === "custom" || pickingCustom;
+  // From the URL only, so leaving *Answered* and coming back can't show a stale *Custom*.
+  const showCustom = range.kind === "custom";
 
   function go(changes: Record<string, string | null>) {
     const next = new URLSearchParams(search.toString());
@@ -92,13 +92,11 @@ export function PrayerFilters({
     setRangeError(false);
 
     if (next === "custom") {
-      setPickingCustom(true);
       go({ range: "custom", from: range.from, to: range.to });
 
       return;
     }
 
-    setPickingCustom(false);
     go({ range: next === "3m" ? null : next, from: null, to: null });
   }
 

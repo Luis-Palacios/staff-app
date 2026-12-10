@@ -57,6 +57,7 @@ export function PrayerList({
   const [cursor, setCursor] = useState(initialCursor);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [copying, setCopying] = useState(false);
   const answeredTab = params.tab === "answered";
   const answeredRows = items.filter(isAnswered);
 
@@ -88,29 +89,40 @@ export function PrayerList({
   }
 
   async function copyAll() {
-    // Rule 26: what the filters show, at most 30. The first page holds 25.
-    let rows = answeredRows;
-    let next = cursor;
+    if (copying) return;
 
-    while (rows.length < COPY_ALL_MAX && next) {
-      const result = await listPrayerRequestsAction({
-        ...params,
-        cursor: next,
-      });
-
-      if (!result.ok) break;
-
-      rows = [...rows, ...result.value.items.filter(isAnswered)];
-      next = result.value.nextCursor;
-    }
+    setCopying(true);
 
     try {
+      // Rule 26: what the filters show, at most 30. The first page holds 25.
+      let rows = answeredRows;
+      let next = cursor;
+
+      while (rows.length < COPY_ALL_MAX && next) {
+        const result = await listPrayerRequestsAction({
+          ...params,
+          cursor: next,
+        });
+
+        // Half a list would read as all of it: copy nothing instead.
+        if (!result.ok) {
+          showToast(t("copyFailed"), "danger");
+
+          return;
+        }
+
+        rows = [...rows, ...result.value.items.filter(isAnswered)];
+        next = result.value.nextCursor;
+      }
+
       await navigator.clipboard.writeText(
         text.all(rows.slice(0, COPY_ALL_MAX), rangeLabel),
       );
       showToast(t("copied"), "success", t("copiedNote"));
     } catch {
       showToast(t("copyFailed"), "danger");
+    } finally {
+      setCopying(false);
     }
   }
 
@@ -133,6 +145,7 @@ export function PrayerList({
           </span>
           <Button
             className="h-11 font-semibold md:h-10"
+            isPending={copying}
             variant="outline"
             onPress={() => void copyAll()}
           >
