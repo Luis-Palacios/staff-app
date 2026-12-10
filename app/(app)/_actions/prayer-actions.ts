@@ -1,16 +1,32 @@
 "use server";
 
 import type {
+  PrayerCreateInput,
   PrayerErrorCode,
   PrayerListParams,
+  PrayerRequestDetail,
   PrayerRequestList,
+  PrayerStatusInput,
+  PrayerStreamItem,
+  PrayerUpdateInput,
 } from "@/api/prayer-requests-api/types";
 
+import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ApiError } from "@/api/api-client";
-import { listPrayerRequests } from "@/api/prayer-requests-api/client";
+import {
+  addPrayerUpdate,
+  createPrayerRequest,
+  deletePrayerRequest,
+  deletePrayerUpdate,
+  editPrayerUpdate,
+  listPrayerRequests,
+  markPrayerPrayed,
+  setPrayerStatus,
+  updatePrayerRequest,
+} from "@/api/prayer-requests-api/client";
 import { forbiddenUnless } from "@/lib/auth/get-permissions";
 
 /** What the screens tell apart; the API's `code` (never its English text), else the status. */
@@ -81,7 +97,7 @@ async function failure<T>(code: PrayerFailureCode): Promise<PrayerResult<T>> {
  * A server action is a public endpoint: ids are checked to be positive integers before they reach
  * a URL, the permission is checked here, then again by the API.
  */
-export async function runPrayer<T>(
+async function runPrayer<T>(
   action: "view" | "create" | "update",
   call: () => Promise<T>,
   ids: number[] = [],
@@ -102,6 +118,80 @@ export async function runPrayer<T>(
 
     return failure(failureCode(error));
   }
+}
+
+/** A write that succeeds refreshes the Prayer pages (counts, rows, the request's page). */
+async function write<T>(
+  action: "create" | "update",
+  call: () => Promise<T>,
+  ids: number[] = [],
+): Promise<PrayerResult<T>> {
+  const result = await runPrayer(action, call, ids);
+
+  if (result.ok) revalidatePath("/prayer", "layout");
+
+  return result;
+}
+
+/** *Add a prayer request* (`prayerRequest: create`, a linked member: 409 `link`). */
+export async function createPrayerRequestAction(
+  input: PrayerCreateInput,
+): Promise<PrayerResult<PrayerRequestDetail>> {
+  return write(
+    "create",
+    () => createPrayerRequest(input),
+    input.smallGroupId === null ? [] : [input.smallGroupId],
+  );
+}
+
+/** Text and tags (only with no report), Others, visibility, date. Send only what changed. */
+export async function updatePrayerRequestAction(
+  id: number,
+  changes: PrayerUpdateInput,
+): Promise<PrayerResult<PrayerRequestDetail>> {
+  return write("update", () => updatePrayerRequest(id, changes), [id]);
+}
+
+export async function deletePrayerRequestAction(
+  id: number,
+): Promise<PrayerResult<void>> {
+  return write("update", () => deletePrayerRequest(id), [id]);
+}
+
+/** Mark as answered, no longer needed, or pray again. */
+export async function setPrayerStatusAction(
+  id: number,
+  input: PrayerStatusInput,
+): Promise<PrayerResult<PrayerRequestDetail>> {
+  return write("update", () => setPrayerStatus(id, input), [id]);
+}
+
+/** *Still praying* at a report's meeting; pressing it again changes nothing. */
+export async function markPrayerPrayedAction(
+  id: number,
+  reportId: number,
+): Promise<PrayerResult<PrayerRequestDetail>> {
+  return write("update", () => markPrayerPrayed(id, reportId), [id, reportId]);
+}
+
+export async function addPrayerUpdateAction(
+  id: number,
+  text: string,
+): Promise<PrayerResult<PrayerStreamItem>> {
+  return write("update", () => addPrayerUpdate(id, text), [id]);
+}
+
+export async function editPrayerUpdateAction(
+  updateId: number,
+  text: string,
+): Promise<PrayerResult<PrayerStreamItem>> {
+  return write("update", () => editPrayerUpdate(updateId, text), [updateId]);
+}
+
+export async function deletePrayerUpdateAction(
+  updateId: number,
+): Promise<PrayerResult<void>> {
+  return write("update", () => deletePrayerUpdate(updateId), [updateId]);
 }
 
 /** *Show more* on the Prayer page: the next page of the same tab and filters. */

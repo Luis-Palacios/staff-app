@@ -38,7 +38,7 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 | Stage | Status | Commit |
 | --- | --- | --- |
 | 1. `prayerRequest` permission, API client and types, `PrayerIcon`, nav item | ✅ | `559b9f8` |
-| 2. Prayer page `/prayer` (tabs, filters, rows) and WhatsApp copy | ⬜ | |
+| 2. Prayer page `/prayer` (tabs, filters, rows) and WhatsApp copy | ✅ | `cba6556` |
 | 3. Request page `/prayer/[id]`, add/edit form, status dialogs, server actions | ⬜ | |
 | 4. Report form: *Still praying for*, `prayerRequestId` sent back | ⬜ | |
 | 5. Pills on Report detail and Prayer & follow-up, timeline rows | ⬜ | |
@@ -46,7 +46,9 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 
 ### Decisions and deviations
 
-(filled in per stage)
+- Stage 3: the request form reuses the report form's tag editor (`ReportItemEditor`) with an empty roster, so `@` finds people through the church-wide search only; that search action checks `smallGroupReports` create/update, so a user with only `prayerRequest` permissions sees no results (open question for the API/permissions). With no group chosen the field is plain text.
+- Stage 3: the group is not editable after creation (the API's PATCH has no group); the text is locked when `source` is set, and the API's 409 `report` covers the rest.
+- Stage 3: `/prayer/[id]` redirects to `/prayer` without `prayerRequest: view`; edit needs `update` and `canChange`.
 
 ## Token changes
 
