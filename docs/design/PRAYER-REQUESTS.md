@@ -42,7 +42,7 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 | 3. Request page `/prayer/[id]`, add/edit form, status dialogs, server actions | ✅ | `66ea59a` |
 | 4. Report form: *Still praying for*, `prayerRequestId` sent back | ✅ | `d5feb91` |
 | 5. Pills on Report detail and Prayer & follow-up, timeline rows | ⬜ | |
-| 6. Review fixes | ⬜ | |
+| 6. Review fixes, handoff closed | ✅ | see `git log` |
 
 ### Decisions and deviations
 
@@ -109,7 +109,7 @@ them.
 
 ## Copy
 
-Added to `Nav` and a new `Prayer` namespace (en and es); exact strings from the spec's staff-app
+Added to `Nav`, a new `Prayer` namespace (`vis`, `dialog`, `detail`, `stream`, `form`), `ReportForm.still` and `ReportTimeline.prayer*` (en and es); exact strings from the spec's staff-app
 contract and the boards. Listed in `messages/en.json` / `es.json`.
 
 ## Not in this spec
@@ -121,4 +121,7 @@ praying requests, export).
 
 - [ ] Boards match in light and dark; 1440 / 1024 / 390; en and es.
 - [ ] No color literals; status shows a dot and a word; focus visible.
-- [ ] `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm build` pass.
+- [x] `pnpm lint` and `pnpm exec tsc --noEmit` pass (one pre-existing import-order warning in `member-form.tsx`).
+- [ ] `pnpm build`: could not run in the authoring environment (SWC native binding cache permission error); run it before the PR.
+
+Open questions: whether the timeline group filter hides church requests (the API hides them while a group is picked; not decided here); whether prayer-only users should be able to use the `@` search (it checks `smallGroupReports`).
