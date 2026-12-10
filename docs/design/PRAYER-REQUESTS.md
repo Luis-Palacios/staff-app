@@ -43,7 +43,43 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 | 4. Report form: *Still praying for*, `prayerRequestId` sent back | ✅ | `d5feb91` |
 | 5. Pills on Report detail and Prayer & follow-up, timeline rows | ✅ | `746488c` |
 | 6. Handoff closed | ✅ | `3db1692` |
-| 7. Review fixes | ✅ | see `git log` (`fix(prayer): review fixes`) |
+| 7. Review fixes | ✅ | `4d812fd` |
+| 8. Browser checks and the church-date fix | ✅ | see `git log` (`fix(prayer): last activity on the church's day`) |
+
+### Browser checks
+
+Local stack, December 9, 2026: membership-management `main` with migrations `027e187949b9` and
+`a7d3c5e1f942` applied (the backfill made 88 *Praying* requests), staff-app on this branch. Run by the
+`browser-verifier` agent in the signed-in admin's Chrome, linked to a member. Writes only on two
+"BV test" requests it created, deleted at the end. Theme and language were restored.
+
+| # | Check | Result |
+| --- | --- | --- |
+| 1 | Nav *Prayer* / *Oración* after *Care calendar*, opens `/prayer`, active state | PASS |
+| 2 | `/prayer` tabs with counts, rows, group / Mine-All / search filters in the URL | PASS |
+| 3 | *Answered* empty state (en, es); range Last 3 months / This year / Custom with From–To | PASS |
+| 4 | `/prayer/new`: Church + groups, no default visibility, "Choose who can see it.", rule 18 labels and guidance line (en, es), Church hides the group option | PASS |
+| 5 | Request page: add / edit / delete an update; *Mark as answered* (future date refused), *Pray again*, *No longer needed* (en, es dialogs) | PASS |
+| 6 | Answered row with *How God answered*; *Copy for WhatsApp* toast (en, es) | PASS |
+| 7 | Backfilled request: source report, *Edit in the report*; `/edit` text locked | PASS |
+| 8 | Report detail pills link to `/prayer/{id}`; Prayer & follow-up previous week shows pills | PASS |
+| 9 | Report edit: *Still praying for (optional)*, 5 then *Show all 14*, *Still praying* pressed state; not saved | PASS |
+| 10 | Person timeline: *Prayer request* rows with status and *Open the prayer request*; *Prayer* chip filters | PASS |
+| 11 | `/prayer/999999` shows the not-found page | PASS |
+| 12 | Dark + Spanish at 1440 on `/prayer`, `/prayer/new` and a request page: no English left | PASS |
+
+Found and fixed: the list's *Last activity* took the UTC date of the timestamp, so a change after
+6 pm in Managua read as the next day. It now uses the church's day (`churchDateIn` with
+`useChurchTimeZone`), as the request page already did.
+
+**Not covered:**
+- **Widths:** the phone (390) and 1024 layouts, because the Chrome window wouldn't resize below its width.
+- **Roles:** other roles (leader, deacon, a user without the permission). Only the signed-in admin was checked.
+- **Untried actions:**
+  - *Show more* paging, the *Mine* toggle and the *Needs an update* tab's rows;
+  - *Change who can see it*, *Others* and editing an own request;
+  - a *Prayer answered* timeline row.
+- **Console capture** started late in the run.
 
 ### Decisions and deviations
 
@@ -125,7 +161,7 @@ praying requests, export).
 - [ ] Boards match in light and dark; 1440 / 1024 / 390; en and es.
 - [ ] No color literals; status shows a dot and a word; focus visible.
 - [x] `pnpm lint` and `pnpm exec tsc --noEmit` pass (one pre-existing import-order warning in `member-form.tsx`).
-- [ ] `pnpm build`: could not run in the authoring environment (SWC native binding cache permission error); run it before the PR.
+- [x] `pnpm build` passes (run outside the sandbox; inside it SWC can't write its native cache).
 
 Open questions: whether the timeline group filter hides church requests (the API hides them while a group is picked; not decided here); whether prayer-only users should be able to use the `@` search (it checks `smallGroupReports`).
 

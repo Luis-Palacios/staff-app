@@ -17,6 +17,8 @@ import { PrayerStatusBadge } from "@/components/prayer/prayer-status-badge";
 import { PrayerText } from "@/components/prayer/prayer-text";
 import { useAnsweredText } from "@/components/prayer/use-answered-text";
 import { showToast } from "@/components/toast-host";
+import { churchDateIn } from "@/lib/care-log-format";
+import { useChurchTimeZone } from "@/lib/contexts/user-context";
 import { formatCalendarShortDate } from "@/lib/format-date";
 import {
   COPY_ALL_MAX,
@@ -48,6 +50,8 @@ export function PrayerList({
 }) {
   const t = useTranslations("Prayer");
   const locale = useLocale() as Locale;
+  // The church's day, not UTC's: after 6 pm in Managua the UTC date is already tomorrow.
+  const timeZone = useChurchTimeZone();
   const text = useAnsweredText();
   const [items, setItems] = useState(initialItems);
   const [cursor, setCursor] = useState(initialCursor);
@@ -162,7 +166,7 @@ export function PrayerList({
                   <span>
                     {t("lastActivity", {
                       date: formatCalendarShortDate(
-                        row.lastActivityAt.slice(0, 10),
+                        churchDateIn(row.lastActivityAt, timeZone),
                         locale,
                       ),
                     })}
