@@ -758,10 +758,10 @@
     "still": {
       "title": "Seguimos orando por",
       "optional": "(opcional)",
-      "hint": "Actualízalas ahora. Se guardan al instante, no con el informe.",
-      "waitSave": "Guarda primero el informe para anotar que oraron. Respondida y Ya no hace falta funcionan ya.",
+      "hint": "Actualízalas ahora. Se guardan al instante, no con el reporte.",
+      "waitSave": "Guarda primero el reporte para anotar que oraron. Contestada y Ya no se necesita funcionan ya.",
       "still": "Seguimos orando",
-      "answered": "Respondida",
+      "answered": "Contestada",
       "readOnly": "Puedes ver esta petición, pero no cambiarla.",
       "showAll": "Ver las {count}"
     }
@@ -2339,7 +2339,7 @@
     "footStatus": "Los cambios de estado, con el motivo y la nota, los ve todo el que puede abrir este historial.",
     "prayerSide": "Oración",
     "prayerRequested": "Petición de oración",
-    "prayerAnswered": "Oración respondida",
+    "prayerAnswered": "Oración contestada",
     "openPrayer": "Abrir la petición de oración",
     "openPrayerAria": "Abrir la petición de oración"
   },
@@ -3097,7 +3097,8 @@
     "rangeText": {
       "3m": "en los últimos 3 meses",
       "year": "este año",
-      "custom": "{range}"
+      "custom": "{range}",
+      "6m": "en los últimos 6 meses"
     },
     "rangeLine": "Contestadas {range}",
     "rangeLineCount": "Contestadas {range} · {count, plural, one {# oración} other {# oraciones}}",
@@ -3171,19 +3172,19 @@
       "allTitle": "*Oraciones contestadas · {range}*"
     },
     "vis": {
-      "group": "Todos en {group}",
-      "private": "Solo los ancianos",
+      "group": "Líderes de {group} y los ancianos",
+      "private": "Solo ancianos",
       "allLeaders": "Todos los líderes",
-      "groupDescYou": "Los líderes del grupo, los ancianos y tú.",
-      "groupDescAuthor": "Los líderes del grupo, los ancianos y quien lo escribió.",
-      "privateDescYou": "Solo los ancianos y tú.",
-      "privateDescAuthor": "Solo los ancianos y quien lo escribió.",
-      "allLeadersDesc": "Todos los líderes de la iglesia y los ancianos."
+      "groupDescYou": "Los líderes y colíderes del grupo, los ancianos y tú.",
+      "groupDescAuthor": "Los líderes y colíderes del grupo, los ancianos y quien la escribió.",
+      "privateDescYou": "Los ancianos y tú.",
+      "privateDescAuthor": "Los ancianos y quien la escribió.",
+      "allLeadersDesc": "Todos los líderes y los ancianos."
     },
     "dialog": {
       "request": "La petición",
       "requestMeta": "{group} · pedida el {date}",
-      "kindQ": "¿Cómo fue respondida?",
+      "kindQ": "¿Cómo respondió Dios?",
       "kindDesc": {
         "asAsked": "Dios hizo lo que pedimos.",
         "differently": "Dios respondió, pero no como lo pedimos."
@@ -3192,18 +3193,18 @@
       "answerHint": "Hasta 2000 caracteres. Se puede compartir como alabanza.",
       "answeredOn": "Respondida el",
       "onHint": "Entre el {date} y hoy.",
-      "formHint": "Se agregará al informe una alabanza con esta respuesta.",
+      "formHint": "Se agregará al reporte una alabanza con esta respuesta.",
       "noteLabel": "Nota",
       "optional": "(opcional)",
       "noteHint": "Hasta 2000 caracteres.",
       "cancel": "Cancelar",
       "answer": {
-        "title": "Marcar como respondida",
+        "title": "Marcar como contestada",
         "sub": "Cuenta cómo respondió Dios. Queda en la petición.",
-        "save": "Marcar como respondida"
+        "save": "Marcar como contestada"
       },
       "close": {
-        "title": "Ya no hace falta",
+        "title": "Ya no se necesita",
         "sub": "Deja de orar por esta petición. Puedes volver a orar después.",
         "notePh": "¿Por qué ya no hace falta?",
         "save": "Cerrar la petición"
@@ -3213,17 +3214,18 @@
         "sub": "Devuelve esta petición a la lista de oración.",
         "notePh": "¿Qué cambió?",
         "save": "Volver a orar"
-      }
+      },
+      "formHintFull": "Este reporte ya tiene 20 puntos de alabanza, así que no se agregará ninguno."
     },
     "detail": {
       "metaLine": "Pedida el {date} · escrita por {name}",
       "needsBody": "Sin novedades desde el {date}. Agrega una actualización, o ciérrala si ya no hace falta.",
       "readOnly": "Puedes ver esta petición, pero no cambiarla.",
-      "sourceLabel": "Informe del {date} · {group}",
-      "markAnswered": "Marcar como respondida",
+      "sourceLabel": "Reporte del {date} · {group}",
+      "markAnswered": "Marcar como contestada",
       "prayAgain": "Volver a orar",
       "toast": {
-        "answer": "Marcada como respondida",
+        "answer": "Marcada como contestada",
         "close": "Petición cerrada",
         "again": "Orando de nuevo",
         "updateAdded": "Actualización agregada",
@@ -3259,13 +3261,13 @@
       "addOthers": "Agregar otros",
       "othersCount": "Hasta 200 caracteres.",
       "fromReport": "Origen",
-      "editInReport": "Editar en el informe",
-      "editInReportHint": "El texto de esta petición se edita en su informe.",
-      "removedItem": "De un punto de informe que se quitó",
+      "editInReport": "Editar en el reporte",
+      "editInReportHint": "El texto de esta petición se edita en su reporte.",
+      "removedItem": "De un punto de un reporte que se quitó",
       "removedHint": "La petición sigue y ahora su texto se puede editar aquí.",
       "editText": "Editar la petición",
       "text": "Texto",
-      "ownHint": "Escrita aquí, no en un informe.",
+      "ownHint": "Escrita aquí, no en un reporte.",
       "deleteRequest": "Eliminar petición",
       "noLongerOpen": "Ya no puedes ver esa petición",
       "deleteDialog": {
@@ -3274,13 +3276,13 @@
       }
     },
     "stream": {
-      "createdFromReport": "Agregada desde el informe del {date} · {group}",
+      "createdFromReport": "Agregada desde el reporte del {date} · {group}",
       "createdBy": "Agregada por {name}",
       "prayed": "Se oró en la reunión del {date}",
-      "unlinked": "Se quitó su punto del informe",
+      "unlinked": "Se quitó su punto del reporte",
       "visibility": "Ahora la ven: {label}",
-      "answered": "Respondida ({kind})",
-      "closed": "Ya no hace falta",
+      "answered": "Contestada ({kind})",
+      "closed": "Ya no se necesita",
       "prayingAgain": "Orando de nuevo"
     },
     "form": {
@@ -3288,7 +3290,7 @@
       "textPh": "Escribe la petición. Escribe @ para etiquetar a una persona.",
       "textHint": "Hasta 1024 caracteres.",
       "textHintGroup": "Hasta 1024 caracteres y 10 etiquetas. Escribe @ para etiquetar a una persona.",
-      "textLocked": "Esta petición vino de un informe. Cambia su texto en el informe.",
+      "textLocked": "Esta petición vino de un reporte. Cambia su texto en el reporte.",
       "others": "Otros",
       "optional": "(opcional)",
       "othersPh": "Nombres de personas que no son miembros ni invitados",
@@ -3300,7 +3302,7 @@
       "requestedOn": "Pedida el",
       "visQ": "¿Quién puede verla?",
       "visRequired": "Elige quién puede verla.",
-      "visGuide": "Lo puedes cambiar después.",
+      "visGuide": "Escribe solo lo necesario para orar bien. Elige con cuidado quién puede verla.",
       "notLinked": "Vincula tu cuenta a un miembro para agregar una petición de oración.",
       "save": "Guardar cambios",
       "add": "Agregar la petición",

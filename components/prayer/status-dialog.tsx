@@ -47,6 +47,7 @@ export function StatusDialog({
   request,
   today,
   fromReportForm = false,
+  praiseFull = false,
   onClose,
   onDone,
 }: {
@@ -55,6 +56,8 @@ export function StatusDialog({
   /** The church's today, "YYYY-MM-DD": the latest date an answer can have. */
   today: string;
   fromReportForm?: boolean;
+  /** The report has no room for another praise item: the hint says none will be added. */
+  praiseFull?: boolean;
   onClose: () => void;
   onDone: (request: PrayerRequestDetail, input: PrayerStatusInput) => void;
 }) {
@@ -208,7 +211,7 @@ export function StatusDialog({
                 </div>
                 {fromReportForm && (
                   <p className="rounded-xl bg-accent-soft px-3.5 py-3 text-[13.5px] leading-[1.45] text-accent-soft-foreground">
-                    {t("formHint")}
+                    {t(praiseFull ? "formHintFull" : "formHint")}
                   </p>
                 )}
               </>

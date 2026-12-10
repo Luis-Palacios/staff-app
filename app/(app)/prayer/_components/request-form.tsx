@@ -54,6 +54,7 @@ export function RequestForm({
 }) {
   const t = useTranslations("Prayer.form");
   const tErrors = useTranslations("Prayer.errors");
+  const tDetail = useTranslations("Prayer.detail");
   const router = useRouter();
   const editing = request !== undefined;
   const [segments, setSegments] = useState<DraftSegment[]>(
@@ -69,6 +70,11 @@ export function RequestForm({
   );
   const [errors, setErrors] = useState<Errors>({});
   const [linkProblem, setLinkProblem] = useState(false);
+  // The API sends no source for a report the viewer can't open, so a 409 `report` locks the text.
+  const [lockedByReport, setLockedByReport] = useState(textLocked);
+  const [original] = useState(() =>
+    JSON.stringify(toItemInput({ segments: mergeText(segments) }).segments),
+  );
   const [saving, setSaving] = useState(false);
   const groupId = group === CHURCH ? null : Number(group);
   const groupName =
@@ -78,13 +84,13 @@ export function RequestForm({
   const choices = useVisibilityChoices({ groupName, voice: "you" });
   const tagging = useMemo(
     () =>
-      groupId === null || groupName === null || textLocked
+      groupId === null || groupName === null || lockedByReport
         ? undefined
         : {
             context: { groupId, groupName, roster: [] },
             itemLabel: t("text"),
           },
-    [groupId, groupName, textLocked, t],
+    [groupId, groupName, lockedByReport, t],
   );
 
   function onGroup(next: string) {
@@ -111,7 +117,9 @@ export function RequestForm({
     const text = toItemInput({ segments }).segments;
     const result = editing
       ? await updatePrayerRequestAction(request.id, {
-          ...(textLocked ? {} : { segments: text }),
+          ...(lockedByReport || JSON.stringify(text) === original
+            ? {}
+            : { segments: text }),
           others: others.trim() || null,
           visibility,
           requestedOn,
@@ -125,6 +133,14 @@ export function RequestForm({
         });
 
     if (result.ok) {
+      // A leader who made a group request Elders only can't open it any more (rule 18).
+      if (!result.value.canChange) {
+        showToast(tDetail("noLongerOpen"));
+        router.replace("/prayer");
+
+        return;
+      }
+
       showToast(t(editing ? "saved" : "added"));
       router.push(`/prayer/${result.value.id}`);
 
@@ -134,7 +150,10 @@ export function RequestForm({
     setSaving(false);
 
     if (result.code === "link") setLinkProblem(true);
-    else if (result.code === "visibility")
+    else if (result.code === "report") {
+      setLockedByReport(true);
+      setErrors({ form: result.message });
+    } else if (result.code === "visibility")
       setErrors({ visibility: result.message });
     else if (result.code === "others") setErrors({ others: result.message });
     else if (result.code === "requested_on")
@@ -164,7 +183,7 @@ export function RequestForm({
         <span className="text-sm font-semibold text-heading" id="pr-text">
           {t("text")}
         </span>
-        {textLocked ? (
+        {lockedByReport ? (
           <p className="rounded-xl bg-surface-secondary px-3.5 py-3 text-[14px] text-muted">
             {t("textLocked")}
           </p>

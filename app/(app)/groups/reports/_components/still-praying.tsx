@@ -67,12 +67,15 @@ export function StillPraying({
   groupId,
   reportId,
   today,
+  praiseFull,
   onPraise,
 }: {
   groupId: number;
   /** The saved report, or null before its first save (then *Still praying* waits for it). */
   reportId: number | null;
   today: string;
+  /** The report already has the most praise items (20): *Answered* adds none. */
+  praiseFull: boolean;
   /** An answered request adds this praise item to the report. */
   onPraise: (segments: DraftSegment[], requestId: number) => void;
 }) {
@@ -228,6 +231,7 @@ export function StillPraying({
         <StatusDialog
           fromReportForm
           kind={dialog.kind}
+          praiseFull={praiseFull}
           request={{
             id: dialog.row.id,
             segments: dialog.row.segments,

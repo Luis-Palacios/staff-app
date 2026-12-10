@@ -33,7 +33,7 @@ import {
   formatCalendarMediumDate,
   formatCalendarShortDate,
 } from "@/lib/format-date";
-import { plainFullNames, prayedFor } from "@/lib/prayer";
+import { prayedFor } from "@/lib/prayer";
 import { title as titleStyles } from "@/components/primitives";
 
 async function load(id: string): Promise<PrayerRequestDetail> {
@@ -51,16 +51,11 @@ async function load(id: string): Promise<PrayerRequestDetail> {
   }
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}): Promise<Metadata> {
-  const [{ id }, t] = await Promise.all([params, getTranslations("Prayer")]);
-  const request = await load(id);
-  const text = plainFullNames(request.segments);
+/** The title never carries the request: it can be private, and the permission isn't checked yet. */
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Prayer");
 
-  return { title: `${t("title")} · ${text.slice(0, 60)}` };
+  return { title: t("title") };
 }
 
 /**

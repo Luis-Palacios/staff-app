@@ -994,6 +994,10 @@ export function ReportFlow({
     can(permissions, { prayerRequest: ["view"] }) && draft.met ? (
       <StillPraying
         groupId={groupId}
+        praiseFull={
+          draft.items.praise.length >= ITEMS_MAX &&
+          draft.items.praise.every((item) => !isEmptyItem(item))
+        }
         reportId={savedId}
         today={today}
         onPraise={addPraise}

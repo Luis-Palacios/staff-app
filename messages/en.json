@@ -3097,7 +3097,8 @@
     "rangeText": {
       "3m": "in the last 3 months",
       "year": "this year",
-      "custom": "{range}"
+      "custom": "{range}",
+      "6m": "in the last 6 months"
     },
     "rangeLine": "Answered {range}",
     "rangeLineCount": "Answered {range} · {count, plural, one {# prayer} other {# prayers}}",
@@ -3171,19 +3172,19 @@
       "allTitle": "*Answered prayers · {range}*"
     },
     "vis": {
-      "group": "Everyone in {group}",
-      "private": "Only the elders",
+      "group": "{group}’s leaders and the elders",
+      "private": "Elders only",
       "allLeaders": "All leaders",
-      "groupDescYou": "The leaders of the group, the elders and you.",
-      "groupDescAuthor": "The group’s leaders, the elders and the one who wrote it.",
-      "privateDescYou": "Only the elders and you.",
-      "privateDescAuthor": "Only the elders and the one who wrote it.",
-      "allLeadersDesc": "Every leader in the church, and the elders."
+      "groupDescYou": "The group’s leaders and co-leaders, the elders and you.",
+      "groupDescAuthor": "The group’s leaders and co-leaders, the elders and the one who wrote it.",
+      "privateDescYou": "The elders and you.",
+      "privateDescAuthor": "The elders and the one who wrote it.",
+      "allLeadersDesc": "Every leader and the elders."
     },
     "dialog": {
       "request": "The request",
       "requestMeta": "{group} · asked {date}",
-      "kindQ": "How was it answered?",
+      "kindQ": "How did God answer?",
       "kindDesc": {
         "asAsked": "God did what we asked.",
         "differently": "God answered, but not the way we asked."
@@ -3213,7 +3214,8 @@
         "sub": "Put this request back in the praying list.",
         "notePh": "What changed?",
         "save": "Pray again"
-      }
+      },
+      "formHintFull": "This report already has 20 praise items, so none will be added."
     },
     "detail": {
       "metaLine": "Asked {date} · written by {name}",
@@ -3300,7 +3302,7 @@
       "requestedOn": "Asked on",
       "visQ": "Who can see it?",
       "visRequired": "Choose who can see it.",
-      "visGuide": "You can change this later.",
+      "visGuide": "Write only what’s needed to pray well. Choose carefully who can see it.",
       "notLinked": "Link your account to a member to add a prayer request.",
       "save": "Save changes",
       "add": "Add the request",

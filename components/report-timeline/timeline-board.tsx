@@ -165,9 +165,7 @@ export function TimelineBoard({
 
     return entry.report.items.some((item) => item.section === type);
   });
-  const reportCount = entries.filter(
-    ({ kind: k }) => k === "report" || k === "prayerRequest",
-  ).length;
+  const reportCount = entries.filter(({ kind: k }) => k === "report").length;
   const { careLog, care: careStarts, ...reportCounts } = timeline.counts;
   const typeCounts: Record<Exclude<TypeFilter, "all">, number> = {
     ...reportCounts,

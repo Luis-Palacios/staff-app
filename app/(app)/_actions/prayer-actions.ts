@@ -127,10 +127,16 @@ async function write<T>(
   action: "create" | "update",
   call: () => Promise<T>,
   ids: number[] = [],
+  /** The result means the viewer can no longer open the request (deleted, or made Elders only). */
+  lostRequest: (value: T) => boolean = () => false,
 ): Promise<PrayerResult<T>> {
   const result = await runPrayer(action, call, ids);
 
-  if (result.ok) revalidatePath("/prayer", "layout");
+  if (result.ok) {
+    // Refreshing the request's own page would render it into a 404 before the caller leaves it.
+    if (lostRequest(result.value)) revalidatePath("/prayer");
+    else revalidatePath("/prayer", "layout");
+  }
 
   return result;
 }
@@ -151,13 +157,23 @@ export async function updatePrayerRequestAction(
   id: number,
   changes: PrayerUpdateInput,
 ): Promise<PrayerResult<PrayerRequestDetail>> {
-  return write("update", () => updatePrayerRequest(id, changes), [id]);
+  return write(
+    "update",
+    () => updatePrayerRequest(id, changes),
+    [id],
+    (value) => !value.canChange,
+  );
 }
 
 export async function deletePrayerRequestAction(
   id: number,
 ): Promise<PrayerResult<void>> {
-  return write("update", () => deletePrayerRequest(id), [id]);
+  return write(
+    "update",
+    () => deletePrayerRequest(id),
+    [id],
+    () => true,
+  );
 }
 
 /** Mark as answered, no longer needed, or pray again. */

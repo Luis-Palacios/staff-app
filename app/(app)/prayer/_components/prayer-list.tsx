@@ -111,11 +111,9 @@ export function PrayerList({
   }
 
   const rangeText =
-    rangeKind === "year"
-      ? t("rangeText.year")
-      : rangeKind === "custom"
-        ? t("rangeText.custom", { range: rangeLabel })
-        : t("rangeText.3m");
+    rangeKind === "custom"
+      ? t("rangeText.custom", { range: rangeLabel })
+      : t(`rangeText.${rangeKind}`);
 
   return (
     <div className="flex flex-col gap-4">

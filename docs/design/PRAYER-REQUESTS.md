@@ -41,14 +41,17 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 | 2. Prayer page `/prayer` (tabs, filters, rows) and WhatsApp copy | ✅ | `cba6556` |
 | 3. Request page `/prayer/[id]`, add/edit form, status dialogs, server actions | ✅ | `66ea59a` |
 | 4. Report form: *Still praying for*, `prayerRequestId` sent back | ✅ | `d5feb91` |
-| 5. Pills on Report detail and Prayer & follow-up, timeline rows | ⬜ | |
-| 6. Review fixes, handoff closed | ✅ | see `git log` |
+| 5. Pills on Report detail and Prayer & follow-up, timeline rows | ✅ | `746488c` |
+| 6. Handoff closed | ✅ | `3db1692` |
+| 7. Review fixes | ✅ | see `git log` (`fix(prayer): review fixes`) |
 
 ### Decisions and deviations
 
+- The nav item sits after *Care calendar*.
+
 - Stage 3: the request form reuses the report form's tag editor (`ReportItemEditor`) with an empty roster, so `@` finds people through the church-wide search only; that search action checks `smallGroupReports` create/update, so a user with only `prayerRequest` permissions sees no results (open question for the API/permissions). With no group chosen the field is plain text.
 - Stage 3: the group is not editable after creation (the API's PATCH has no group); the text is locked when `source` is set, and the API's 409 `report` covers the rest.
-- Stage 3: `/prayer/[id]` redirects to `/prayer` without `prayerRequest: view`; edit needs `update` and `canChange`.
+- Stage 3: `/prayer/[id]` redirects to `/` without `prayerRequest: view`; edit needs `update` and `canChange`.
 - Stage 4: *Still praying for* is a slot (`stillPraying`) in `ReportItemsFields`, filled by `report-flow.tsx` for anyone with `prayerRequest: view` on a held report; it loads the open list through `listOpenPrayerRequestsAction` and shows it only when it is not empty. Before the report's first save there is no report id, so *Still praying* is disabled with a note; *Answered* and *No longer needed* work at once.
 - Stage 4: the answered dialog adds a praise item (answer text, then the request's tags up to 10, text cut to fit 1024) with `prayerRequestId`. Items carry `prayerRequestId` through `DraftItem`, `formFromReport` and `toItemInput`, and the zod schema accepts it; a text-only older draft in the device copy simply has none.
 - Stage 5: `PrayerPill` is drawn by `ReportItemList` (Report detail, Prayer & follow-up, the conversation panel) and by the timeline's report rows, from the item's `prayerRequest`. Timeline kind `prayerRequest` has its own row (`timeline-prayer-row.tsx`), shown under *All* and the *Prayer* chip. The month heading's "reports" count and the chip summary count prayer rows with reports under *Prayer* only; the chip counts come from the API.
@@ -125,3 +128,17 @@ praying requests, export).
 - [ ] `pnpm build`: could not run in the authoring environment (SWC native binding cache permission error); run it before the PR.
 
 Open questions: whether the timeline group filter hides church requests (the API hides them while a group is picked; not decided here); whether prayer-only users should be able to use the `@` search (it checks `smallGroupReports`).
+
+## Review fixes
+
+1. Visibility labels follow the boards: *{Group}'s leaders and the elders* / *Elders only* / *All leaders*, with the boards' descriptions (form, visibility dialog, details card and header all read them from `Prayer.vis`).
+2. Saving an edit that returns `canChange` false leaves to `/prayer` with the "no longer see" toast, not to the request's page.
+3. `write()` revalidates only `/prayer` (the page, not the layout) when the result means the viewer lost the request (delete, or `canChange` false after an update); other writes keep the layout.
+4. `visGuide` is rule 18's guidance line.
+5. Copy to the spec's contract: *How did God answer?*, *Marcar como contestada*, *Ya no se necesita*, *Contestada*, *Editar en el reporte*, *De un punto de un reporte que se quitó*; no "informe" left in `es.json`.
+6. `/prayer/[id]` metadata is the plain Prayer title: no fetch, no request text, no permission leak.
+7. The API gives no field for a request linked to a report the viewer can't open (`source` is null then), so the edit form sends `segments` only when the text changed, and a 409 `report` locks the text field with the API's message.
+8. When the report has 20 praise items the Answered dialog says none will be added (`formHintFull`); the status change is kept.
+9. `?range=6m` reads "in the last 6 months".
+10. The timeline's "N reports" summary counts reports only.
+11. Handoff ticks and text corrected.
