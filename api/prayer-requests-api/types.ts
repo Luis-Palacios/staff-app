@@ -141,6 +141,8 @@ export type PrayerStatusInput =
 export type PrayerErrorCode =
   | "link"
   | "text"
+  /** 422 with no code: an unknown or inactive person to tag. */
+  | "tag"
   | "others"
   | "visibility"
   | "requested_on"

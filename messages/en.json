@@ -3049,5 +3049,111 @@
   "PersonTabs": {
     "profile": "Profile",
     "timeline": "Timeline"
+  },
+  "Prayer": {
+    "title": "Prayer",
+    "eyebrow": "What we’re praying for",
+    "sub": "Requests from the small group reports and the ones added here, and what God has done with them.",
+    "add": "Add a prayer request",
+    "tabsLabel": "Prayer requests",
+    "tabs": {
+      "praying": "Praying",
+      "answered": "Answered",
+      "needsUpdate": "Needs an update",
+      "all": "All"
+    },
+    "group": "Group",
+    "allGroupsElder": "All groups",
+    "allGroupsLeader": "All my groups",
+    "noGroup": "No group",
+    "whose": "Whose requests",
+    "all": "All",
+    "mine": "Mine",
+    "search": "Search requests and names",
+    "answeredOn": "Answered",
+    "range": {
+      "3m": "Last 3 months",
+      "year": "This year",
+      "custom": "Custom",
+      "from": "From",
+      "to": "To",
+      "error": "Pick a range that starts before it ends, isn’t in the future and is at most 2 years."
+    },
+    "rangeText": {
+      "3m": "in the last 3 months",
+      "year": "this year",
+      "custom": "{range}"
+    },
+    "rangeLine": "Answered {range}",
+    "rangeLineCount": "Answered {range} · {count, plural, one {# prayer} other {# prayers}}",
+    "hints": {
+      "praying": "Open requests, newest first.",
+      "answered": "How God answered, newest first.",
+      "needsUpdate": "Praying with no news for 8 weeks or more. Only the ones you can change. They are never closed for you.",
+      "all": "Every request you can see, with its status."
+    },
+    "church": "Church",
+    "requestedOn": "Requested {date}",
+    "lastActivity": "Last activity {date}",
+    "howAnswered": "How God answered",
+    "kind": {
+      "asAsked": "As we asked",
+      "differently": "In another way"
+    },
+    "prayedFor": {
+      "days": "Prayed for {n, plural, one {# day} other {# days}}",
+      "weeks": "Prayed for {n, plural, one {# week} other {# weeks}}",
+      "months": "Prayed for {n, plural, one {# month} other {# months}}"
+    },
+    "answeredOnDate": "answered {date}",
+    "status": {
+      "praying": "Praying",
+      "answered": "Answered",
+      "closed": "No longer needed"
+    },
+    "needsUpdate": "Needs an update",
+    "pillAria": "Prayer request: {status}. Open",
+    "copy": "Copy for WhatsApp",
+    "copyAria": "Copy for WhatsApp: {text}",
+    "copyAll": "Copy all for WhatsApp",
+    "copied": "Copied for WhatsApp",
+    "copiedNote": "Check names and details before you share it.",
+    "copyFailed": "Couldn’t copy. Try again.",
+    "showMore": "Show more",
+    "empty": {
+      "title": "Nothing here",
+      "body": "When there are requests in this list, they show here.",
+      "answeredTitle": "Nothing answered yet",
+      "answeredBody": "Answered prayers will show here, a record of God’s faithfulness."
+    },
+    "foot": {
+      "elder": "Elders see every request. Leaders see their groups’ requests, the church’s that are for all leaders, and the ones they wrote.",
+      "leader": "You see your groups’ requests, the church’s that are for all leaders, and the ones you wrote. Some are kept to the elders."
+    },
+    "errors": {
+      "link": "Link your account to a member to add a prayer request.",
+      "text": "The request needs some text, up to 1024 characters and 10 tags.",
+      "tag": "One of the tagged people can’t be tagged. Remove the tag and try again.",
+      "others": "Others can be up to 200 characters.",
+      "visibility": "Choose who can see it.",
+      "requested_on": "The date can’t be in the future or after the answer.",
+      "answer": "Choose how God answered and write it, up to 2000 characters.",
+      "answered_on": "The answered date can’t be in the future or before the request.",
+      "note": "The note can be up to 2000 characters.",
+      "status": "This request changed. Reload the page and try again.",
+      "report": "This request belongs to a report. Change it in the report.",
+      "prayer_request": "That request doesn’t belong to this report’s group.",
+      "group_closed": "This small group is closed.",
+      "forbidden": "You can’t do that.",
+      "notFound": "That prayer request isn’t there, or you can’t see it.",
+      "generic": "Something went wrong. Try again."
+    },
+    "whatsapp": {
+      "title": "*Answered prayer · {group}* ({date})",
+      "titleDifferently": "*Answered prayer · {group}* ({date}) (in another way)",
+      "weAsked": "We asked: {text}",
+      "answer": "{label}: {answer}",
+      "allTitle": "*Answered prayers · {range}*"
+    }
   }
 }

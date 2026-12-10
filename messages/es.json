@@ -3049,5 +3049,111 @@
   "PersonTabs": {
     "profile": "Perfil",
     "timeline": "Historial"
+  },
+  "Prayer": {
+    "title": "Oración",
+    "eyebrow": "Por lo que oramos",
+    "sub": "Peticiones de los reportes de grupos pequeños y las que se agregan aquí, y lo que Dios ha hecho con ellas.",
+    "add": "Agregar petición de oración",
+    "tabsLabel": "Peticiones de oración",
+    "tabs": {
+      "praying": "Orando",
+      "answered": "Contestadas",
+      "needsUpdate": "Necesita actualización",
+      "all": "Todas"
+    },
+    "group": "Grupo",
+    "allGroupsElder": "Todos los grupos",
+    "allGroupsLeader": "Todos mis grupos",
+    "noGroup": "Sin grupo",
+    "whose": "De quién",
+    "all": "Todas",
+    "mine": "Mías",
+    "search": "Buscar peticiones y nombres",
+    "answeredOn": "Contestada",
+    "range": {
+      "3m": "Últimos 3 meses",
+      "year": "Este año",
+      "custom": "Personalizado",
+      "from": "Desde",
+      "to": "Hasta",
+      "error": "Elige un rango que empiece antes de terminar, que no sea futuro y de máximo 2 años."
+    },
+    "rangeText": {
+      "3m": "en los últimos 3 meses",
+      "year": "este año",
+      "custom": "{range}"
+    },
+    "rangeLine": "Contestadas {range}",
+    "rangeLineCount": "Contestadas {range} · {count, plural, one {# oración} other {# oraciones}}",
+    "hints": {
+      "praying": "Peticiones abiertas, las más recientes primero.",
+      "answered": "Cómo respondió Dios, las más recientes primero.",
+      "needsUpdate": "Orando sin novedades desde hace 8 semanas o más. Solo las que puedes cambiar. Nunca se cierran solas.",
+      "all": "Todas las peticiones que puedes ver, con su estado."
+    },
+    "church": "Iglesia",
+    "requestedOn": "Pedida el {date}",
+    "lastActivity": "Última actividad {date}",
+    "howAnswered": "Cómo respondió Dios",
+    "kind": {
+      "asAsked": "Como pedimos",
+      "differently": "De otra manera"
+    },
+    "prayedFor": {
+      "days": "Oramos durante {n, plural, one {# día} other {# días}}",
+      "weeks": "Oramos durante {n, plural, one {# semana} other {# semanas}}",
+      "months": "Oramos durante {n, plural, one {# mes} other {# meses}}"
+    },
+    "answeredOnDate": "contestada el {date}",
+    "status": {
+      "praying": "Orando",
+      "answered": "Contestada",
+      "closed": "Ya no se necesita"
+    },
+    "needsUpdate": "Necesita actualización",
+    "pillAria": "Petición de oración: {status}. Abrir",
+    "copy": "Copiar para WhatsApp",
+    "copyAria": "Copiar para WhatsApp: {text}",
+    "copyAll": "Copiar todas para WhatsApp",
+    "copied": "Copiada para WhatsApp",
+    "copiedNote": "Revisa los nombres y detalles antes de compartirla.",
+    "copyFailed": "No se pudo copiar. Inténtalo de nuevo.",
+    "showMore": "Mostrar más",
+    "empty": {
+      "title": "Nada aquí",
+      "body": "Cuando haya peticiones en esta lista, aparecerán aquí.",
+      "answeredTitle": "Aún no hay oraciones contestadas",
+      "answeredBody": "Aquí aparecerán las oraciones contestadas, un registro de la fidelidad de Dios."
+    },
+    "foot": {
+      "elder": "Los ancianos ven todas las peticiones. Los líderes ven las de sus grupos, las de la iglesia para todos los líderes y las que escribieron.",
+      "leader": "Ves las peticiones de tus grupos, las de la iglesia para todos los líderes y las que escribiste. Algunas quedan solo para los ancianos."
+    },
+    "errors": {
+      "link": "Vincula tu cuenta a un miembro para agregar una petición de oración.",
+      "text": "La petición necesita texto, hasta 1024 caracteres y 10 etiquetas.",
+      "tag": "Una de las personas etiquetadas no se puede etiquetar. Quita la etiqueta e inténtalo de nuevo.",
+      "others": "Otras personas admite hasta 200 caracteres.",
+      "visibility": "Elige quién puede verla.",
+      "requested_on": "La fecha no puede ser futura ni posterior a la respuesta.",
+      "answer": "Elige cómo respondió Dios y escríbelo, hasta 2000 caracteres.",
+      "answered_on": "La fecha de respuesta no puede ser futura ni anterior a la petición.",
+      "note": "La nota admite hasta 2000 caracteres.",
+      "status": "Esta petición cambió. Recarga la página e inténtalo de nuevo.",
+      "report": "Esta petición pertenece a un reporte. Cámbiala en el reporte.",
+      "prayer_request": "Esa petición no es del grupo de este reporte.",
+      "group_closed": "Este grupo pequeño está cerrado.",
+      "forbidden": "No puedes hacer eso.",
+      "notFound": "Esa petición de oración no existe o no puedes verla.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "whatsapp": {
+      "title": "*Oración contestada · {group}* ({date})",
+      "titleDifferently": "*Oración contestada · {group}* ({date}) (de otra manera)",
+      "weAsked": "Pedimos: {text}",
+      "answer": "{label}: {answer}",
+      "allTitle": "*Oraciones contestadas · {range}*"
+    }
   }
 }

@@ -37,7 +37,7 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 
 | Stage | Status | Commit |
 | --- | --- | --- |
-| 1. `prayerRequest` permission, API client and types, `PrayerIcon`, nav item | ⬜ | |
+| 1. `prayerRequest` permission, API client and types, `PrayerIcon`, nav item | ✅ | `559b9f8` |
 | 2. Prayer page `/prayer` (tabs, filters, rows) and WhatsApp copy | ⬜ | |
 | 3. Request page `/prayer/[id]`, add/edit form, status dialogs, server actions | ⬜ | |
 | 4. Report form: *Still praying for*, `prayerRequestId` sent back | ⬜ | |
