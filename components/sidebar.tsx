@@ -24,7 +24,7 @@ import {
   UsersIcon,
 } from "@heroicons/react/24/outline";
 
-import { CareIcon, CloseIcon } from "@/components/icons";
+import { CareIcon, CloseIcon, PrayerIcon } from "@/components/icons";
 import { EkklesiaioLogo } from "@/components/brand/ekklesiaio-logo";
 import { ChurchContextCard } from "@/components/brand/church-context";
 import { getVisibleNavItems } from "@/config/site";
@@ -40,6 +40,7 @@ const iconRegistry: Record<NavIconName, HeroIcon> = {
   conversations: ChatBubbleLeftRightIcon,
   care: CareIcon,
   careCalendar: CalendarDaysIcon,
+  prayer: PrayerIcon,
   access: ShieldCheckIcon,
 };
 

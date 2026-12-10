@@ -1,0 +1,119 @@
+# Prayer requests: the Prayer page, a request's page, the report form's *Still praying for*
+
+Implementation spec for **prayer requests** (sidebar item *Prayer* / *Oración*, `/prayer`,
+`/prayer/new`, `/prayer/[id]`), new today, plus changes to the report form, Report detail,
+Prayer & follow-up and the person timeline:
+
+- A request is a record of its own (status, dated updates, an answer), fed by the prayer items of
+  submitted reports and addable with no report.
+- The Prayer page lists them in four tabs; a request's page holds its stream, status actions and
+  visibility; the report form lists the group's open requests to update right away.
+- Report detail, Prayer & follow-up and the timeline show the request's status pill.
+
+**Decided:** everything in `docs/specs/prayer-requests.md` (workspace repo), rules 1-29. Also:
+
+- Rule 18 reply: when a leader makes a group request *Elders only*, the API's PATCH answers 200
+  with `canChange` and `canDelete` false and later reads are 404. The page then leaves to
+  `/prayer` with a note that only elders can see it now.
+- The 409 "no linked member" is matched by `code: "link"`, never by text.
+- Actions show from the API's `canChange` / `canDelete`. Permissions are checked, never roles.
+- Open question, **not decided here**: whether the person timeline's group filter hides the
+  church's (non-group) requests. The API hides them while a group is picked (as for care
+  sources); the app just shows what it returns.
+
+**Depends on the API:** `membership-management/docs/PRAYER-REQUESTS-API-HANDOFF.md` (merged) and
+auth-server's `prayerRequest` resource (merged). The API client is hand-written from the API's
+source (no generator).
+
+Work through it **stage by stage**, one reviewable commit per stage, on the
+**`feature/prayer-requests`** branch.
+
+- **Design:** Staff App canvas, page "Prayer requests" (`design-canvas/project/`): `Prayer*`,
+  `PrayerRequest*`, `PrayerForm*`, `PrayerAnswerDialog*`, `PrayerStillList*`, `ReportForm-Still*`,
+  `ReportDetail-Prayer*`, `PersonTimeline-Prayer*`, `Sidebar-Prayer*`, `PrayerIcon`,
+  `CareList-Prayer-Leader`.
+
+## Progress (handoff log)
+
+| Stage | Status | Commit |
+| --- | --- | --- |
+| 1. `prayerRequest` permission, API client and types, `PrayerIcon`, nav item | ⬜ | |
+| 2. Prayer page `/prayer` (tabs, filters, rows) and WhatsApp copy | ⬜ | |
+| 3. Request page `/prayer/[id]`, add/edit form, status dialogs, server actions | ⬜ | |
+| 4. Report form: *Still praying for*, `prayerRequestId` sent back | ⬜ | |
+| 5. Pills on Report detail and Prayer & follow-up, timeline rows | ⬜ | |
+| 6. Review fixes | ⬜ | |
+
+### Decisions and deviations
+
+(filled in per stage)
+
+## Token changes
+
+None.
+
+## The API (as built in membership-management)
+
+All under the API base, `Authorization: Bearer <JWT>` (`authenticatedFetch`).
+
+| Route | Notes |
+| --- | --- |
+| `GET /prayer-requests?tab=&groupId=&noGroup=&mine=&q=&from=&to=&cursor=` | `{ items, nextCursor }`, 25 a page; `from`/`to` only for `answered` (422 `range` style errors) |
+| `GET /prayer-requests/counts?groupId=&noGroup=&mine=&q=` | `{ praying, answered, needsUpdate, all }` |
+| `POST /prayer-requests` | 201 detail; 409 `link`; 422 `visibility`, `text`, `others`, `requested_on`, `tag`, `items`; 404 group |
+| `GET /prayer-requests/{id}` | detail with `stream`, `editInReport`; 404 outside rule 19 |
+| `PATCH /prayer-requests/{id}` | `segments` (409 `report` while linked), `others`, `visibility`, `requestedOn`; 200 even if the caller then loses sight of it (`canChange` false) |
+| `DELETE /prayer-requests/{id}` | 204; 409 `report`; 403 |
+| `POST /prayer-requests/{id}/status` | `answered` (`answerKind`, `answer`, `answeredOn`), `closed` / `praying` (`note`); 422 `answer`, `answered_on`; 409 `status` |
+| `POST /prayer-requests/{id}/prayed` | `{ reportId }`, idempotent; returns detail |
+| `POST /prayer-requests/{id}/updates` | `{ text }` 201 stream item |
+| `PATCH` / `DELETE /prayer-request-updates/{id}` | own notes |
+| `GET /small-groups/{id}/prayer-requests/open?reportId=` | `{ items }` rows plus `prayedOnThisReport` |
+
+Additive: report items carry `prayerRequest { id, status, answerKind } | null` and (editors only)
+`prayerRequestId`; item inputs accept `prayerRequestId`; the timeline has kind `prayerRequest`
+(`event: requested | answered`, `prayerRequest: row`) and its report items carry `prayerRequest`.
+
+## Stages
+
+**Stage 1.** `lib/auth/permissions.ts` gets `prayerRequest: "all" | "view" | "create" | "update"`;
+`api/prayer-requests-api/{types,client}.ts`; `PrayerIcon` (filled, one path, `components/icons.tsx`);
+nav item `prayer` after Care calendar (`requires: { prayerRequest: ["view"] }`), icon rendered
+filled by the sidebar.
+
+**Stage 2.** `app/(app)/prayer/page.tsx` and `_components/`: tabs with counts (`StatusTabs`),
+filters (group, Mine/All, search `?q=`, answered range), rows, *Copy for WhatsApp* /
+*Copy all for WhatsApp*, empty states, the *Add a prayer request* button (floating on phones).
+URL: `?tab=praying|answered|needsUpdate|all&group=&mine=1&q=&range=3m|year|custom&from=&to=`
+(`group=none` is *No group*). Needs `prayerRequest: view`, else redirect to `/`.
+
+**Stage 3.** `/prayer/[id]` (head, answer card, add update, stream with edit/delete of own notes,
+details card: visibility, Others, source, delete), `/prayer/new` and `/prayer/[id]/edit` (same
+form), dialogs *Mark as answered*, *No longer needed*, *Pray again*, visibility and Others dialogs.
+Server actions in `app/(app)/_actions/prayer-actions.ts`.
+
+**Stage 4.** `report-items-field.tsx` and the report-form libs keep `prayerRequestId` on every
+prayer and praise item read and send it back; *Still praying for* list above the new prayer items
+(held reports, draft or submitted; collapsed after 5); the *Answered* action opens the same dialog
+and then adds a praise item (answer text + the request's tags) linked to the request.
+
+**Stage 5.** A `PrayerPill` (`StatusBadge`, link to `/prayer/{id}`) on prayer items in Report
+detail and Prayer & follow-up, and on the timeline's report rows; two new timeline rows
+(*Prayer request*, *Prayer answered*) following `timeline-care-row.tsx`; the *Prayer* chip counts
+them.
+
+## Copy
+
+Added to `Nav` and a new `Prayer` namespace (en and es); exact strings from the spec's staff-app
+contract and the boards. Listed in `messages/en.json` / `es.json`.
+
+## Not in this spec
+
+Rule 29 (diary, member access, notifications, counters, comments, yearly view, WhatsApp for
+praying requests, export).
+
+## Design review checklist
+
+- [ ] Boards match in light and dark; 1440 / 1024 / 390; en and es.
+- [ ] No color literals; status shows a dot and a word; focus visible.
+- [ ] `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm build` pass.

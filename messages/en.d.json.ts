@@ -26,7 +26,8 @@ declare const messages: {
     "conversations": "Conversations",
     "guests": "Guests",
     "care": "Care",
-    "careCalendar": "Care calendar"
+    "careCalendar": "Care calendar",
+    "prayer": "Prayer"
   },
   "Sidebar": {
     "home": "ekklesiaio home",

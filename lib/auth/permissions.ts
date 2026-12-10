@@ -38,6 +38,8 @@ export interface PermissionStatements {
   careLog: "all" | "view" | "create";
   /** Care (Part 2); the unions are here so stage 7 only adds the screens. */
   care: "all" | "view" | "create" | "update";
+  /** Prayer requests (rule 28): `all` sees and changes every request, `update` is checked by rule 20 on top. */
+  prayerRequest: "all" | "view" | "create" | "update";
   invites: "create" | "cancel";
   ownProfile: "update";
   user: "create" | "list" | "get" | "ban" | "set-role";

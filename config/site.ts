@@ -20,6 +20,7 @@ export type NavIconName =
   | "conversations"
   | "care"
   | "careCalendar"
+  | "prayer"
   | "access";
 
 /** A key of the `Nav` namespace (messages/en.json). The sidebar and the
@@ -193,6 +194,14 @@ export const siteConfig = {
       icon: "careCalendar",
       href: "/care/calendar",
       requires: { careLog: ["view"] },
+    },
+    // Prayer requests rule 22: a top-level item after Care (and Care calendar), no badge, the solid
+    // praying-hands icon. Prayer & follow-up keeps its place under Dashboard.
+    {
+      labelKey: "prayer",
+      icon: "prayer",
+      href: "/prayer",
+      requires: { prayerRequest: ["view"] },
     },
     {
       labelKey: "members",
