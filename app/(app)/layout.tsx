@@ -33,6 +33,18 @@ export default async function AppLayout({
   // navigation or focus.
   const noNotifications: UnreadCount = { enabled: false, unread: 0 };
   const notificationsRead = getUnreadCount().catch(() => noNotifications);
+  // `/me` starts here too, so it runs beside the counts below. Settled into a value (not left as a
+  // rejected promise) so a failure is thrown only where it is read, after the counts.
+  const meRead = getMe().then(
+    (me) => ({ failed: false as const, me }),
+    (error: unknown) => {
+      const code = churchBlockCode(error);
+
+      if (code) return { failed: false as const, me: code };
+
+      return { failed: true as const, error };
+    },
+  );
   // The Care item's number (rule 39): the caller's own cares overdue or due. A failed read hides it.
   // Starts now too, so it reads beside the other counts.
   const careBadgeRead = can(session.permissions, { care: ["view"] })
@@ -61,13 +73,11 @@ export default async function AppLayout({
   // (403 `no_active_church`, 409 `church_not_set_up`): then the shell shows that instead of the page.
   // Any other failure is the app's error state (`app/error.tsx`): without `/me` there is no church
   // time zone, and guessing one (UTC) would show wrong dates and times.
-  const me = await getMe().catch((error: unknown) => {
-    const code = churchBlockCode(error);
+  const meResult = await meRead;
 
-    if (code) return code;
+  if (meResult.failed) throw meResult.error;
 
-    throw error;
-  });
+  const me = meResult.me;
   const blocked = typeof me === "string" ? me : null;
   const loaded = typeof me === "string" ? null : me;
   const features = loaded?.features ?? {

@@ -4,9 +4,8 @@ import { LockClosedIcon } from "@heroicons/react/24/outline";
 import { Description, Label, ListBox, Select } from "@heroui/react";
 import { useTranslations } from "next-intl";
 
-import { roleBadgeProps } from "./role-badge";
+import { RoleBadge } from "./role-badge";
 
-import { StatusBadge } from "@/components/status-badge";
 import { ASSIGNABLE_ROLES, AuthRole } from "@/lib/auth/roles";
 
 /**
@@ -52,9 +51,7 @@ export function ChurchRolesField({
               ) : (
                 <span className="flex flex-wrap gap-1.5">
                   {value.map((role) => (
-                    <StatusBadge key={role} {...roleBadgeProps(role)}>
-                      {tRoles(role as AuthRole)}
-                    </StatusBadge>
+                    <RoleBadge key={role} name={role} />
                   ))}
                 </span>
               )

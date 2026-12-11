@@ -85,6 +85,20 @@ Stages 5 and 6 are `0a76848`. Review fixes follow in `fix(multi-tenancy): review
     *Bloqueado* everywhere.
 11. Progress log uses `[x]`.
 
+PR review fixes (`fix(multi-tenancy): PR review fixes`):
+
+- `proxy.ts`: `x-forwarded-host` / `x-forwarded-proto` take the first value of a comma list;
+  `?church=` is handled only for GET, never for prefetches (`next-router-prefetch`, `purpose` /
+  `sec-purpose` prefetch) or server action POSTs.
+- `(app)/layout.tsx`: `getMe()` starts with the other reads (settled into a value, thrown only where
+  it is read), so the four requests run in parallel; a failed `/me` still throws to the error page.
+- Member Account actions: invite and invite-again need `invitation: create`, cancel needs
+  `invitation: cancel`, on top of `canManageLinks`.
+- A linked member whose user isn't in the church now looks up an open invitation to the member's
+  email: if one is pending, the pending state with cancel shows instead of *Invite again…*.
+- The Roles field's selected chips use `RoleBadge` (unknown roles shown as sent).
+- Removed the unused `churchName` prop of `ChurchUsers`.
+
 Invite dialogs default to User (`fix(multi-tenancy): invite dialogs default to User`): the member
 invite dialog, the Users page invite and the add-member invite now open with *User* selected (the
 hint says "Defaults to User"); the field stays editable.

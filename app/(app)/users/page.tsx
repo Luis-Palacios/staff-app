@@ -59,7 +59,7 @@ export default async function UsersPage() {
         description={t("description", { church: church.name })}
         title={tNav("users")}
       />
-      <ChurchUsers churchName={church.name} invitations={open} people={rows} />
+      <ChurchUsers invitations={open} people={rows} />
     </>
   );
 }

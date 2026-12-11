@@ -18,6 +18,8 @@ import {
 } from "@/app/(app)/members/_actions/account-actions";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { SavedToast } from "@/components/saved-toast";
+import { can } from "@/lib/auth/permissions";
+import { usePermissions } from "@/lib/contexts/user-context";
 
 type Overlay = "link" | "invite" | "unlink" | "cancel" | null;
 
@@ -53,6 +55,11 @@ export function MemberAccountActions({
   };
 }) {
   const t = useTranslations("MemberAccountActions");
+  const permissions = usePermissions();
+  // Link needs `members: link` (the card's gate); inviting and cancelling are auth-server's own
+  // permissions, so they are checked here too.
+  const canCreateInvitation = can(permissions, { invitation: ["create"] });
+  const canCancelInvitation = can(permissions, { invitation: ["cancel"] });
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [linkable, setLinkable] = useState<LinkableState | null>(null);
@@ -96,7 +103,11 @@ export function MemberAccountActions({
     });
   }
 
-  const canInvite = !!member.email;
+  const canInvite = !!member.email && canCreateInvitation;
+  // A linked member whose user was removed can still have an open invitation: then it is the
+  // pending state (with cancel), not Invite again.
+  const showPending =
+    status === "invited" || (account.notInChurch && !!account.invitationId);
   const linkFirst = account.hasSuggestedUser;
 
   return (
@@ -126,18 +137,18 @@ export function MemberAccountActions({
         </>
       )}
 
-      {status === "invited" && (
+      {showPending && (
         <>
           <Button
             className="font-semibold"
-            isDisabled={!account.invitationId}
+            isDisabled={!account.invitationId || !canCancelInvitation}
             isPending={isPending}
             variant="outline"
             onPress={() => setOverlay("cancel")}
           >
             {t("cancelInvite")}
           </Button>
-          {!account.inactive && (
+          {!account.inactive && status === "invited" && (
             <Button
               className="font-semibold"
               variant="outline"
@@ -152,15 +163,18 @@ export function MemberAccountActions({
       {/* Not gated on the member's email: a removed user's email isn't readable here, so the dialog
           opens with the member's email when there is one and the field is editable. While inactive
           there is no button (the card's text says to reactivate first). */}
-      {account.notInChurch && !account.inactive && (
-        <Button
-          className="font-semibold"
-          variant="primary"
-          onPress={() => setOverlay("invite")}
-        >
-          {t("inviteAgain")}
-        </Button>
-      )}
+      {account.notInChurch &&
+        !account.inactive &&
+        !showPending &&
+        canCreateInvitation && (
+          <Button
+            className="font-semibold"
+            variant="primary"
+            onPress={() => setOverlay("invite")}
+          >
+            {t("inviteAgain")}
+          </Button>
+        )}
 
       {status === "linked" && (
         <Button

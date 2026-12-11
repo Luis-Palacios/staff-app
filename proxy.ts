@@ -124,10 +124,14 @@ async function handleChurchParam(request: NextRequest, churchId: string) {
   const switching = session.church?.id !== target.id;
 
   if (switching) {
+    // Behind more than one proxy these headers are comma-separated lists: the first is the client's.
+    const first = (value: string | null) =>
+      value?.split(",")[0]?.trim() || null;
     const host =
-      request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+      first(request.headers.get("x-forwarded-host")) ??
+      request.headers.get("host");
     const protocol =
-      request.headers.get("x-forwarded-proto") ??
+      first(request.headers.get("x-forwarded-proto")) ??
       request.nextUrl.protocol.replace(":", "");
 
     try {
@@ -200,7 +204,20 @@ export async function proxy(request: NextRequest) {
 
   const churchParam = request.nextUrl.searchParams.get(CHURCH_PARAM);
 
-  if (hasSessionCookie && !isPublicPath && churchParam) {
+  // Only a real page navigation switches church: not a prefetch (it would switch on hover) and not
+  // a server action POST.
+  const isPrefetch =
+    request.headers.has("next-router-prefetch") ||
+    request.headers.get("purpose") === "prefetch" ||
+    request.headers.get("sec-purpose")?.includes("prefetch") === true;
+
+  if (
+    hasSessionCookie &&
+    !isPublicPath &&
+    churchParam &&
+    request.method === "GET" &&
+    !isPrefetch
+  ) {
     const handled = await handleChurchParam(request, churchParam);
 
     // A redirect means the church was handled; `next()` means leave the URL as it is.

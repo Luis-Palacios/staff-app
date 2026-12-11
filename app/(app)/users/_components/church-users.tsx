@@ -271,7 +271,6 @@ export function ChurchUsers({
   people,
   invitations,
 }: {
-  churchName: string;
   people: ChurchPerson[];
   invitations: OpenInvitation[] | null;
 }) {

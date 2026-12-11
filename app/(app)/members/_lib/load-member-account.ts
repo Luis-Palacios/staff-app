@@ -74,13 +74,22 @@ export async function loadMemberAccount(
       (candidate) => candidate.userId === member.userId,
     );
     const ban = (await getBanStates())?.get(member.userId);
+    const notInChurch = canSeePeople && !person;
+    // A user removed from the church may have been invited again: look for an open invitation to
+    // the member's email so the card shows it (and cancel) instead of *Invite again*.
+    const pending =
+      notInChurch && can(session?.permissions, { invitation: ["create"] })
+        ? getPendingInvite(member, await getOpenInvitations())
+        : undefined;
 
     return {
       ...none,
       status: "linked",
       canManage,
       user: person ? toAccountUser(person, ban) : null,
-      notInChurch: canSeePeople && !person,
+      notInChurch,
+      invitationId: pending?.id ?? null,
+      invitedEmail: pending?.email ?? null,
       banned: ban?.banned === true,
       banReason: ban?.banReason ?? null,
     };
