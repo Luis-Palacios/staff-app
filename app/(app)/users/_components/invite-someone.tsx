@@ -16,7 +16,7 @@ import { ChurchRolesField } from "./church-roles-field";
 import { SavedToast } from "@/components/saved-toast";
 import { authClient } from "@/lib/auth/auth-client";
 import { can } from "@/lib/auth/permissions";
-import { toOrgRoles } from "@/lib/auth/roles";
+import { AuthRole, toOrgRoles } from "@/lib/auth/roles";
 import { useAuthErrorMessage } from "@/lib/auth/use-auth-error-message";
 import { useChurch, usePermissions } from "@/lib/contexts/user-context";
 
@@ -34,7 +34,7 @@ function InviteForm({
   const authErrorMessage = useAuthErrorMessage();
   const canGiveAdmin = can(usePermissions(), { adminAccounts: ["manage"] });
   const [email, setEmail] = useState("");
-  const [roles, setRoles] = useState<string[]>([]);
+  const [roles, setRoles] = useState<string[]>([AuthRole.User]);
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 
 import { inviteMemberAction } from "@/app/(app)/members/_actions/account-actions";
 import { ChurchRolesField } from "@/app/(app)/users/_components/church-roles-field";
+import { AuthRole } from "@/lib/auth/roles";
 import { can } from "@/lib/auth/permissions";
 import { usePermissions } from "@/lib/contexts/user-context";
 
@@ -27,7 +28,7 @@ function InviteUserForm({
   const canGiveAdmin = can(usePermissions(), { adminAccounts: ["manage"] });
   const [isPending, startTransition] = useTransition();
   const [email, setEmail] = useState(defaultEmail);
-  const [roles, setRoles] = useState<string[]>([]);
+  const [roles, setRoles] = useState<string[]>([AuthRole.User]);
   const [error, setError] = useState<string | null>(null);
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {

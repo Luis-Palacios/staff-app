@@ -85,6 +85,14 @@ Stages 5 and 6 are `0a76848`. Review fixes follow in `fix(multi-tenancy): review
     *Bloqueado* everywhere.
 11. Progress log uses `[x]`.
 
+Invite dialogs default to User (`fix(multi-tenancy): invite dialogs default to User`): the member
+invite dialog, the Users page invite and the add-member invite now open with *User* selected (the
+hint says "Defaults to User"); the field stays editable.
+
+Church switch from a detail page (workspace commit `8c7c2c9`): now `window.location.assign(next)`,
+because `router.refresh()` right after `router.push()` cancelled the push. This supersedes the
+push + refresh described below.
+
 Admin browser check fixes (`fix(multi-tenancy): admin browser check fixes`):
 
 - Switching from a detail page: `router.push(list)` then `router.refresh()`. `push` alone reuses the

@@ -51,6 +51,7 @@ import {
 import { ChurchRolesField } from "@/app/(app)/users/_components/church-roles-field";
 import { card, title } from "@/components/primitives";
 import { can } from "@/lib/auth/permissions";
+import { AuthRole } from "@/lib/auth/roles";
 import { usePermissions } from "@/lib/contexts/user-context";
 
 interface TextState {
@@ -202,7 +203,7 @@ export function MemberForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [failures, setFailures] = useState(0);
   const [invite, setInvite] = useState(false);
-  const [inviteRoles, setInviteRoles] = useState<string[]>([]);
+  const [inviteRoles, setInviteRoles] = useState<string[]>([AuthRole.User]);
   const alertRef = useRef<HTMLDivElement>(null);
   const hasOther = initialPhone.country === OTHER_COUNTRY;
   const showInvite = canInvite && !isEdit;
