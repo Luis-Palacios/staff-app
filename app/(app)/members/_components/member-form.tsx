@@ -19,8 +19,6 @@ import {
   Description,
   FieldError,
   InputGroup,
-  ListBox,
-  Select,
   TextField,
 } from "@heroui/react";
 import { Label } from "@heroui/react/label";
@@ -29,11 +27,6 @@ import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { z } from "zod";
-
-import { AUTH_ROLES, AuthRole } from "@/lib/auth/roles";
-
-// Nobody is invited straight into pending (same filter as the invite dialog).
-const ASSIGNABLE_ROLES = AUTH_ROLES.filter((role) => role !== AuthRole.Pending);
 
 import { PhoneField } from "./phone-field";
 import { SexField } from "./sex-field";
@@ -55,7 +48,10 @@ import {
   OTHER_COUNTRY,
   parsePhone,
 } from "@/app/(app)/members/_lib/phone-countries";
+import { ChurchRolesField } from "@/app/(app)/users/_components/church-roles-field";
 import { card, title } from "@/components/primitives";
+import { can } from "@/lib/auth/permissions";
+import { usePermissions } from "@/lib/contexts/user-context";
 
 interface TextState {
   name: string;
@@ -189,7 +185,7 @@ export function MemberForm({
   own?: boolean;
 }) {
   const t = useTranslations("MemberForm");
-  const tRoles = useTranslations("Roles");
+  const canGiveAdmin = can(usePermissions(), { adminAccounts: ["manage"] });
   const router = useRouter();
   const isEdit = memberId !== undefined || own;
   const [isPending, startTransition] = useTransition();
@@ -206,7 +202,7 @@ export function MemberForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [failures, setFailures] = useState(0);
   const [invite, setInvite] = useState(false);
-  const [inviteRole, setInviteRole] = useState<AuthRole>(AuthRole.User);
+  const [inviteRoles, setInviteRoles] = useState<string[]>([]);
   const alertRef = useRef<HTMLDivElement>(null);
   const hasOther = initialPhone.country === OTHER_COUNTRY;
   const showInvite = canInvite && !isEdit;
@@ -279,7 +275,7 @@ export function MemberForm({
         const failure = await createMemberAction(
           values,
           willInvite,
-          inviteRole,
+          inviteRoles,
         );
 
         if (failure) fail(failure);
@@ -429,29 +425,12 @@ export function MemberForm({
           </Checkbox>
         )}
         {willInvite && (
-          <Select.Root
-            className="w-full gap-1.5"
+          <ChurchRolesField
+            canGiveAdmin={canGiveAdmin}
             isDisabled={isPending}
-            selectedKey={inviteRole}
-            onSelectionChange={(key) => key && setInviteRole(key as AuthRole)}
-          >
-            <Label className="text-[13px] font-semibold text-heading">
-              {t("inviteRoleLabel")}
-            </Label>
-            <Select.Trigger>
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover>
-              <ListBox>
-                {ASSIGNABLE_ROLES.map((r) => (
-                  <ListBox.Item key={r} id={r}>
-                    {tRoles(r)}
-                  </ListBox.Item>
-                ))}
-              </ListBox>
-            </Select.Popover>
-          </Select.Root>
+            value={inviteRoles}
+            onChange={setInviteRoles}
+          />
         )}
       </fieldset>
 
@@ -521,7 +500,12 @@ export function MemberForm({
           >
             {t("cancel")}
           </NextLink>
-          <Button className="font-semibold" isPending={isPending} type="submit">
+          <Button
+            className="font-semibold"
+            isDisabled={willInvite && inviteRoles.length === 0}
+            isPending={isPending}
+            type="submit"
+          >
             {isEdit ? t("save") : willInvite ? t("submitAndInvite") : t("add")}
           </Button>
         </div>

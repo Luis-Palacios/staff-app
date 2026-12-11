@@ -77,10 +77,13 @@ export default async function AppLayout({
 
   return (
     <UserProvider
+      church={{ id: context.church.id, name: context.church.name }}
       churchTimeZone={loaded?.church.timezone ?? "UTC"}
       features={features}
       memberId={memberId}
       permissions={session.permissions}
+      platformRole={session.platformRole}
+      roles={session.roles}
       user={session.user}
     >
       <AppShell

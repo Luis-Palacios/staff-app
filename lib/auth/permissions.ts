@@ -146,23 +146,15 @@ export function canManageLinks(
 }
 
 /**
- * What the caller can do to another user's account on `/users/[id]`. Nobody changes their own role
- * or bans themselves (user-admin-actions rule 6). Whether the *target* is an admin account isn't
- * known here (no role → permission map in this app), so auth-server's guard rejects that case and
- * the form shows its message.
+ * Banning and unbanning are platform actions (multi-tenancy rule 15): only a `platformAdmin`, and
+ * never their own account.
  */
-export function userAccountAccess(
-  permissions: Permissions | null | undefined,
+export function canBanUser(
+  platformRole: string | null | undefined,
   callerId: string,
   targetId: string,
-): { changeRole: boolean; ban: boolean; assignAdmin: boolean } {
-  const other = callerId !== targetId;
-
-  return {
-    changeRole: other && can(permissions, { user: ["set-role"] }),
-    ban: other && can(permissions, { user: ["ban"] }),
-    assignAdmin: can(permissions, { adminAccounts: ["manage"] }),
-  };
+): boolean {
+  return platformRole === "platformAdmin" && callerId !== targetId;
 }
 
 /**

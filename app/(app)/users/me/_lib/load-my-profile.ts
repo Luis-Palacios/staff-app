@@ -14,6 +14,8 @@ import { getSmallGroupAccess } from "@/lib/auth/permissions";
 
 export interface MyProfile {
   user: AuthSessionUser;
+  /** The user's roles in the current church (display only). */
+  roles: string[];
   permissions: Permissions;
   /** The signed-in user's member, or `null` when no member is linked. */
   member: MemberDetail | null;
@@ -46,6 +48,7 @@ export const loadMyProfile = cache(async (): Promise<MyProfile> => {
 
   return {
     user: session.user,
+    roles: session.roles,
     permissions: session.permissions,
     member,
     access: getSmallGroupAccess(session.permissions),

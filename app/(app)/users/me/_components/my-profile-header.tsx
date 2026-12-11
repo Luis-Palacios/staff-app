@@ -3,7 +3,7 @@ import type { MemberDetail } from "@/api/members-api/types";
 
 import { useTranslations } from "next-intl";
 
-import { RoleBadge } from "@/app/(app)/users/_components/role-badge";
+import { RoleBadges } from "@/app/(app)/users/_components/role-badge";
 import { InitialsAvatar } from "@/components/initials-avatar";
 import { title } from "@/components/primitives";
 
@@ -12,9 +12,12 @@ import { title } from "@/components/primitives";
 // ring) is where the photo goes later.
 export function MyProfileHeader({
   user,
+  roles,
   member,
 }: {
   user: AuthSessionUser;
+  /** The user's roles in the current church. */
+  roles: readonly string[];
   member: MemberDetail | null;
 }) {
   const t = useTranslations("MyProfilePage");
@@ -36,7 +39,7 @@ export function MyProfileHeader({
         </div>
         <p className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-muted">
           <span className="break-all">{user.email}</span>
-          <RoleBadge role={user.role} />
+          <RoleBadges roles={roles} />
           {member && (
             <>
               <span>

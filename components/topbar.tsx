@@ -3,6 +3,7 @@
 import type { UnreadCount } from "@/api/notifications-api/types";
 import type { ChurchContext } from "@/config/site";
 import type { Locale } from "@/lib/locale-shared";
+import type { AuthRole } from "@/lib/auth/roles";
 
 import {
   useEffect,
@@ -33,7 +34,11 @@ import { InitialsAvatar, initialsOf } from "@/components/initials-avatar";
 import { MemberSearch } from "@/components/member-search";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { StatusBadge } from "@/components/status-badge";
-import { useCurrentUser, usePermissions } from "@/lib/contexts/user-context";
+import {
+  useCurrentUser,
+  usePermissions,
+  useRoles,
+} from "@/lib/contexts/user-context";
 import { authClient } from "@/lib/auth/auth-client";
 import { removePushSubscriptionBeforeSignOut } from "@/lib/push/sign-out-cleanup";
 import { can } from "@/lib/auth/permissions";
@@ -114,6 +119,8 @@ export const Topbar = ({
   const tTheme = useTranslations("ThemeSwitch");
   const router = useRouter();
   const currentUser = useCurrentUser();
+  // Their roles in the current church (one or more), joined for the menu header.
+  const churchRoles = useRoles();
   // The search finds members; the API narrows it to the caller's own groups.
   const canSearch = can(usePermissions(), { members: ["view"] });
   const isMac = useIsMac();
@@ -133,9 +140,11 @@ export const Topbar = ({
   const searchInputRef = useRef<HTMLInputElement>(null);
   // AuthRole mirrors auth-server by hand, so a role added there first would
   // have no label yet: show its raw value rather than "Roles.<role>".
-  const roleLabel = tRoles.has(currentUser.role)
-    ? tRoles(currentUser.role)
-    : currentUser.role;
+  const roleLabel = churchRoles
+    .map((role) =>
+      tRoles.has(role as AuthRole) ? tRoles(role as AuthRole) : role,
+    )
+    .join(", ");
 
   useEffect(() => {
     if (isSearchOpen) searchInputRef.current?.focus();

@@ -44,7 +44,7 @@ export function MemberAccountActions({
   account,
 }: {
   member: { id: number; name: string; email: string | null };
-  account: Pick<MemberAccount, "status" | "inviteToken" | "invitedEmail"> & {
+  account: Pick<MemberAccount, "status" | "invitationId" | "invitedEmail"> & {
     userName: string | null;
     /** Inactive: invite and link are gone (rule 14). */
     inactive: boolean;
@@ -155,7 +155,7 @@ export function MemberAccountActions({
         <>
           <Button
             className="font-semibold"
-            isDisabled={!account.inviteToken}
+            isDisabled={!account.invitationId}
             isPending={isPending}
             variant="outline"
             onPress={() => setOverlay("cancel")}
@@ -232,7 +232,7 @@ export function MemberAccountActions({
         tone="danger"
         onConfirm={() =>
           run(
-            () => cancelMemberInviteAction(account.inviteToken ?? ""),
+            () => cancelMemberInviteAction(account.invitationId ?? ""),
             t("cancelInviteToast", { email: account.invitedEmail ?? "" }),
           )
         }

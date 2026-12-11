@@ -21,6 +21,8 @@ export const CLIENT_NAMESPACES = [
   "CareCalendar",
   "CareLog",
   "ChurchContext",
+  "ChurchRoles",
+  "ChurchUsers",
   "ConfirmDialog",
   "Conversations",
   "DataTable",

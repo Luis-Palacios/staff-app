@@ -225,12 +225,7 @@ export const siteConfig = {
         {
           labelKey: "users",
           href: "/users",
-          requires: { user: ["list"] },
-        },
-        {
-          labelKey: "invites",
-          href: "/users/invites",
-          requires: { invites: ["create"] },
+          requires: { member: ["update"] },
         },
       ],
     },

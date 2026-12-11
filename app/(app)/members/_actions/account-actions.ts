@@ -2,14 +2,12 @@
 
 import type { PermissionCheck } from "@/lib/auth/permissions";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
 import {
-  cancelInvite,
-  createInvite,
+  cancelChurchInvitation,
   incomingForwardedRequest,
-  listUsers,
+  inviteToChurch,
 } from "@/api/auth-api/client";
 import {
   linkMemberUser,
@@ -18,12 +16,14 @@ import {
 } from "@/api/members-api/client";
 import { getApiErrorMessage } from "@/lib/api-error-message";
 import { forbiddenUnless } from "@/lib/auth/get-permissions";
-import { AuthRole } from "@/lib/auth/roles";
+import { ASSIGNABLE_ROLES } from "@/lib/auth/roles";
+import { getChurchPeople } from "@/lib/church-people";
 import {
   getLinkedUserIds,
   getSuggestedMembers,
   getSuggestedUsers,
 } from "@/lib/members/account";
+import { getChurchContext } from "@/lib/workspace";
 
 /** What the dialogs show on failure, already in the user's language. */
 export interface AccountActionFailure {
@@ -34,7 +34,7 @@ export interface AccountActionFailure {
 export type AccountActionResult =
   | { ok: true }
   | (AccountActionFailure & {
-      /** `userExists`: invite refused because that email already has an account. */
+      /** `userExists`: invite refused because that email is already a person of this church. */
       code?: "userExists";
     });
 
@@ -74,30 +74,35 @@ async function requirePermissions(
 // Link, unlink and the link dialogs (`members: link`).
 const requireLinkManager = () => requirePermissions({ members: ["link"] });
 
-/** Users no member is linked to, for the link dialog, plus the ones with the member's email. */
+/** People of this church no member is linked to, for the link dialog, plus the ones with the
+ *  member's email. Linking only offers people already in the church (multi-tenancy rule 13). */
 export async function listLinkableUsersAction(
   memberId: number,
 ): Promise<LinkableUsersResult> {
   const denied = await requirePermissions({
     members: ["link", "view", "all"],
-    user: ["list"],
+    member: ["update"],
   });
 
   if (denied) return denied;
 
   try {
-    const cookie = (await headers()).get("cookie") ?? "";
-    const [{ users }, members] = await Promise.all([
-      listUsers(cookie),
+    const [people, members] = await Promise.all([
+      getChurchPeople(),
       listMembers("all"),
     ]);
+    const users = people.map((person) => ({
+      id: person.userId,
+      name: person.user.name,
+      email: person.user.email,
+    }));
     const member = members.find((candidate) => candidate.id === memberId);
     const linked = getLinkedUserIds(members);
     const free = users.filter((user) => !linked.has(user.id));
 
     return {
       ok: true,
-      users: free.map(({ id, name, email }) => ({ id, name, email })),
+      users: free,
       suggestedIds: member
         ? getSuggestedUsers(member, users, linked).map((user) => user.id)
         : [],
@@ -123,18 +128,17 @@ export async function listLinkableMembersAction(
 ): Promise<LinkableMembersResult> {
   const denied = await requirePermissions({
     members: ["link", "view", "all"],
-    user: ["list"],
+    member: ["update"],
   });
 
   if (denied) return denied;
 
   try {
-    const cookie = (await headers()).get("cookie") ?? "";
-    const [{ users }, members] = await Promise.all([
-      listUsers(cookie),
+    const [people, members] = await Promise.all([
+      getChurchPeople(),
       listMembers("all"),
     ]);
-    const user = users.find((candidate) => candidate.id === userId);
+    const person = people.find((candidate) => candidate.userId === userId);
     // An inactive member can't be linked (inactive-members rule 11); the API answers 409.
     const free = members.filter(
       (member) => !member.userId && member.status === "active",
@@ -143,8 +147,10 @@ export async function listLinkableMembersAction(
     return {
       ok: true,
       members: free.map(({ id, name, email }) => ({ id, name, email })),
-      suggestedIds: user
-        ? getSuggestedMembers(user, free).map((member) => member.id)
+      suggestedIds: person
+        ? getSuggestedMembers({ email: person.user.email }, free).map(
+            (member) => member.id,
+          )
         : [],
     };
   } catch (error) {
@@ -189,33 +195,32 @@ export async function unlinkMemberUserAction(
   return ok;
 }
 
-/** Invites the member's email with the chosen role (the dialog defaults to User). */
+/** Invites the member's email to the current church with one or more roles (the dialog defaults to
+ *  none chosen). Roles are checked against the assignable ones; auth-server checks `admin`. */
 export async function inviteMemberAction(
   email: string,
-  role: AuthRole = AuthRole.User,
+  roles: string[],
 ): Promise<AccountActionResult> {
   const denied = await requirePermissions({
     members: ["link"],
-    invites: ["create"],
-    user: ["list"],
+    invitation: ["create"],
   });
 
   if (denied) return denied;
 
+  const assignable: readonly string[] = ASSIGNABLE_ROLES;
+
+  if (roles.length === 0 || roles.some((role) => !assignable.includes(role))) {
+    return { ok: false, error: "" };
+  }
+
   try {
-    const { users } = await listUsers((await headers()).get("cookie") ?? "");
+    const { church } = await getChurchContext();
 
-    if (
-      users.some(
-        (user) => user.email.toLowerCase() === email.trim().toLowerCase(),
-      )
-    ) {
-      return { ok: false, error: "", code: "userExists" };
-    }
-
-    await createInvite(await incomingForwardedRequest(), {
-      email,
-      role,
+    await inviteToChurch(await incomingForwardedRequest(), {
+      email: email.trim(),
+      roles,
+      churchId: church.id,
     });
   } catch (error) {
     return failure(error);
@@ -227,17 +232,20 @@ export async function inviteMemberAction(
 }
 
 export async function cancelMemberInviteAction(
-  token: string,
+  invitationId: string,
 ): Promise<AccountActionResult> {
   const denied = await requirePermissions({
     members: ["link"],
-    invites: ["cancel"],
+    invitation: ["cancel"],
   });
 
   if (denied) return denied;
 
   try {
-    await cancelInvite(await incomingForwardedRequest(), token);
+    await cancelChurchInvitation(
+      await incomingForwardedRequest(),
+      invitationId,
+    );
   } catch (error) {
     return failure(error);
   }

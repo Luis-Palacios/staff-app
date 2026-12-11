@@ -1,28 +1,13 @@
-import type { AdminUserListItem } from "@/api/auth-api/types";
-
 import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/status-badge";
 
-export function UserStatusChips({
-  user,
-}: {
-  user: Pick<AdminUserListItem, "banned" | "emailVerified">;
-}) {
+/** The *Banned* chip. Only a platform admin can read the ban state, so for anyone else `banned` is
+ *  `null` and nothing shows. */
+export function UserStatusChips({ banned }: { banned: boolean | null }) {
   const t = useTranslations("UserStatus");
 
-  if (!user.banned && user.emailVerified) {
-    return <StatusBadge tone="success">{t("active")}</StatusBadge>;
-  }
+  if (!banned) return null;
 
-  return (
-    <>
-      {user.banned && <StatusBadge tone="danger">{t("banned")}</StatusBadge>}
-      {!user.emailVerified && (
-        <StatusBadge tone="warning" variant="ring-dot">
-          {t("unverified")}
-        </StatusBadge>
-      )}
-    </>
-  );
+  return <StatusBadge tone="danger">{t("banned")}</StatusBadge>;
 }

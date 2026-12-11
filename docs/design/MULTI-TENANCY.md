@@ -41,9 +41,9 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 | 1. Auth client, session shape, permissions, no-church gating | ✅ | `2a2df89` |
 | 2. Church context from the session, switcher, `?church=`, cookie removal | ✅ | `7a59ed8` |
 | 3. `/me` types, time zone helper, 403 / 409 handling | ✅ | `38e5961` |
-| 4. The no-church page | ⬜ | |
-| 5. Users page: members, invitations, roles, remove, platform ban | ⬜ | |
-| 6. Invite from a member, accept invite | ⬜ | |
+| 4. The no-church page | ✅ | `afb4fc0` |
+| 5. Users page: members, invitations, roles, remove, platform ban | ✅ | see stage 6 (one commit) |
+| 6. Invite from a member, accept invite | ✅ | committed together with stage 5: removing `better-invite` from the auth client and the old invite helpers broke the member pages and `/accept-invite` at compile time, and the build must pass per commit |
 | 7. Push, service worker and notification links | ⬜ | |
 | 8. Cleanup and docs | ⬜ | |
 

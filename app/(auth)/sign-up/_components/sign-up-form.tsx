@@ -21,7 +21,14 @@ import { textLink } from "@/components/primitives";
 import { authClient } from "@/lib/auth/auth-client";
 import { useAuthErrorMessage } from "@/lib/auth/use-auth-error-message";
 
-export function SignUpForm({ initialEmail }: { initialEmail: string | null }) {
+export function SignUpForm({
+  initialEmail,
+  returnTo,
+}: {
+  initialEmail: string | null;
+  /** Where to go once signed in (an invitation link comes back to its accept page). */
+  returnTo: string;
+}) {
   const t = useTranslations("SignUpForm");
   const authErrorMessage = useAuthErrorMessage();
   const router = useRouter();
@@ -52,7 +59,7 @@ export function SignUpForm({ initialEmail }: { initialEmail: string | null }) {
       return;
     }
 
-    router.push("/");
+    router.push(returnTo);
   }
 
   return (

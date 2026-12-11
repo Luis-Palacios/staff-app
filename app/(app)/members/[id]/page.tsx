@@ -18,14 +18,13 @@ import { PersonTabs } from "@/components/person-tabs";
 import { RecentActivityCard } from "@/components/report-timeline/recent-activity-card";
 import { SavedToast } from "@/components/saved-toast";
 import { getPermissions, requirePermission } from "@/lib/auth/get-permissions";
-import { AuthRole } from "@/lib/auth/roles";
 import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import {
   can,
   getSmallGroupAccess,
   openGroupsOf,
   timelineViewer,
-  userAccountAccess,
+  canBanUser,
 } from "@/lib/auth/permissions";
 import { getServerSession } from "@/api/auth-api/helpers/get-server-session";
 
@@ -55,10 +54,11 @@ export default async function MemberDetailPage({
   const canSetStatus = can(permissions, { members: ["setStatus"] });
   const history = inactive && canSetStatus ? await loadStatusHistory(id) : null;
   const session = await getServerSession();
+  // Only a platform admin can turn sign-in off or on (multi-tenancy rule 15).
   const canTurnOffSignIn =
     !!account.user &&
     !!session &&
-    userAccountAccess(permissions, session.user.id, account.user.id).ban;
+    canBanUser(session.platformRole, session.user.id, account.user.id);
   // Leader names come from the groups list; if it can't be read the card just omits them.
   const [groups, activity] = await Promise.all([
     listSmallGroups().catch(() => []),
@@ -103,7 +103,7 @@ export default async function MemberDetailPage({
                     ? {
                         userId: account.user.id,
                         email: account.user.email,
-                        role: account.user.role ?? AuthRole.Pending,
+                        roles: account.user.roles,
                         banReason: account.banReason,
                       }
                     : null

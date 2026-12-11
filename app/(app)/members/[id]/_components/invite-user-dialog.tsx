@@ -4,14 +4,13 @@ import type { SubmitEvent } from "react";
 
 import { useState, useTransition } from "react";
 import { ExclamationCircleIcon } from "@heroicons/react/24/outline";
-import { Button, Input, Label, ListBox, Modal, Select } from "@heroui/react";
+import { Button, Input, Label, Modal } from "@heroui/react";
 import { useTranslations } from "next-intl";
 
 import { inviteMemberAction } from "@/app/(app)/members/_actions/account-actions";
-import { AUTH_ROLES, AuthRole } from "@/lib/auth/roles";
-
-// Nobody is invited straight into pending (same filter as the Users page invite form).
-const ASSIGNABLE_ROLES = AUTH_ROLES.filter((role) => role !== AuthRole.Pending);
+import { ChurchRolesField } from "@/app/(app)/users/_components/church-roles-field";
+import { can } from "@/lib/auth/permissions";
+import { usePermissions } from "@/lib/contexts/user-context";
 
 function InviteUserForm({
   defaultEmail,
@@ -27,10 +26,10 @@ function InviteUserForm({
   onClose: () => void;
 }) {
   const t = useTranslations("MemberAccountActions");
-  const tRoles = useTranslations("Roles");
+  const canGiveAdmin = can(usePermissions(), { adminAccounts: ["manage"] });
   const [isPending, startTransition] = useTransition();
   const [email, setEmail] = useState(defaultEmail);
-  const [role, setRole] = useState<AuthRole>(AuthRole.User);
+  const [roles, setRoles] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [userExists, setUserExists] = useState(false);
 
@@ -44,7 +43,7 @@ function InviteUserForm({
     setError(null);
     setUserExists(false);
     startTransition(async () => {
-      const result = await inviteMemberAction(address, role);
+      const result = await inviteMemberAction(address, roles);
 
       if (result.ok) onSent(address);
       else if (result.code === "userExists") setUserExists(true);
@@ -84,32 +83,13 @@ function InviteUserForm({
           <p className="text-[13px] text-muted">{t("emailHint")}</p>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <Select.Root
-            className="w-full gap-1.5"
-            isDisabled={isPending}
-            selectedKey={role}
-            onSelectionChange={(key) => key && setRole(key as AuthRole)}
-          >
-            <Label className="text-[13px] font-semibold text-heading">
-              {t("roleLabel")}
-            </Label>
-            <Select.Trigger>
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover>
-              <ListBox>
-                {ASSIGNABLE_ROLES.map((r) => (
-                  <ListBox.Item key={r} id={r}>
-                    {tRoles(r)}
-                  </ListBox.Item>
-                ))}
-              </ListBox>
-            </Select.Popover>
-          </Select.Root>
-          <p className="text-[13px] text-muted">{t("roleHint")}</p>
-        </div>
+        <ChurchRolesField
+          canGiveAdmin={canGiveAdmin}
+          isDisabled={isPending}
+          value={roles}
+          onChange={setRoles}
+        />
+        <p className="-mt-2 text-[13px] text-muted">{t("roleHint")}</p>
 
         <p className="text-[13px] text-muted">{t("autoLinkNote")}</p>
 
@@ -156,7 +136,7 @@ function InviteUserForm({
         </Button>
         <Button
           className="font-semibold"
-          isDisabled={!email.trim() || userExists}
+          isDisabled={!email.trim() || roles.length === 0 || userExists}
           isPending={isPending}
           type="submit"
         >

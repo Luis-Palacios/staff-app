@@ -1,13 +1,11 @@
 import type { Permissions } from "@/lib/auth/permissions";
-import type { AuthRole } from "@/lib/auth/roles";
-
-export type { AuthRole };
 
 export interface AuthSessionUser {
   id: string;
   email: string;
   name: string;
-  role: AuthRole;
+  /** The platform role, same as `AuthSession.platformRole`; church roles are `AuthSession.roles`. */
+  role: PlatformRole;
   emailVerified: boolean;
   createdAt: string;
 }
@@ -82,7 +80,8 @@ export interface AdminUserListItem {
   image: string | null;
   createdAt: string;
   updatedAt: string;
-  role: AuthRole | null;
+  /** The platform role (`user` | `platformAdmin`), not a church role. */
+  role: string | null;
   banned: boolean | null;
   banReason: string | null;
   banExpires: string | null;
@@ -93,28 +92,27 @@ export interface AdminListUsersResponse {
   total: number;
 }
 
-// Only the 4 real, persisted statuses (see auth-server's invite table). "expired" is a virtual
-// state better-invite's own /invite/list computes at read time (expiresAt < now), never written
-// back to the row - our custom /api/custom-auth/invites route returns the raw column, so the UI
-// derives "expired" itself from status === "pending" && expiresAt in the past (Step 8).
-export type InviteStatus = "pending" | "rejected" | "canceled" | "used";
-
-export interface AdminInviteListItem {
+/** A person in the current church: better-auth's organization `member` with its user. `role` is a
+ *  comma-separated list (`"elder,deacon"`); read it with `rolesOf()` (`lib/auth/roles.ts`). */
+export interface ChurchMember {
   id: string;
-  // Needed to call authClient.invite.cancel({ token }) - better-invite keys cancellation by
-  // token, not id (see auth-server's cancel-invite.ts).
-  token: string | null;
-  email: string | null;
-  emails: string[] | null;
-  role: AuthRole;
-  status: InviteStatus;
-  expiresAt: string;
-  createdAt: string | null;
-  createdByUserId: string | null;
-  inviterName: string | null;
-  inviterEmail: string | null;
+  organizationId: string;
+  userId: string;
+  role: string;
+  createdAt: string;
+  user: { id: string; name: string; email: string; image?: string | null };
 }
 
-export interface AdminListInvitesResponse {
-  invites: AdminInviteListItem[];
+/** An invitation to the current church (better-auth's organization `invitation`). `status` is
+ *  stored; an old `pending` one is expired once `expiresAt` has passed. `role` is a
+ *  comma-separated list. */
+export interface ChurchInvitation {
+  id: string;
+  organizationId: string;
+  email: string;
+  role: string;
+  status: "pending" | "accepted" | "rejected" | "canceled";
+  expiresAt: string;
+  createdAt: string | null;
+  inviterId: string;
 }

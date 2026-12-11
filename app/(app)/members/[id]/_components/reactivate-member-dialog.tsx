@@ -1,7 +1,7 @@
 "use client";
 
-import type { AuthRole } from "@/lib/auth/roles";
 import type { SubmitEvent } from "react";
+import type { AuthRole } from "@/lib/auth/roles";
 
 import { useState } from "react";
 import { ExclamationCircleIcon } from "@heroicons/react/24/outline";
@@ -29,7 +29,8 @@ const NOTE_MAX = 1000;
 export interface ReactivateSignIn {
   userId: string;
   email: string;
-  role: AuthRole;
+  /** Their roles in the church. */
+  roles: string[];
   /** Their ban reason; only ours (rule 10) is lifted. */
   banReason: string | null;
 }
@@ -148,7 +149,13 @@ function ReactivateForm({
               {ours
                 ? t("signInBackBody", {
                     email: signIn.email,
-                    role: tRoles(signIn.role),
+                    role: signIn.roles
+                      .map((role) =>
+                        tRoles.has(role as AuthRole)
+                          ? tRoles(role as AuthRole)
+                          : role,
+                      )
+                      .join(", "),
                   })
                 : t("bannedOther")}
             </Description>

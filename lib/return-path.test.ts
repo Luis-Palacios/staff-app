@@ -44,6 +44,12 @@ test("auth pages and the API are never a return target", () => {
   assert.equal(safeReturnPath("/api/auth/get-session"), null);
 });
 
+test("an invitation link is a return target", () => {
+  const path = "/accept-invite?invitation=abc&email=a%40b.org";
+
+  assert.equal(safeReturnPath(path), path);
+});
+
 test("sign-in carries ?next= except for the dashboard", () => {
   assert.equal(
     signInHref("/groups/reports/8?person=39"),

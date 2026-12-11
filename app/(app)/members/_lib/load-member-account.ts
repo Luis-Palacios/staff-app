@@ -1,56 +1,58 @@
 import "server-only";
 
-import type { AdminUserListItem } from "@/api/auth-api/types";
 import type { MemberDetail } from "@/api/members-api/types";
-import type { AccountStatus } from "@/lib/members/account";
+import type { AccountStatus, AccountUser } from "@/lib/members/account";
 
-import { headers } from "next/headers";
-
-import { ApiError } from "@/api/api-client";
-import { getUser, listInvites, listUsers } from "@/api/auth-api/client";
 import { getServerSession } from "@/api/auth-api/helpers/get-server-session";
 import { listMembers } from "@/api/members-api/client";
-import { canManageLinks } from "@/lib/auth/permissions";
+import { canManageLinks, can } from "@/lib/auth/permissions";
+import {
+  getBanStates,
+  getChurchPeople,
+  getOpenInvitations,
+} from "@/lib/church-people";
 import {
   getAccountStatus,
   getLinkedUserIds,
   getPendingInvite,
   getSuggestedUsers,
+  toAccountUser,
 } from "@/lib/members/account";
 
 export interface MemberAccount {
   status: AccountStatus;
-  /** Admins and elders see the Account card; everyone else only the pill. */
+  /** Whoever may link and invite sees the Account card; everyone else only the pill. */
   canManage: boolean;
-  /** The linked user; `null` for D2 (linked, but auth-server has no such user). */
-  user: AdminUserListItem | null;
+  /** The linked user in this church; `null` when linked to someone who isn't in it (any more). */
+  user: AccountUser | null;
   invitedEmail: string | null;
-  inviteToken: string | null;
+  invitationId: string | null;
   inviterName: string | null;
   invitedAt: string | null;
-  /** The linked user's ban, for the sign-in-off state of an inactive member. */
+  /** The linked user's ban, for the sign-in-off state of an inactive member (platform admin only;
+   *  `false` when it can't be read). */
   banned: boolean;
   banReason: string | null;
-  /** A user, not linked to any member, who signs in with the member's email (No account only). */
+  /** A person of the church, not linked to any member, who signs in with the member's email. */
   suggestedUser: { id: string; name: string; email: string } | null;
 }
 
 /**
- * What the Account card and the status pill need. Only admins and elders can read the invite list,
- * so for anyone else the status can't tell Invited from No account and falls back to No account.
+ * What the Account card and the status pill need. The people and the invitations come from
+ * auth-server's organization endpoints, which need `member: update` and `invitation: create`; for
+ * a caller without them the status can't tell Invited from No account and falls back to No account.
  */
 export async function loadMemberAccount(
   member: MemberDetail,
 ): Promise<MemberAccount> {
   const session = await getServerSession();
   const canManage = canManageLinks(session?.permissions);
-  const cookie = (await headers()).get("cookie") ?? "";
   const none = {
     banned: false,
     banReason: null,
     user: null,
     invitedEmail: null,
-    inviteToken: null,
+    invitationId: null,
     inviterName: null,
     invitedAt: null,
     suggestedUser: null,
@@ -60,46 +62,46 @@ export async function loadMemberAccount(
     return { ...none, status: member.userId ? "linked" : "none", canManage };
   }
 
+  const canSeePeople = can(session?.permissions, { member: ["update"] });
+  const people = canSeePeople ? await getChurchPeople() : [];
+
   if (member.userId) {
-    try {
-      const user = await getUser(cookie, member.userId);
+    const person = people.find(
+      (candidate) => candidate.userId === member.userId,
+    );
+    const ban = (await getBanStates())?.get(member.userId);
 
-      return {
-        ...none,
-        status: "linked",
-        canManage,
-        user,
-        banned: user.banned === true,
-        banReason: user.banReason,
-      };
-    } catch (error) {
-      if (
-        error instanceof ApiError &&
-        (error.status === 404 || error.status === 400)
-      ) {
-        return { ...none, status: "linked", canManage };
-      }
-
-      throw error;
-    }
+    return {
+      ...none,
+      status: "linked",
+      canManage,
+      user: person ? toAccountUser(person, ban) : null,
+      banned: ban?.banned === true,
+      banReason: ban?.banReason ?? null,
+    };
   }
 
-  const { invites } = await listInvites(cookie);
-  const invite = getPendingInvite(member, invites);
-  const status = getAccountStatus(member, invites);
+  const invitations = can(session?.permissions, { invitation: ["create"] })
+    ? await getOpenInvitations()
+    : [];
+  const invitation = getPendingInvite(member, invitations);
+  const status = getAccountStatus(member, invitations);
   let suggestedUser: MemberAccount["suggestedUser"] = null;
 
-  // An inactive member can't be linked, so the card shows no suggestion: skip the two calls.
+  // An inactive member can't be linked, so the card shows no suggestion: skip the call.
   if (status === "none" && member.email && member.status === "active") {
-    const [{ users }, members] = await Promise.all([
-      listUsers(cookie),
-      listMembers("all"),
-    ]);
-    const [match] = getSuggestedUsers(member, users, getLinkedUserIds(members));
+    const members = await listMembers("all");
+    const [match] = getSuggestedUsers(
+      member,
+      people.map((person) => ({
+        id: person.userId,
+        name: person.user.name,
+        email: person.user.email,
+      })),
+      getLinkedUserIds(members),
+    );
 
-    if (match) {
-      suggestedUser = { id: match.id, name: match.name, email: match.email };
-    }
+    if (match) suggestedUser = match;
   }
 
   return {
@@ -107,9 +109,12 @@ export async function loadMemberAccount(
     status,
     suggestedUser,
     canManage,
-    invitedEmail: invite ? (invite.email ?? member.email) : null,
-    inviteToken: invite?.token ?? null,
-    inviterName: invite?.inviterName ?? null,
-    invitedAt: invite?.createdAt ?? null,
+    invitedEmail: invitation ? invitation.email : null,
+    invitationId: invitation?.id ?? null,
+    inviterName: invitation
+      ? (people.find((person) => person.userId === invitation.inviterId)?.user
+          .name ?? null)
+      : null,
+    invitedAt: invitation?.createdAt ?? null,
   };
 }

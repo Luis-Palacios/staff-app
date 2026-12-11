@@ -1,8 +1,8 @@
 import type {
-  AdminListInvitesResponse,
+  ChurchInvitation,
+  ChurchMember,
   AdminUserListItem,
   AdminListUsersResponse,
-  AuthRole,
   AuthSession,
   AuthToken,
   PushConfig,
@@ -104,20 +104,46 @@ export async function listUsers(
   );
 }
 
-// Not one of better-auth's own endpoints - this hits auth-server's custom /api/custom-auth/invites
-// route (see its own file for why: better-invite's own GET /invite/list hard-scopes results to
-// `createdByUserId === the caller`, so an admin and an elder would each only ever see invites
-// they personally sent). Same session-cookie-gated, server-to-server pattern as listUsers above -
-// the route verifies the forwarded cookie itself, this call doesn't grant anything by itself.
-// No client IP: this route isn't behind better-auth's rate limiter.
-export function listInvites(cookie: string): Promise<AdminListInvitesResponse> {
-  return apiFetch<AdminListInvitesResponse>(
+// The current church's people (multi-tenancy rule 13): better-auth's organization `member`s with
+// their user. auth-server answers only to a caller with `member: update` (403
+// `YOU_ARE_NOT_ALLOWED_TO_SEE_THE_PEOPLE_OF_THIS_CHURCH` otherwise), and it only lists the church
+// named here after checking the caller belongs to it. Session-cookie-gated like listUsers.
+export async function listChurchMembers(
+  cookie: string,
+  churchId: string,
+): Promise<ChurchMember[]> {
+  const { members } = await apiFetch<{ members: ChurchMember[] }>(
     getEnv().AUTH_SERVER_URL,
-    "/api/custom-auth/invites",
+    `/api/auth/organization/list-members?organizationId=${encodeURIComponent(churchId)}`,
     {
-      headers: { cookie },
+      headers: { cookie, ...(await incomingClientIpHeader()) },
       cache: "no-store",
     },
+  );
+
+  return members;
+}
+
+/** The church's invitations that can still be accepted (pending and not past `expiresAt`); needs
+ *  `invitation: create`. better-auth lists every status, so the rest is dropped here. */
+export async function listChurchInvitations(
+  cookie: string,
+  churchId: string,
+): Promise<ChurchInvitation[]> {
+  const invitations = await apiFetch<ChurchInvitation[]>(
+    getEnv().AUTH_SERVER_URL,
+    `/api/auth/organization/list-invitations?organizationId=${encodeURIComponent(churchId)}`,
+    {
+      headers: { cookie, ...(await incomingClientIpHeader()) },
+      cache: "no-store",
+    },
+  );
+  const now = Date.now();
+
+  return invitations.filter(
+    (invitation) =>
+      invitation.status === "pending" &&
+      new Date(invitation.expiresAt).getTime() > now,
   );
 }
 
@@ -202,36 +228,43 @@ export async function setActiveChurch(
   );
 }
 
-export async function createInvite(
+/**
+ * Invites `email` to `churchId` with one or more roles (better-auth's `organization/invite-member`,
+ * multi-tenancy rule 16). auth-server checks `invitation: create` and, for the `admin` role,
+ * `adminAccounts: manage`; accept-language is forwarded because the invite email is localized from it.
+ */
+export async function inviteToChurch(
   request: ForwardedRequest,
-  input: { email: string; role: AuthRole },
+  input: { email: string; roles: string[]; churchId: string },
 ): Promise<unknown> {
   return apiFetch<unknown>(
     getEnv().AUTH_SERVER_URL,
-    "/api/auth/invite/create",
+    "/api/auth/organization/invite-member",
     {
       method: "POST",
       headers: await forwardedHeaders(request),
       body: {
-        ...input,
-        redirectToAfterUpgrade: `${request.origin}/`,
+        email: input.email,
+        role: input.roles,
+        organizationId: input.churchId,
       },
       cache: "no-store",
     },
   );
 }
 
-export async function cancelInvite(
+/** Cancels an open invitation (`invitation: cancel`). */
+export async function cancelChurchInvitation(
   request: ForwardedRequest,
-  token: string,
+  invitationId: string,
 ): Promise<unknown> {
   return apiFetch<unknown>(
     getEnv().AUTH_SERVER_URL,
-    "/api/auth/invite/cancel",
+    "/api/auth/organization/cancel-invitation",
     {
       method: "POST",
       headers: await forwardedHeaders(request),
-      body: { token },
+      body: { invitationId },
       cache: "no-store",
     },
   );

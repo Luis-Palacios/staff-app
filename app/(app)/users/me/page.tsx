@@ -28,16 +28,17 @@ export default async function MyProfilePage({
 }) {
   const { saved } = await searchParams;
   const tSaved = await getTranslations("SavedToast");
-  const { user, permissions, member, access, leadIds } = await loadMyProfile();
+  const { user, roles, permissions, member, access, leadIds } =
+    await loadMyProfile();
 
   if (!member) {
     const { church } = await getChurchContext();
 
     return (
       <>
-        <MyProfileHeader member={null} user={user} />
+        <MyProfileHeader member={null} roles={roles} user={user} />
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <MyAccountCard stacked user={user} />
+          <MyAccountCard stacked roles={roles} user={user} />
           <div className="flex min-w-0 flex-col gap-5">
             <MyMemberCard
               canLink={canManageLinks(permissions)}
@@ -60,7 +61,7 @@ export default async function MyProfilePage({
 
   return (
     <>
-      <MyProfileHeader member={member} user={user} />
+      <MyProfileHeader member={member} roles={roles} user={user} />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <MemberContactCard
           canEdit={can(permissions, { ownProfile: ["update"] })}
@@ -76,7 +77,7 @@ export default async function MyProfilePage({
             smallGroups={member.smallGroups}
             variant="self"
           />
-          <MyAccountCard user={user} />
+          <MyAccountCard roles={roles} user={user} />
           <MyNotifications
             leadsGroup={leadsOpenGroup}
             permissions={permissions}

@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/locale-shared";
 import { useLocale, useTranslations } from "next-intl";
 
 import { DetailCardHeading } from "@/components/detail-card-heading";
-import { RoleBadge } from "@/app/(app)/users/_components/role-badge";
+import { RoleBadges } from "@/app/(app)/users/_components/role-badge";
 import { card } from "@/components/primitives";
 import { StatusBadge } from "@/components/status-badge";
 import { formatLocalDateTime } from "@/lib/format-date";
@@ -39,9 +39,12 @@ function Field({
 // column, a divider above every row, no footer line.
 export function MyAccountCard({
   user,
+  roles,
   stacked = false,
 }: {
   user: AuthSessionUser;
+  /** The user's roles in the current church. */
+  roles: readonly string[];
   stacked?: boolean;
 }) {
   const t = useTranslations("MyProfilePage");
@@ -76,8 +79,8 @@ export function MyAccountCard({
             {user.emailVerified ? tUser("verifiedYes") : tUser("verifiedNo")}
           </StatusBadge>
         </Field>
-        <Field label={tUser("role")} stacked={stacked}>
-          <RoleBadge role={user.role} />
+        <Field label={tUser("roles")} stacked={stacked}>
+          <RoleBadges roles={roles} />
         </Field>
         <Field label={t("accountCreated")} stacked={stacked}>
           {formatLocalDateTime(user.createdAt, locale)}

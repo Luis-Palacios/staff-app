@@ -11,7 +11,7 @@ import NextLink from "next/link";
 import { MemberAccountActions } from "./member-account-actions";
 
 import { DetailCardHeading } from "@/components/detail-card-heading";
-import { RoleBadge } from "@/app/(app)/users/_components/role-badge";
+import { RoleBadges } from "@/app/(app)/users/_components/role-badge";
 import { InitialsAvatar } from "@/components/initials-avatar";
 import { card, textLink } from "@/components/primitives";
 import { StatusBadge } from "@/components/status-badge";
@@ -32,7 +32,7 @@ export function MemberAccountCard({
     status: "active" | "inactive";
     inactiveSince: string | null;
   };
-  /** The caller may ban users (`user: ban`) and the user isn't themselves. */
+  /** The caller is a platform admin (only they may ban) and the user isn't themselves. */
   canTurnOffSignIn?: boolean;
 }) {
   const t = useTranslations("MemberAccountCard");
@@ -128,17 +128,10 @@ export function MemberAccountCard({
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <RoleBadge role={user.role} />
-            {signInOff ? (
+            <RoleBadges roles={user.roles} />
+            {signInOff && (
               <StatusBadge tone="danger" variant="ring-dot">
                 {tStatus("signInOff")}
-              </StatusBadge>
-            ) : (
-              <StatusBadge
-                tone={user.emailVerified ? "success" : "warning"}
-                variant={user.emailVerified ? "solid-dot" : "ring-dot"}
-              >
-                {user.emailVerified ? t("verified") : t("notVerified")}
               </StatusBadge>
             )}
           </div>
@@ -182,7 +175,7 @@ export function MemberAccountCard({
             status,
             userId: user?.id ?? null,
             signInStillOn: signInStillOn && canTurnOffSignIn,
-            inviteToken: account.inviteToken,
+            invitationId: account.invitationId,
             invitedEmail: account.invitedEmail,
             userName: user?.name ?? null,
             hasSuggestedUser: !!account.suggestedUser,

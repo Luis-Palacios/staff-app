@@ -11,8 +11,8 @@ const AUTH_PAGES = new Set([
   "/forgot-password",
   "/reset-password",
   "/verify-email",
-  "/accept-invite",
 ]);
+// `/accept-invite` is deliberately not here: sign-in and sign-up send an invited visitor back to it.
 
 const BASE = "http://return.invalid";
 

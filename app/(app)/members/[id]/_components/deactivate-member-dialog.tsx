@@ -28,6 +28,7 @@ import {
   refreshMemberStatusPagesAction,
 } from "@/app/(app)/members/_actions/status-actions";
 import { authClient } from "@/lib/auth/auth-client";
+import { usePlatformRole } from "@/lib/contexts/user-context";
 import { MEMBER_INACTIVE_BAN_REASON } from "@/lib/members/inactive";
 
 export const INACTIVE_REASONS: readonly MemberInactiveReason[] = [
@@ -76,6 +77,7 @@ function DeactivateForm({
   const t = useTranslations("DeactivateMemberDialog");
   const tReason = useTranslations("MemberStatus.reason");
   const tRole = useTranslations("SmallGroupRole");
+  const platformRole = usePlatformRole();
   const [reason, setReason] = useState<MemberInactiveReason | null>(null);
   const [date, setDate] = useState(today);
   const [note, setNote] = useState("");
@@ -114,7 +116,9 @@ function DeactivateForm({
     // Account card offers the retry.
     let banFailed = false;
 
-    if (member.userId) {
+    // Only a platform admin can ban (multi-tenancy rule 15); for anyone else the member is
+    // deactivated and sign-in is left as it is, with no failure to report.
+    if (member.userId && platformRole === "platformAdmin") {
       const { error: banError } = await authClient.admin.banUser({
         userId: member.userId,
         banReason: MEMBER_INACTIVE_BAN_REASON,

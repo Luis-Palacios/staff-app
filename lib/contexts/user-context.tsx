@@ -1,6 +1,6 @@
 "use client";
 
-import type { AuthSessionUser } from "@/api/auth-api/types";
+import type { AuthSessionUser, PlatformRole } from "@/api/auth-api/types";
 import type { MeFeatures } from "@/api/members-api/types";
 import type { Permissions } from "@/lib/auth/permissions";
 
@@ -8,6 +8,12 @@ import { createContext, useContext } from "react";
 
 interface CurrentUser {
   user: AuthSessionUser;
+  /** The current church (id and name), for text and calls that name it. */
+  church: { id: string; name: string };
+  /** The user's roles in the current church, for display. */
+  roles: string[];
+  /** `platformAdmin` may ban and unban accounts (multi-tenancy rule 15); it grants no church data. */
+  platformRole: PlatformRole;
   permissions: Permissions;
   features: MeFeatures;
   /** The church's IANA time zone (`GET /me` → `church.timezone`), for what has to leave the app as an instant. */
@@ -20,6 +26,9 @@ const UserContext = createContext<CurrentUser | null>(null);
 
 export function UserProvider({
   user,
+  church,
+  roles,
+  platformRole,
   permissions,
   features,
   churchTimeZone,
@@ -30,7 +39,16 @@ export function UserProvider({
 }) {
   return (
     <UserContext.Provider
-      value={{ user, permissions, features, churchTimeZone, memberId }}
+      value={{
+        user,
+        church,
+        roles,
+        platformRole,
+        permissions,
+        features,
+        churchTimeZone,
+        memberId,
+      }}
     >
       {children}
     </UserContext.Provider>
@@ -49,6 +67,21 @@ function useUserContext(): CurrentUser {
 
 export function useCurrentUser(): AuthSessionUser {
   return useUserContext().user;
+}
+
+/** The current church's id and name. */
+export function useChurch(): { id: string; name: string } {
+  return useUserContext().church;
+}
+
+/** The user's roles in the current church (display only; never gate on them). */
+export function useRoles(): string[] {
+  return useUserContext().roles;
+}
+
+/** `platformAdmin` or `user`: only a platform admin is offered ban and unban. */
+export function usePlatformRole(): PlatformRole {
+  return useUserContext().platformRole;
 }
 
 /** The signed-in user's permissions, to hide what they can't use. The API still guards it. */

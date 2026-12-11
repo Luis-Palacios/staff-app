@@ -1,45 +1,68 @@
-import type {
-  AdminInviteListItem,
-  AdminUserListItem,
-} from "@/api/auth-api/types";
+import type { ChurchInvitation, ChurchMember } from "@/api/auth-api/types";
 import type { MemberSummary } from "@/api/members-api/types";
 
+import { rolesOf } from "@/lib/auth/roles";
+
 export type AccountStatus = "linked" | "invited" | "none";
+
+/** A person of the current church as the member pages need them. `banned` is `null` when it isn't
+ *  known: only a platform admin can read it (multi-tenancy rule 15). */
+export interface AccountUser {
+  id: string;
+  name: string;
+  email: string;
+  roles: string[];
+  createdAt: string;
+  banned: boolean | null;
+  banReason: string | null;
+}
+
+export function toAccountUser(
+  member: ChurchMember,
+  ban?: { banned: boolean | null; banReason: string | null },
+): AccountUser {
+  return {
+    id: member.userId,
+    name: member.user.name,
+    email: member.user.email,
+    roles: rolesOf(member.role),
+    createdAt: member.createdAt,
+    banned: ban ? ban.banned : null,
+    banReason: ban ? ban.banReason : null,
+  };
+}
 
 function sameEmail(a: string | null | undefined, b: string | null | undefined) {
   return !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
 }
 
-/** The pending invite addressed to the member's email, if any. */
+/** The open invitation addressed to the member's email, if any. The list already holds only the
+ *  ones that can still be accepted (`listChurchInvitations`). */
 export function getPendingInvite(
   member: Pick<MemberSummary, "email">,
-  invites: readonly AdminInviteListItem[],
-): AdminInviteListItem | undefined {
-  return invites.find(
-    (invite) =>
-      invite.status === "pending" &&
-      new Date(invite.expiresAt).getTime() > Date.now() &&
-      (sameEmail(invite.email, member.email) ||
-        invite.emails?.some((email) => sameEmail(email, member.email))),
+  invitations: readonly ChurchInvitation[],
+): ChurchInvitation | undefined {
+  return invitations.find((invitation) =>
+    sameEmail(invitation.email, member.email),
   );
 }
 
-/** Linked = has a `userId`; Invited = no `userId` and a pending invite for their email. */
+/** Linked = has a `userId`; Invited = no `userId` and an open invitation for their email. */
 export function getAccountStatus(
   member: Pick<MemberSummary, "email" | "userId">,
-  invites: readonly AdminInviteListItem[],
+  invitations: readonly ChurchInvitation[],
 ): AccountStatus {
   if (member.userId) return "linked";
 
-  return getPendingInvite(member, invites) ? "invited" : "none";
+  return getPendingInvite(member, invitations) ? "invited" : "none";
 }
 
-/** Users whose email equals the member's and that no member is linked to. */
-export function getSuggestedUsers(
+/** People of the church whose email equals the member's and that no member is linked to. */
+export function getSuggestedUsers<T extends { id: string; email: string }>(
   member: Pick<MemberSummary, "email">,
-  users: readonly AdminUserListItem[],
+  users: readonly T[],
   linkedUserIds: ReadonlySet<string>,
-): AdminUserListItem[] {
+): T[] {
   return users.filter(
     (user) =>
       !linkedUserIds.has(user.id) && sameEmail(user.email, member.email),
@@ -48,7 +71,7 @@ export function getSuggestedUsers(
 
 /** The mirror for the User side: members with no `userId` and the user's email. */
 export function getSuggestedMembers(
-  user: Pick<AdminUserListItem, "email">,
+  user: Pick<AccountUser, "email">,
   members: readonly MemberSummary[],
 ): MemberSummary[] {
   return members.filter(

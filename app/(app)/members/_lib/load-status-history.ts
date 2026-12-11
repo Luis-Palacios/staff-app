@@ -2,10 +2,8 @@ import "server-only";
 
 import type { MemberStatusChange } from "@/api/members-api/types";
 
-import { headers } from "next/headers";
-
-import { listUsers } from "@/api/auth-api/client";
 import { getMemberStatusHistory } from "@/api/members-api/client";
+import { getChurchPeople } from "@/lib/church-people";
 
 export interface StatusHistoryEntry extends MemberStatusChange {
   /** `changedByName`, else the changing user's own name, else null. */
@@ -23,10 +21,11 @@ export async function withChangedBy<
   let names: Map<string, string> | null = null;
 
   if (history.some((change) => change.changedByName === null)) {
-    const cookie = (await headers()).get("cookie") ?? "";
-
-    names = await listUsers(cookie)
-      .then(({ users }) => new Map(users.map((user) => [user.id, user.name])))
+    names = await getChurchPeople()
+      .then(
+        (people) =>
+          new Map(people.map((person) => [person.userId, person.user.name])),
+      )
       .catch(() => null);
   }
 

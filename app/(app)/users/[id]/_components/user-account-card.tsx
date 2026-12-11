@@ -1,4 +1,4 @@
-import type { AdminUserListItem } from "@/api/auth-api/types";
+import type { AccountUser } from "@/lib/members/account";
 import type { Locale } from "@/lib/locale-shared";
 
 import { useLocale, useTranslations } from "next-intl";
@@ -6,10 +6,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { UserAccountActions } from "./user-account-actions";
 
 import { DetailCardHeading } from "@/components/detail-card-heading";
-import { RoleBadge } from "@/app/(app)/users/_components/role-badge";
+import { RoleBadges } from "@/app/(app)/users/_components/role-badge";
 import { UserStatusChips } from "@/app/(app)/users/_components/user-status-chips";
 import { card } from "@/components/primitives";
-import { StatusBadge } from "@/components/status-badge";
 import { formatLocalDate } from "@/lib/format-date";
 
 function Field({
@@ -29,8 +28,8 @@ function Field({
   );
 }
 
-// Shows the account; the actions below it (role, ban) appear with the caller's permissions.
-export function UserAccountCard({ user }: { user: AdminUserListItem }) {
+// Shows the person in this church; the ban actions below appear for a platform admin only.
+export function UserAccountCard({ user }: { user: AccountUser }) {
   const t = useTranslations("UserDetail");
   const locale = useLocale() as Locale;
 
@@ -49,32 +48,19 @@ export function UserAccountCard({ user }: { user: AdminUserListItem }) {
         <Field label={t("email")}>
           <span className="break-all">{user.email}</span>
         </Field>
-        <Field label={t("role")}>
-          <RoleBadge role={user.role} />
-        </Field>
-        <Field label={t("verified")}>
-          <StatusBadge
-            tone={user.emailVerified ? "success" : "warning"}
-            variant={user.emailVerified ? "solid-dot" : "ring-dot"}
-          >
-            {user.emailVerified ? t("verifiedYes") : t("verifiedNo")}
-          </StatusBadge>
-        </Field>
-        <Field label={t("status")}>
-          <UserStatusChips user={user} />
+        <Field label={t("roles")}>
+          <RoleBadges roles={user.roles} />
         </Field>
         <Field label={t("joined")}>
           {formatLocalDate(user.createdAt, locale)}
         </Field>
         {user.banned && (
           <>
+            <Field label={t("status")}>
+              <UserStatusChips banned={user.banned} />
+            </Field>
             <Field label={t("banReason")}>
               {user.banReason ?? t("noReason")}
-            </Field>
-            <Field label={t("banExpires")}>
-              {user.banExpires
-                ? formatLocalDate(user.banExpires, locale)
-                : t("banNoExpiry")}
             </Field>
           </>
         )}
