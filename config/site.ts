@@ -1,5 +1,9 @@
 import type { ComponentType, SVGProps } from "react";
 import type { Messages } from "next-intl";
+import type {
+  SessionChurchSummary,
+  SessionMinistry,
+} from "@/api/auth-api/types";
 import type { MeFeatures } from "@/api/members-api/types";
 import type { PermissionCheck, Permissions } from "@/lib/auth/permissions";
 
@@ -55,23 +59,16 @@ export type NavItem = {
   items?: NavChildItem[];
 };
 
-export type Ministry = {
-  id: string;
-  name: string;
-  /** Fallback for the tile when there is no logo. */
-  initial: string;
-  /** Square/circular mark shown in a 32px circle. Optional: ministries upload
-   *  their own later; without one the tile shows `initial`. */
-  logoUrl?: string;
-};
+/** A ministry as auth-server sends it in the session. `logoUrl` is shown in a 32px circle; without
+ *  one the tile shows `initial`. */
+export type Ministry = SessionMinistry;
 
-export type Church = {
-  id: string;
-  name: string;
-};
+/** A church the user may switch to, with its ministry. */
+export type Church = SessionChurchSummary;
 
 /** What the shell shows: the ministry, the church this session works in, and the
- *  churches the user may switch to (always includes `church`). */
+ *  churches the user may switch to (always includes `church`). Read from the
+ *  session by `getChurchContext()` (`lib/workspace.ts`). */
 export type ChurchContext = {
   ministry: Ministry;
   church: Church;
@@ -80,16 +77,6 @@ export type ChurchContext = {
 
 export const siteConfig = {
   name: "ekklesiaio",
-  // Hard-coded until multi-tenancy exists. Read only through
-  // `getChurchContext()` (`lib/workspace.ts`), never directly: later the
-  // ministry and churches come from the session / auth-server.
-  ministry: {
-    id: "petra",
-    name: "Ministerio Cristiano Petra",
-    initial: "P",
-    logoUrl: "/ministries/petra-mark.png",
-  } satisfies Ministry,
-  churches: [{ id: "petra-managua", name: "Petra Managua" }] satisfies Church[],
   links: {
     // The landing page redirects this to /en/ or /es/ for the visitor.
     privacy: "https://ekklesiaio.com/privacy",

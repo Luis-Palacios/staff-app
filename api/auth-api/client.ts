@@ -147,6 +147,8 @@ export interface ForwardedRequest {
   acceptLanguage: string | null;
   /** The browser's User-Agent; auth-server stores it with a push subscription (for a device list). */
   userAgent?: string | null;
+  /** The whole `X-Forwarded-For` header, where `next/headers` isn't available (proxy.ts). */
+  forwardedFor?: string | null;
 }
 
 /** The incoming request's cookie, Origin and accept-language, for a server action's POST. */
@@ -172,8 +174,32 @@ async function forwardedHeaders(
     ...(request.acceptLanguage && {
       "accept-language": request.acceptLanguage,
     }),
-    ...(await incomingClientIpHeader()),
+    ...(request.forwardedFor !== undefined
+      ? clientIpHeader(request.forwardedFor)
+      : await incomingClientIpHeader()),
   };
+}
+
+/**
+ * Makes `churchId` the session's active church (better-auth's `organization/set-active`). auth-server
+ * refuses a church the caller doesn't belong to (403 `YOU_ARE_NOT_A_MEMBER_OF_THIS_CHURCH`) and
+ * stores `user.last_church_id`. Session-cookie-gated like the calls above, so the cookie and Origin
+ * are forwarded.
+ */
+export async function setActiveChurch(
+  request: ForwardedRequest,
+  churchId: string,
+): Promise<unknown> {
+  return apiFetch<unknown>(
+    getEnv().AUTH_SERVER_URL,
+    "/api/auth/organization/set-active",
+    {
+      method: "POST",
+      headers: await forwardedHeaders(request),
+      body: { organizationId: churchId },
+      cache: "no-store",
+    },
+  );
 }
 
 export async function createInvite(

@@ -3,7 +3,8 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
-import { getSession } from "@/api/auth-api/client";
+import { getSession, setActiveChurch } from "@/api/auth-api/client";
+import { CHURCH_PARAM, CHURCH_SWITCHED_COOKIE } from "@/lib/church-switched";
 import { getEnv } from "@/lib/env/server";
 import {
   RETURN_PATH_HEADER,
@@ -86,6 +87,75 @@ async function handleSessionCookieOnPublicPath(request: NextRequest) {
   return response;
 }
 
+// A link from an email or a push names its church (`?church=<id>`, multi-tenancy rule 12). Handled
+// once, here: if the id is one of the visitor's churches, make it the current one and redirect to
+// the same URL without the parameter, with a flash cookie so the shell says *Now in {church}*. Already
+// there: just drop the parameter. Not one of their churches (or anything fails): leave the URL alone,
+// and the page shows its usual not found.
+async function handleChurchParam(request: NextRequest, churchId: string) {
+  const cookie = request.headers.get("cookie") ?? "";
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  const acceptLanguage = request.headers.get("accept-language");
+  let session;
+
+  try {
+    session = await getSession(cookie, { forwardedFor, acceptLanguage });
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error(error);
+
+    return NextResponse.next();
+  }
+
+  const target = session?.churches.find((church) => church.id === churchId);
+
+  if (!session || !target) return NextResponse.next();
+
+  const switching = session.church?.id !== target.id;
+
+  if (switching) {
+    const host =
+      request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+    const protocol =
+      request.headers.get("x-forwarded-proto") ??
+      request.nextUrl.protocol.replace(":", "");
+
+    try {
+      await setActiveChurch(
+        {
+          cookie,
+          origin: `${protocol}://${host}`,
+          acceptLanguage,
+          forwardedFor,
+        },
+        target.id,
+      );
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error(error);
+
+      return NextResponse.next();
+    }
+  }
+
+  const url = request.nextUrl.clone();
+
+  url.searchParams.delete(CHURCH_PARAM);
+
+  const response = NextResponse.redirect(url);
+
+  if (switching) {
+    response.cookies.set(CHURCH_SWITCHED_COOKIE, target.name, {
+      path: "/",
+      maxAge: 60,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    });
+  }
+
+  return response;
+}
+
 export async function proxy(request: NextRequest) {
   // First, and unconditionally: auth-server authorizes its own endpoints, and several of them
   // (sign-in, sign-up, get-session, verify-email) must work with no session at all. The session
@@ -116,6 +186,15 @@ export async function proxy(request: NextRequest) {
 
   if (hasSessionCookie && isPublicPath) {
     return handleSessionCookieOnPublicPath(request);
+  }
+
+  const churchParam = request.nextUrl.searchParams.get(CHURCH_PARAM);
+
+  if (hasSessionCookie && !isPublicPath && churchParam) {
+    const handled = await handleChurchParam(request, churchParam);
+
+    // A redirect means the church was handled; `next()` means leave the URL as it is.
+    if (handled.headers.has("location")) return handled;
   }
 
   // A cookie whose session turns out to be gone is sent to sign-in by requireStaffSession(), which

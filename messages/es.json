@@ -32,7 +32,9 @@
   },
   "ChurchContext": {
     "churchCount": "{count, plural, one {# iglesia} other {# iglesias}}",
-    "menu": "Iglesias de {ministry}"
+    "menu": "Iglesias de {ministry}",
+    "menuAll": "Cambiar de iglesia",
+    "switchedByLink": "Ahora estás en {church}"
   },
   "Topbar": {
     "openMenu": "Abrir menú",

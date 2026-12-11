@@ -1,9 +1,9 @@
 "use client";
 
-import type { ChurchContext, Ministry } from "@/config/site";
+import type { Church, ChurchContext, Ministry } from "@/config/site";
 
 import { useTransition } from "react";
-import { Dropdown } from "@heroui/react";
+import { Dropdown, Header } from "@heroui/react";
 import { CheckIcon, ChevronUpDownIcon } from "@heroicons/react/24/outline";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -159,6 +159,41 @@ const ChurchMenu = ({ context, className }: ChurchContextCardProps) => {
     });
   };
 
+  // Churches grouped under their ministry when they span more than one (the list arrives sorted by
+  // ministry, so the groups keep that order).
+  const ministries = churches.reduce<Ministry[]>(
+    (found, item) =>
+      found.some((m) => m.id === item.ministry.id)
+        ? found
+        : [...found, item.ministry],
+    [],
+  );
+  const grouped = ministries.length > 1;
+
+  const renderChurch = (item: Church) => (
+    <Dropdown.Item
+      key={item.id}
+      // HeroUI's hover is bg-default, which equals the overlay
+      // (navy-800) in dark mode, so the hover has its own tint.
+      className="min-h-11 gap-2.5 rounded-[10px] px-3 text-sm font-medium text-foreground not-data-selected:hover:bg-surface-tertiary/60 data-selected:bg-surface-tertiary data-selected:font-semibold data-selected:text-heading"
+      id={item.id}
+      textValue={item.name}
+    >
+      {({ isSelected }) => (
+        <>
+          <span className="min-w-0 flex-1 truncate">{item.name}</span>
+          {isSelected && (
+            <CheckIcon
+              aria-hidden="true"
+              className="size-[18px] shrink-0 text-accent"
+              strokeWidth={2}
+            />
+          )}
+        </>
+      )}
+    </Dropdown.Item>
+  );
+
   return (
     <Dropdown.Root>
       <Dropdown.Trigger
@@ -182,21 +217,27 @@ const ChurchMenu = ({ context, className }: ChurchContextCardProps) => {
         offset={6}
         placement="bottom start"
       >
-        <div className="flex items-center gap-2.5 px-2.5 pt-2.5 pb-2">
-          <MinistryMark ministry={ministry} size={28} tone="on-light" />
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-[13.5px] font-semibold text-heading">
-              {ministry.name}
-            </span>
-            <span className="text-[12.5px] text-muted">
-              {t("churchCount", { count: churches.length })}
-            </span>
-          </span>
-        </div>
-        <div className="mx-1 mt-0.5 mb-1 h-px bg-separator" />
+        {!grouped && (
+          <>
+            <div className="flex items-center gap-2.5 px-2.5 pt-2.5 pb-2">
+              <MinistryMark ministry={ministry} size={28} tone="on-light" />
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate text-[13.5px] font-semibold text-heading">
+                  {ministry.name}
+                </span>
+                <span className="text-[12.5px] text-muted">
+                  {t("churchCount", { count: churches.length })}
+                </span>
+              </span>
+            </div>
+            <div className="mx-1 mt-0.5 mb-1 h-px bg-separator" />
+          </>
+        )}
         <Dropdown.Menu
           disallowEmptySelection
-          aria-label={t("menu", { ministry: ministry.name })}
+          aria-label={
+            grouped ? t("menuAll") : t("menu", { ministry: ministry.name })
+          }
           className="p-0"
           selectedKeys={[church.id]}
           selectionMode="single"
@@ -206,29 +247,21 @@ const ChurchMenu = ({ context, className }: ChurchContextCardProps) => {
             if (typeof churchId === "string") selectChurch(churchId);
           }}
         >
-          {churches.map((item) => (
-            <Dropdown.Item
-              key={item.id}
-              // HeroUI's hover is bg-default, which equals the overlay
-              // (navy-800) in dark mode, so the hover has its own tint.
-              className="min-h-11 gap-2.5 rounded-[10px] px-3 text-sm font-medium text-foreground not-data-selected:hover:bg-surface-tertiary/60 data-selected:bg-surface-tertiary data-selected:font-semibold data-selected:text-heading"
-              id={item.id}
-              textValue={item.name}
-            >
-              {({ isSelected }) => (
-                <>
-                  <span className="min-w-0 flex-1 truncate">{item.name}</span>
-                  {isSelected && (
-                    <CheckIcon
-                      aria-hidden="true"
-                      className="size-[18px] shrink-0 text-accent"
-                      strokeWidth={2}
-                    />
-                  )}
-                </>
-              )}
-            </Dropdown.Item>
-          ))}
+          {grouped
+            ? ministries.map((group) => (
+                <Dropdown.Section key={group.id} className="gap-0.5 p-0 pb-1">
+                  <Header className="flex items-center gap-2.5 px-2.5 pt-2.5 pb-1.5">
+                    <MinistryMark ministry={group} size={24} tone="on-light" />
+                    <span className="truncate text-[13px] font-semibold text-heading">
+                      {group.name}
+                    </span>
+                  </Header>
+                  {churches
+                    .filter((item) => item.ministry.id === group.id)
+                    .map(renderChurch)}
+                </Dropdown.Section>
+              ))
+            : churches.map(renderChurch)}
         </Dropdown.Menu>
       </Dropdown.Popover>
     </Dropdown.Root>

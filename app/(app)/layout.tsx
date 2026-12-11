@@ -8,6 +8,7 @@ import { getUnreadCount } from "@/api/notifications-api/client";
 import { requireStaffSession } from "@/api/auth-api/helpers/require-staff-session";
 import { AppShell } from "@/components/app-shell";
 import { PlanSavedToast } from "@/components/care/plan-saved-toast";
+import { ChurchSwitchedToast } from "@/components/church-switched-toast";
 import { ToastHost } from "@/components/toast-host";
 import { can, canSeeConversationsInbox } from "@/lib/auth/permissions";
 import { UserProvider } from "@/lib/contexts/user-context";
@@ -82,6 +83,7 @@ export default async function AppLayout({
         {children}
       </AppShell>
       <ToastHost />
+      <ChurchSwitchedToast />
       <PlanSavedToast />
     </UserProvider>
   );

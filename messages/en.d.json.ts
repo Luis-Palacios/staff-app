@@ -35,7 +35,9 @@ declare const messages: {
   },
   "ChurchContext": {
     "churchCount": "{count, plural, one {# church} other {# churches}}",
-    "menu": "Churches in {ministry}"
+    "menu": "Churches in {ministry}",
+    "menuAll": "Switch church",
+    "switchedByLink": "Now in {church}"
   },
   "Topbar": {
     "openMenu": "Open menu",

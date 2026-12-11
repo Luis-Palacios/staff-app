@@ -3,32 +3,30 @@ import "server-only";
 import type { ChurchContext } from "@/config/site";
 
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
-import { siteConfig } from "@/config/site";
-
-/** Cookie holding the church id the user last switched to. A preference, not a
- *  credential: it only picks among `churches`, never grants access. */
-export const CHURCH_COOKIE = "ekk_church";
+import { getServerSession } from "@/api/auth-api/helpers/get-server-session";
 
 /**
- * The ministry and church this request works in. The only place that reads
- * `siteConfig.ministry` / `siteConfig.churches`: everything else goes through
- * here, so moving the source to the session / auth-server changes nothing for
- * callers (that's why it's async already).
+ * The ministry and church this request works in, from the session (`church` is the session's
+ * active church, `churches` every church the user holds a role in). The only way the app reads
+ * them.
  *
- * The current church comes from the `ekk_church` cookie, but only when that id
- * is in `churches`; a missing, stale or tampered cookie falls back to the first
- * church. When churches come from the auth-server, `churches` will already be
- * the list this user may see, so the cookie can never widen access.
+ * A user with no church has none: they go to the no-church page (as `requireStaffSession` does;
+ * a page can run before the layout's redirect lands, so this redirects too, never throws).
  *
- * `cache()` shares one call per request between the layout and any page.
+ * The session is read once per request (`getServerSession`), so this adds no round trip.
  */
 export const getChurchContext = cache(async (): Promise<ChurchContext> => {
-  const { ministry, churches } = siteConfig;
-  const selectedId = (await cookies()).get(CHURCH_COOKIE)?.value;
-  const church =
-    churches.find((candidate) => candidate.id === selectedId) ?? churches[0];
+  const session = await getServerSession();
 
-  return { ministry, church, churches };
+  if (!session?.church) redirect("/needs-role");
+
+  const { id, name, slug, ministry } = session.church;
+
+  return {
+    ministry,
+    church: { id, name, slug, ministry },
+    churches: session.churches,
+  };
 });
