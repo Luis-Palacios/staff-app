@@ -42,10 +42,10 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 | 2. Church context from the session, switcher, `?church=`, cookie removal | ✅ | `7a59ed8` |
 | 3. `/me` types, time zone helper, 403 / 409 handling | ✅ | `38e5961` |
 | 4. The no-church page | ✅ | `afb4fc0` |
-| 5. Users page: members, invitations, roles, remove, platform ban | ✅ | see stage 6 (one commit) |
-| 6. Invite from a member, accept invite | ✅ | committed together with stage 5: removing `better-invite` from the auth client and the old invite helpers broke the member pages and `/accept-invite` at compile time, and the build must pass per commit |
+| 5. Users page: members, invitations, roles, remove, platform ban | ✅ | `0a76848` (with stage 6) |
+| 6. Invite from a member, accept invite | ✅ | `0a76848`, together with stage 5: removing `better-invite` from the auth client and the old invite helpers broke the member pages and `/accept-invite` at compile time, and the build must pass per commit |
 | 7. Push, service worker and notification links | ✅ | `fa12ca4` |
-| 8. Cleanup and docs | ✅ | the commit after `fa12ca4` (`git log` on the branch) |
+| 8. Cleanup and docs | ✅ | `2def173` |
 
 Stages 5 and 6 are `0a76848`.
 
