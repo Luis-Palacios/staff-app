@@ -1223,10 +1223,9 @@
     "submit": "Verify my email"
   },
   "NeedsRolePage": {
-    "title": "You're almost in",
-    "body": "Your email is verified. An administrator needs to give you a role before you can use the app.",
-    "checkAccess": "Check access",
-    "stillWaiting": "You don't have a role yet. Ask an administrator, then check again.",
+    "title": "You don’t have access to a church yet",
+    "body": "Ask someone at your church to invite you. When they do, you’ll get an email.",
+    "home": "ekklesiaio home",
     "signOut": "Sign out"
   },
   "AcceptInvite": {

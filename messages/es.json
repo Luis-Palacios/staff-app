@@ -1223,10 +1223,9 @@
     "submit": "Verificar mi correo"
   },
   "NeedsRolePage": {
-    "title": "Ya casi estás dentro",
-    "body": "Tu correo está verificado. Un administrador tiene que asignarte un rol antes de que puedas usar la aplicación.",
-    "checkAccess": "Comprobar acceso",
-    "stillWaiting": "Todavía no tienes un rol. Pídeselo a un administrador y vuelve a comprobarlo.",
+    "title": "Todavía no tienes acceso a ninguna iglesia",
+    "body": "Pídele a alguien de tu iglesia que te invite. Cuando lo haga, te llegará un correo.",
+    "home": "Inicio de ekklesiaio",
     "signOut": "Cerrar sesión"
   },
   "AcceptInvite": {
