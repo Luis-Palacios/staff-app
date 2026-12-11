@@ -3,14 +3,14 @@
 
 declare const messages: {
   "Metadata": {
-    "description": "Manage staff, groups, applications, and reports efficiently."
+    "description": "Manage staff, groups, and reports efficiently."
   },
   "Nav": {
     "dashboard": "Dashboard",
     "dashboardForYou": "For you",
     "dashboardReportStatus": "Report status",
     "dashboardPrayer": "Prayer & follow-up",
-    "dashboardApplicationsAccess": "Applications & access",
+    "dashboardAccess": "Access",
     "dashboardMyGroups": "My groups",
     "dashboardPeople": "People to check on",
     "dashboardLeaders": "Leader activity",
@@ -1052,10 +1052,6 @@ declare const messages: {
     "morning": "Good morning",
     "afternoon": "Good afternoon",
     "evening": "Good evening",
-    "newApplications": "New applications",
-    "newApplicationsSub": "Last 60 days",
-    "awaitingFulfilment": "Awaiting fulfilment",
-    "awaitingFulfilmentSub": "Not yet presented",
     "waitingForRole": "Waiting for a role",
     "waitingForRoleSub": "New sign-ups",
     "openInvites": "Open invites",
@@ -1076,14 +1072,6 @@ declare const messages: {
     "usersError": "Couldn't load users.",
     "invitesError": "Couldn't load invites.",
     "openInvites": "<strong>{count, plural, one {# invite} other {# invites}}</strong> {count, plural, one {hasn't} other {haven't}} been accepted yet"
-  },
-  "RecentApplicationsCard": {
-    "title": "Recent applications",
-    "subtitle": "Membership testimonies from the last 60 days",
-    "viewAll": "View all",
-    "error": "Couldn't load recent applications.",
-    "empty": "No applications in the last 60 days.",
-    "meta": "Application #{id} · Submitted <date></date>"
   },
   "ThemeSwitch": {
     "label": "Theme",

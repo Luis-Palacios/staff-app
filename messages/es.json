@@ -1,13 +1,13 @@
 {
   "Metadata": {
-    "description": "Gestiona personal, grupos, solicitudes y reportes de forma eficiente."
+    "description": "Gestiona personal, grupos y reportes de forma eficiente."
   },
   "Nav": {
     "dashboard": "Panel",
     "dashboardForYou": "Para ti",
     "dashboardReportStatus": "Estado de reportes",
     "dashboardPrayer": "Oración y seguimiento",
-    "dashboardApplicationsAccess": "Solicitudes y acceso",
+    "dashboardAccess": "Acceso",
     "dashboardMyGroups": "Mis grupos",
     "dashboardPeople": "Personas para contactar",
     "dashboardLeaders": "Actividad de líderes",
@@ -1049,10 +1049,6 @@
     "morning": "Buenos días",
     "afternoon": "Buenas tardes",
     "evening": "Buenas noches",
-    "newApplications": "Solicitudes nuevas",
-    "newApplicationsSub": "Últimos 60 días",
-    "awaitingFulfilment": "Pendientes de aprobar",
-    "awaitingFulfilmentSub": "Aún no aprobadas",
     "waitingForRole": "Esperando un rol",
     "waitingForRoleSub": "Registros nuevos",
     "openInvites": "Invitaciones abiertas",
@@ -1073,14 +1069,6 @@
     "usersError": "No se pudieron cargar los usuarios.",
     "invitesError": "No se pudieron cargar las invitaciones.",
     "openInvites": "<strong>{count, plural, one {# invitación} other {# invitaciones}}</strong> {count, plural, one {todavía no ha sido aceptada} other {todavía no han sido aceptadas}}"
-  },
-  "RecentApplicationsCard": {
-    "title": "Solicitudes recientes",
-    "subtitle": "Testimonios de membresía de los últimos 60 días",
-    "viewAll": "Ver todas",
-    "error": "No se pudieron cargar las solicitudes recientes.",
-    "empty": "No hay solicitudes en los últimos 60 días.",
-    "meta": "Solicitud n.º {id} · Enviada el <date></date>"
   },
   "ThemeSwitch": {
     "label": "Tema",

@@ -1,10 +1,5 @@
 import { Suspense } from "react";
-import {
-  ClockIcon,
-  DocumentTextIcon,
-  EnvelopeIcon,
-  UserIcon,
-} from "@heroicons/react/24/outline";
+import { EnvelopeIcon, UserIcon } from "@heroicons/react/24/outline";
 import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 
@@ -17,13 +12,8 @@ import {
   NeedsAttentionCard,
   NeedsAttentionCardSkeleton,
 } from "./needs-attention-card";
-import { RecentApplicationsCard } from "./recent-applications-card";
 import { StatTile } from "./stat-tile";
 
-import {
-  getRecentApplications,
-  getRecentApplicationsCount,
-} from "@/api/applications-membership-api/client";
 import { listInvites, listUsers } from "@/api/auth-api/client";
 import { StaffAppPageHeader } from "@/components/staff-app-page-header";
 import { can } from "@/lib/auth/permissions";
@@ -32,7 +22,7 @@ import { AuthRole } from "@/lib/auth/roles";
 import { mapSettled, settle } from "@/lib/settle";
 
 /**
- * The staff dashboard: applications, users and invites. Dashboard ▸ Applications & access for
+ * The staff dashboard: users and invites. Dashboard ▸ Access for
  * full roles (`/dashboard/staff`) and the only dashboard for roles with no small group access
  * (`/`).
  */
@@ -42,9 +32,6 @@ export async function StaffDashboard({ firstName }: { firstName: string }) {
   // Each section needs the permission of its own data (rule 7); a missing one drops the section,
   // not the page.
   const permissions = await getPermissions();
-  const canApplications = can(permissions, {
-    membershipApplications: ["view"],
-  });
   const canUsers = can(permissions, { user: ["list"] });
   const canInvites = can(permissions, { invites: ["create"] });
   // Start every fetch now and await none of them here, so they run in
@@ -52,13 +39,6 @@ export async function StaffDashboard({ firstName }: { firstName: string }) {
   // and sections that need the same data share one promise (one request).
   // settle() turns a failed fetch into { ok: false }, so a failing service
   // shows an error in its own section instead of reaching app/error.tsx.
-  const applications = canApplications ? settle(getRecentApplications()) : null;
-  const awaitingFulfilment = applications
-    ? mapSettled(
-        applications,
-        (list) => list.filter((application) => !application.isFulfilled).length,
-      )
-    : null;
   const cookie =
     canUsers || canInvites ? ((await headers()).get("cookie") ?? "") : "";
   const pendingUsers = canUsers
@@ -103,25 +83,6 @@ export async function StaffDashboard({ firstName }: { firstName: string }) {
 
       <div className="flex flex-col gap-7">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(210px,1fr))] sm:gap-4">
-          {applications && awaitingFulfilment && (
-            <>
-              <StatTile
-                href="/applications"
-                icon={DocumentTextIcon}
-                label={t("newApplications")}
-                sub={t("newApplicationsSub")}
-                value={settle(getRecentApplicationsCount())}
-              />
-              <StatTile
-                attention
-                href="/applications?status=pending"
-                icon={ClockIcon}
-                label={t("awaitingFulfilment")}
-                sub={t("awaitingFulfilmentSub")}
-                value={awaitingFulfilment}
-              />
-            </>
-          )}
           {pendingUsers && (
             <StatTile
               attention
@@ -143,22 +104,16 @@ export async function StaffDashboard({ firstName }: { firstName: string }) {
           )}
         </div>
 
-        <div className="flex flex-wrap items-start gap-5">
-          {applications && (
-            <RecentApplicationsCard applications={applications} />
-          )}
-
-          <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
-            {(pendingUsers || openInvites) && (
-              <Suspense fallback={<NeedsAttentionCardSkeleton />}>
-                <NeedsAttentionCard
-                  openInvites={openInvites}
-                  pendingUsers={pendingUsers}
-                />
-              </Suspense>
-            )}
+        {(pendingUsers || openInvites) && (
+          <div className="flex min-w-0 max-w-xl flex-col gap-5">
+            <Suspense fallback={<NeedsAttentionCardSkeleton />}>
+              <NeedsAttentionCard
+                openInvites={openInvites}
+                pendingUsers={pendingUsers}
+              />
+            </Suspense>
           </div>
-        </div>
+        )}
       </div>
     </>
   );

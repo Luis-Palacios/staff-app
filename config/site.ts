@@ -16,7 +16,6 @@ export type NavIconName =
   | "members"
   | "guests"
   | "groups"
-  | "applications"
   | "conversations"
   | "care"
   | "careCalendar"
@@ -129,7 +128,7 @@ export const siteConfig = {
           requires: { smallGroups: ["all"] },
         },
         {
-          labelKey: "dashboardApplicationsAccess",
+          labelKey: "dashboardAccess",
           href: "/dashboard/staff",
           requires: { smallGroups: ["all"] },
         },
@@ -231,12 +230,6 @@ export const siteConfig = {
           requires: { smallGroups: ["view"] },
         },
       ],
-    },
-    {
-      labelKey: "applications",
-      icon: "applications",
-      href: "/applications",
-      requires: { membershipApplications: ["view"] },
     },
     {
       labelKey: "access",

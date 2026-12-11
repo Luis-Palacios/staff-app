@@ -16,7 +16,6 @@ import { useTranslations } from "next-intl";
 import {
   CalendarDaysIcon,
   ChatBubbleLeftRightIcon,
-  DocumentTextIcon,
   HandRaisedIcon,
   ShieldCheckIcon,
   Squares2X2Icon,
@@ -36,7 +35,6 @@ const iconRegistry: Record<NavIconName, HeroIcon> = {
   members: UsersIcon,
   guests: HandRaisedIcon,
   groups: UserGroupIcon,
-  applications: DocumentTextIcon,
   conversations: ChatBubbleLeftRightIcon,
   care: CareIcon,
   careCalendar: CalendarDaysIcon,

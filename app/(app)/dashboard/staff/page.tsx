@@ -11,11 +11,11 @@ import { requirePermission } from "@/lib/auth/get-permissions";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Nav");
 
-  return { title: t("dashboardApplicationsAccess") };
+  return { title: t("dashboardAccess") };
 }
 
 export default async function StaffDashboardPage() {
-  // Dashboard ▸ Applications & access is for roles with `smallGroups: all`; its sections check their own data.
+  // Dashboard ▸ Access is for roles with `smallGroups: all`; its sections check their own data.
   await requirePermission({ smallGroups: ["all"] });
 
   const session = await getServerSession();

@@ -14,8 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: siteConfig.name,
     short_name: siteConfig.name,
-    description:
-      "Staff app for managing members, small groups and applications.",
+    description: "Staff app for managing members and small groups.",
     lang: "en",
     start_url: "/",
     scope: "/",
