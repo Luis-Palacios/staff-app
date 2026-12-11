@@ -162,6 +162,12 @@ were checked in same-origin iframes (mostly `/users` and `/members`); real-windo
 | Platform admin ban items (not clicked) | admin | PASS |
 | Console errors | all | none |
 
+After the PR review fixes (`5f4af0b`), a read-only re-check passed: `?church=` links still switch with the
+toast (en/es) and an unknown id is dropped; hovering nav links and browsing never changed the church;
+dashboard, members, member 42, users, my profile and groups load with the rail counts; *Usuario*
+pre-selected and shown as a badge in Change roles and Invite. Not covered: the pending-invitation state on a
+member's Account card (needs a new invitation to a member with an email on file).
+
 Not checked: the no-church page and its invitation list, accepting an invitation (new and existing
 account), a deacon's 404 on `/users`, a removed user's next request, the *Bloqueado* chip (no banned
 user), comma-joined roles, push click (C17), real 1440 / 1024 / phone windows, failed requests outside
