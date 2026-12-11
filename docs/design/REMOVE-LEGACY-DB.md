@@ -29,8 +29,8 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 | --- | --- | --- |
 | 1. Move `DetailCardHeading` to `components/` | ✅ | `cf92907` |
 | 2. Dashboard card and tiles, nav item, church-switch path | ✅ | `a264cad` |
-| 3. Remove pages, API client, person timeline, breadcrumb, permission, messages | ⬜ | |
-| 4. Docs | ⬜ | |
+| 3. Remove pages, API client, person timeline, breadcrumb, permission, messages | ✅ | `fd777d3` |
+| 4. Docs | ✅ | see `git log` (`docs(staff-app): ...`) |
 
 ### Decisions and deviations
 
@@ -90,8 +90,10 @@ No behavior change.
 
 ## Stage 4: docs
 
-`CLAUDE.md`, `README.md`/`.github/copilot-instructions.md` where they describe applications as
-current, and reference docs (`ROLES-PERMISSIONS.md`). Historic handoffs stay as they are.
+`CLAUDE.md` (overview, `components/person_timeline/` mention) and the permission sentence in
+`ROLES-PERMISSIONS.md`. `README.md`, `AGENTS.md` and `.github/copilot-instructions.md` had nothing
+to change. Historic handoffs and the roadmaps in `docs/infrastructure/` stay as they are (they
+describe what was built at the time).
 
 ## Not in this spec
 

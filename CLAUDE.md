@@ -4,9 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Staff app for managing staff, groups, applications, and reports. Built from the
-HeroUI v3 + Next.js 16 App Router template; most section pages (`applications`,
-`reports`) are still stubs awaiting real UI and data. `members` has the real list,
+Staff app for managing staff, members, groups, and reports. Built from the
+HeroUI v3 + Next.js 16 App Router template. (The membership Applications page and the `/people`
+routes read the legacy SQL Server DB and were removed: `docs/design/REMOVE-LEGACY-DB.md`.)
+`members` has the real list,
 detail and add/edit UI (see `docs/design/MEMBERS-LIST.md` and
 `docs/design/MEMBER-DETAIL-AND-FORM.md`). `groups` has the list, a detail page with
 member management (add, role, leader swap, remove, close) and add/edit (see
@@ -16,8 +17,7 @@ history on the detail page): see `docs/design/INACTIVE-MEMBERS.md`. Turning sign
 done here, by banning the linked user, not by the API.
 Report sections are lists of items that can tag members and guests (`@`), and member and guest
 detail have Profile · Timeline tabs showing the reports a person was on or tagged in:
-`components/report-timeline/` (not `components/person_timeline/`, which is the membership
-application's baptism and class events). See `docs/design/REPORT-TAGS.md`.
+`components/report-timeline/`. See `docs/design/REPORT-TAGS.md`.
 Reports auto-save: a report is a draft until submitted, every change saves to the server (device
 copy first), and new, draft and submitted reports share one editor (`report-flow.tsx`) at
 `/groups/reports/[id]/edit`. See `docs/design/REPORT-AUTOSAVE.md` (done; its "Status" lists the

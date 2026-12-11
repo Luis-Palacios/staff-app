@@ -73,8 +73,9 @@ checking the nav and the pages by URL; the *Keep working* list from the spec is 
 - Stage 3: `/users/[id]` needs `user: get` and `members: view, all, link` (it lists members for the
   link card); the account server actions list their own needs (`members: link`, plus `user: list`,
   `invites: create` / `cancel`, `members: view, all` where they read lists). A role with
-  `smallGroups: all` but no `membershipApplications: view` etc. gets the staff dashboard without
-  those sections. The dashboard for a plain `user` is a new small greeting (`WelcomeDashboard`).
+  `smallGroups: all` but no `user: list` or `invites: create` gets the staff dashboard without
+  those sections. (`membershipApplications` was removed with the Applications page: see
+  `REMOVE-LEGACY-DB.md`.) The dashboard for a plain `user` is a new small greeting (`WelcomeDashboard`).
 - Stage 4: the group detail links a member's name when the caller has `members: view` and either
   `members: all` or the group is open (a closed group's members are out of scope, rule 3). The member
   page links back to Members only with `members: view` + `all`, to a group only when the viewer can
