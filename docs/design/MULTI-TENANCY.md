@@ -120,6 +120,39 @@ Browser check fixes (`fix(multi-tenancy): browser check fixes`):
 - The Users list name links to `/users/<id>` (table and cards): the design board (`Users.dc.html`)
   shows the name as a link to `UserDetail`.
 
+### Browser checks (2026-12-11, local, `browser-verifier`)
+
+Local data: ministry `vida-nueva` and church *Vida Nueva León* (`pnpm cli create-ministry` /
+`create-church` in auth-server), the platform admin added as its admin, member 42 linked to
+`udot-user@example.test`. Chrome's viewport stopped at 1003–1152 px, so 1440, 1024 and the phone width
+were checked in same-origin iframes (mostly `/users` and `/members`); real-window checks at 1152.
+
+| Check | Account | Result |
+| --- | --- | --- |
+| No switcher with one church | elder | PASS |
+| Users page: title, description, *You*, table / cards, filter (en/es) | elder, admin | PASS |
+| Admin rows without actions for an elder; no ban items | elder | PASS |
+| Roles field: Admin disabled with "Only church admins can give this role." / es; help tied by `aria-describedby` | elder | PASS |
+| Remove dialog text (cancelled) | elder, admin | PASS |
+| Account menu, My profile roles (both churches) | elder, admin | PASS |
+| Staff dashboard: *Open invites*, no *Waiting for a role* | elder, admin | PASS |
+| Switcher grouped by ministry (rail and drawer) | admin | PASS |
+| Switch on a list page | admin | PASS |
+| Switch on a detail page (`/members/42`, `/users/<id>`) | admin | FAIL twice (stale rail; then no navigation) → PASS after `8c7c2c9` |
+| `?church=` links: toast, no toast when current, unknown id dropped | admin | PASS |
+| Invite and cancel (`lrpalaciosdev+mt1@gmail.com`, two roles) | admin | PASS |
+| Invite an existing member → "Esa persona ya es parte de esta iglesia." | admin (by hand) | PASS |
+| Change roles (*User* pre-selected, add / remove *Deacon*) | admin | PASS |
+| Deactivate member 42: dialog "…loses access to Petra Managua", user removed from the church, banner "…no tiene acceso a la iglesia…" | admin | FAIL (stale banner, no *Invite again*) → PASS after `906df2f` |
+| Reactivate: *Invite again…* opens the invite dialog (cancelled) | admin | PASS |
+| Platform admin ban items (not clicked) | admin | PASS |
+| Console errors | all | none |
+
+Not checked: the no-church page and its invitation list, accepting an invitation (new and existing
+account), a deacon's 404 on `/users`, a removed user's next request, the *Bloqueado* chip (no banned
+user), comma-joined roles, push click (C17), real 1440 / 1024 / phone windows, failed requests outside
+`/users` (network capture empty or capped).
+
 ### Decisions and deviations
 
 - **`?church=` is handled in `proxy.ts`**, not in a page: it switches church server-to-server
