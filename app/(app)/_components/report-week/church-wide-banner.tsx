@@ -10,7 +10,7 @@ import { card } from "@/components/primitives";
 import { CalendarXIcon } from "@/components/icons";
 import { StatusBadge } from "@/components/status-badge";
 import { hasPermission } from "@/lib/auth/get-permissions";
-import { formatChurchDateTime } from "@/lib/church-time";
+import { formatChurchDateTime, getChurchTimeZone } from "@/lib/church-time";
 
 /** Focused after a mark (stage 3's button) so the banner is what's read next. */
 export const CHURCH_WIDE_BANNER_HEADING = "church-wide-banner";
@@ -34,6 +34,7 @@ export async function ChurchWideBanner({
   /** The week heading's id: the banner goes away after an undo. */
   focusAfterUndo: string;
 }) {
+  const timeZone = await getChurchTimeZone();
   const [t, locale, canUpdate, canDelete] = await Promise.all([
     getTranslations("NoMeetingWeek"),
     getLocale(),
@@ -80,7 +81,11 @@ export async function ChurchWideBanner({
             {t("markedBy", {
               count: week.linkedCount,
               name: week.createdBy.name,
-              date: formatChurchDateTime(week.createdAt, locale as Locale),
+              date: formatChurchDateTime(
+                timeZone,
+                week.createdAt,
+                locale as Locale,
+              ),
             })}
           </p>
         </div>

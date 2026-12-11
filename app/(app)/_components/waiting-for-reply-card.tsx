@@ -10,7 +10,7 @@ import {
   getSmallGroupAccess,
 } from "@/lib/auth/permissions";
 import { inboxItemKey } from "@/lib/conversation-format";
-import { getEnv } from "@/lib/env/server";
+import { getChurchTimeZone } from "@/lib/church-time";
 import { type Settled, settle } from "@/lib/settle";
 
 const ROWS = 3;
@@ -40,10 +40,11 @@ export async function WaitingForReplyCard({
 }: {
   data?: Promise<Settled<Inbox | null>>;
 }) {
-  const [inbox, t, permissions] = await Promise.all([
+  const [inbox, t, permissions, timeZone] = await Promise.all([
     data,
     getTranslations("Conversations"),
     getPermissions(),
+    getChurchTimeZone(),
   ]);
 
   if (!inbox.ok || inbox.value === null || inbox.value.items.length === 0) {
@@ -87,7 +88,7 @@ export async function WaitingForReplyCard({
               compact
               guests={item.group?.audience === "guests"}
               item={item}
-              timeZone={getEnv().CHURCH_TIMEZONE}
+              timeZone={timeZone}
             />
           </li>
         ))}

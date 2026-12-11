@@ -17,7 +17,7 @@ import {
   type ReportFilters,
 } from "@/app/(app)/groups/reports/_lib/report-filters";
 import { EmptyState } from "@/components/empty-state";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 
 /** Fetches the page the filters ask for and picks the table, or the right empty state. */
 export default async function ReportsList({
@@ -29,7 +29,9 @@ export default async function ReportsList({
   scoped: boolean;
   canSubmit: boolean;
 }) {
-  const defaults = defaultReportRange(getChurchToday());
+  const defaults = defaultReportRange(
+    getChurchToday(await getChurchTimeZone()),
+  );
   const t = await getTranslations("ReportsPage");
   const [data, groups, me] = await Promise.all([
     listSmallGroupReports({

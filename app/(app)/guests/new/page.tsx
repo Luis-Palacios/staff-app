@@ -6,7 +6,7 @@ import { requireGuests } from "../_lib/require-guests";
 import { listSmallGroups } from "@/api/small-groups-api/client";
 import { StaffAppPageHeader } from "@/components/staff-app-page-header";
 import { guestsBreadcrumb } from "@/config/breadcrumbs";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import { hasPermission } from "@/lib/auth/get-permissions";
 
 export default async function NewGuestPage() {
@@ -38,7 +38,7 @@ export default async function NewGuestPage() {
         canOpenGuests
         cancelHref="/guests"
         groups={groups}
-        today={getChurchToday()}
+        today={getChurchToday(await getChurchTimeZone())}
       />
     </>
   );

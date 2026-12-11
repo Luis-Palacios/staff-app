@@ -11,7 +11,7 @@ import { PersonCareActions } from "@/components/insights/person-care-actions";
 import { card, textLink, title } from "@/components/primitives";
 import { getPermissions } from "@/lib/auth/get-permissions";
 import { can, getSmallGroupAccess } from "@/lib/auth/permissions";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import { personHref } from "@/lib/person-href";
 import { settle } from "@/lib/settle";
 
@@ -58,7 +58,7 @@ export async function PeopleToCheckOnCard({
   if (rows.length === 0) return null;
 
   const elder = getSmallGroupAccess(permissions) === "full";
-  const today = getChurchToday();
+  const today = getChurchToday(await getChurchTimeZone());
 
   return (
     <section

@@ -1087,6 +1087,16 @@
     "sessionSection": "Session",
     "signOut": "Sign out"
   },
+  "ChurchBlocked": {
+    "churchNotSetUp": {
+      "title": "This church isn’t set up yet",
+      "body": "Its settings are missing. Ask an ekklesiaio administrator to finish setting it up, or switch to another church."
+    },
+    "noActiveChurch": {
+      "title": "No church selected",
+      "body": "Reload the page. If it keeps happening, switch church from the menu or sign in again."
+    }
+  },
   "ErrorState": {
     "title": "Something went wrong",
     "body": "This page couldn't load. Try again, and if it keeps happening, let your administrator know.",

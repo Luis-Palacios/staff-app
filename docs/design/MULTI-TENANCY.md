@@ -39,7 +39,7 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 | Stage | Status | Commit |
 | --- | --- | --- |
 | 1. Auth client, session shape, permissions, no-church gating | ✅ | `2a2df89` |
-| 2. Church context from the session, switcher, `?church=`, cookie removal | ⬜ | |
+| 2. Church context from the session, switcher, `?church=`, cookie removal | ✅ | `7a59ed8` |
 | 3. `/me` types, time zone helper, 403 / 409 handling | ⬜ | |
 | 4. The no-church page | ⬜ | |
 | 5. Users page: members, invitations, roles, remove, platform ban | ⬜ | |

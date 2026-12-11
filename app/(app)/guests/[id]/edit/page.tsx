@@ -7,7 +7,7 @@ import { requireGuests } from "../../_lib/require-guests";
 import { getMe } from "@/api/members-api/client";
 import { StaffAppPageHeader } from "@/components/staff-app-page-header";
 import { groupsBreadcrumb, guestsBreadcrumb } from "@/config/breadcrumbs";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import { getPermissions } from "@/lib/auth/get-permissions";
 import { can, getSmallGroupAccess } from "@/lib/auth/permissions";
 
@@ -61,7 +61,7 @@ export default async function EditGuestPage({
           firstVisitDate: guest.firstVisitDate ?? "",
         }}
         initialInvitedBy={guest.invitedBy}
-        today={getChurchToday()}
+        today={getChurchToday(await getChurchTimeZone())}
       />
     </>
   );

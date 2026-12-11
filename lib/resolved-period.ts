@@ -1,5 +1,5 @@
 // The Conversations inbox's *Resolved in* filter (report conversations spec, rule 15, Part 1d).
-// Pure (no `server-only`), so `node --test` can run it; the page passes `CHURCH_TIMEZONE`.
+// Pure (no `server-only`), so `node --test` can run it; the page passes the church's time zone.
 import { fromDate } from "@internationalized/date";
 
 export const RESOLVED_PERIODS = ["30d", "3m", "year", "all"] as const;

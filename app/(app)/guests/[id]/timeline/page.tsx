@@ -8,7 +8,7 @@ import { loadGuest } from "@/app/(app)/guests/_lib/load-guest";
 import { requireGuests } from "@/app/(app)/guests/_lib/require-guests";
 import { PersonTabs } from "@/components/person-tabs";
 import { TimelineCard } from "@/components/report-timeline/timeline-card";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import { getPermissions } from "@/lib/auth/get-permissions";
 import {
   can,
@@ -34,7 +34,7 @@ export default async function GuestTimelinePage({
     getPermissions(),
     getMe(),
   ]);
-  const today = getChurchToday();
+  const today = getChurchToday(await getChurchTimeZone());
   const query = parseTimelineQuery(search, today);
   const guest = await loadGuest(id);
   const timeline = await getGuestTimeline(id, toTimelineParams(query)).catch(

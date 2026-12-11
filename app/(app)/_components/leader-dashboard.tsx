@@ -30,7 +30,11 @@ import { GuestsBadge } from "@/components/guests-badge";
 import { card, textLink, title } from "@/components/primitives";
 import { StaffAppPageHeader } from "@/components/staff-app-page-header";
 import { StatusBadge } from "@/components/status-badge";
-import { formatChurchTime, getChurchToday } from "@/lib/church-time";
+import {
+  formatChurchTime,
+  getChurchTimeZone,
+  getChurchToday,
+} from "@/lib/church-time";
 import { formatCalendarShortWeekdayDate } from "@/lib/format-date";
 import { WEEKDAY_KEYS } from "@/lib/weekdays";
 
@@ -43,6 +47,7 @@ async function GroupCard({
   today: string;
   locale: Locale;
 }) {
+  const timeZone = await getChurchTimeZone();
   const [t, tRole, tDay] = await Promise.all([
     getTranslations("LeaderDashboard"),
     getTranslations("SmallGroupRole"),
@@ -142,7 +147,7 @@ async function GroupCard({
                 ? t("draftToday", {
                     answered: draft.answeredCount,
                     total: draft.rosterCount,
-                    time: formatChurchTime(draft.lastSavedAt, locale),
+                    time: formatChurchTime(timeZone, draft.lastSavedAt, locale),
                   })
                 : t("draftLine", {
                     date: formatCalendarShortWeekdayDate(
@@ -151,7 +156,7 @@ async function GroupCard({
                     ),
                     answered: draft.answeredCount,
                     total: draft.rosterCount,
-                    time: formatChurchTime(draft.lastSavedAt, locale),
+                    time: formatChurchTime(timeZone, draft.lastSavedAt, locale),
                   })}
             </span>
           </div>
@@ -294,7 +299,7 @@ export async function MyGroupsSection({
   if (!result.ok) return null;
 
   const { linked, groups } = result.value;
-  const today = getChurchToday();
+  const today = getChurchToday(await getChurchTimeZone());
 
   if (ledOnly && groups?.length === 0) return null;
 

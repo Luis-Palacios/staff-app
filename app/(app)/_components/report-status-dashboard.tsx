@@ -12,7 +12,7 @@ import {
   getSmallGroupReportWeek,
 } from "@/api/small-groups-api/client";
 import { StaffAppPageHeader } from "@/components/staff-app-page-header";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import { settle } from "@/lib/settle";
 
 /**
@@ -30,7 +30,7 @@ export async function ReportStatusDashboard({
     getTranslations("GroupsDashboard"),
     getTranslations("Nav"),
   ]);
-  const today = getChurchToday();
+  const today = getChurchToday(await getChurchTimeZone());
   // Report status goes one week ahead, for marking a church-wide no meeting.
   const requestedSunday = parseWeekParam(week, today, { weeksAhead: 1 });
   const reportWeek = settle(

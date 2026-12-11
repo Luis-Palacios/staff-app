@@ -48,7 +48,11 @@ import {
 import { getPermissions } from "@/lib/auth/get-permissions";
 import { can, canSeeConversations } from "@/lib/auth/permissions";
 import { getCurrentSmallGroupAccess } from "@/lib/auth/small-group-access";
-import { formatChurchDateTime, getChurchToday } from "@/lib/church-time";
+import {
+  formatChurchDateTime,
+  getChurchTimeZone,
+  getChurchToday,
+} from "@/lib/church-time";
 import {
   formatCalendarDate,
   formatCalendarFullDate,
@@ -57,7 +61,6 @@ import {
 } from "@/lib/format-date";
 import { caresForPerson, caresForSection } from "@/lib/care-linked";
 import { personFocusKey } from "@/lib/conversation-format";
-import { getEnv } from "@/lib/env/server";
 import {
   parseSectionParam,
   REPORT_SECTION_KEYS,
@@ -121,7 +124,11 @@ export default async function ReportDetailPage({
   // it); a failed read just hides the column rather than failing the report.
   let conversations: ReportConversations | null = null;
 
-  const [userPermissions, me] = await Promise.all([getPermissions(), getMe()]);
+  const [userPermissions, me, timeZone] = await Promise.all([
+    getPermissions(),
+    getMe(),
+    getChurchTimeZone(),
+  ]);
   const leadsGroup = me.leads.some(
     ({ smallGroupId }) => smallGroupId === smallGroup.id,
   );
@@ -130,7 +137,7 @@ export default async function ReportDetailPage({
   // create care log entries (care spec rule 12).
   const careToday =
     canConverse && can(userPermissions, { careLog: ["create"] })
-      ? getChurchToday()
+      ? getChurchToday(timeZone)
       : undefined;
 
   // *Care from this report* (rules 69–71): the entries sourced here that the viewer can see. A
@@ -186,7 +193,7 @@ export default async function ReportDetailPage({
         .map((a) => [a.person.id, a.role as "leader" | "co_leader"]),
     ),
     submittedBy: report.submittedBy.name,
-    timeZone: getEnv().CHURCH_TIMEZONE,
+    timeZone,
   };
 
   if (conversations !== null && target !== null) {
@@ -342,13 +349,25 @@ export default async function ReportDetailPage({
           report.lastEditedAt
             ? t("submittedAndEdited", {
                 name: report.submittedBy.name,
-                dateTime: formatChurchDateTime(report.submittedAt, locale),
+                dateTime: formatChurchDateTime(
+                  timeZone,
+                  report.submittedAt,
+                  locale,
+                ),
                 editor: report.lastEditedBy?.name ?? t("editedByAdmin"),
-                editedAt: formatChurchDateTime(report.lastEditedAt, locale),
+                editedAt: formatChurchDateTime(
+                  timeZone,
+                  report.lastEditedAt,
+                  locale,
+                ),
               })
             : t("submittedBy", {
                 name: report.submittedBy.name,
-                dateTime: formatChurchDateTime(report.submittedAt, locale),
+                dateTime: formatChurchDateTime(
+                  timeZone,
+                  report.submittedAt,
+                  locale,
+                ),
               })
         }
         eyebrow={

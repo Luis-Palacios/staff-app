@@ -19,6 +19,7 @@ import {
   churchDateOf,
   formatChurchDateTime,
   formatChurchTime,
+  getChurchTimeZone,
   getChurchToday,
 } from "@/lib/church-time";
 import { formatCalendarWeekdayDate } from "@/lib/format-date";
@@ -34,22 +35,25 @@ async function liveMeta(
 ): Promise<string | null> {
   if (!report.submittedBy || !report.submittedAt) return null;
 
-  const [t, locale] = await Promise.all([
+  const [t, locale, timeZone] = await Promise.all([
     getTranslations("ReportForm"),
     getLocale(),
+    getChurchTimeZone(),
   ]);
   const submitted = {
     name: report.submittedBy.name,
-    dateTime: formatChurchDateTime(report.submittedAt, locale),
+    dateTime: formatChurchDateTime(timeZone, report.submittedAt, locale),
   };
 
   if (!report.lastEditedAt) return t("submittedMeta", submitted);
 
   const when =
-    churchDateOf(report.lastEditedAt) === today
-      ? t("whenToday", { time: formatChurchTime(report.lastEditedAt, locale) })
+    churchDateOf(timeZone, report.lastEditedAt) === today
+      ? t("whenToday", {
+          time: formatChurchTime(timeZone, report.lastEditedAt, locale),
+        })
       : t("whenOn", {
-          dateTime: formatChurchDateTime(report.lastEditedAt, locale),
+          dateTime: formatChurchDateTime(timeZone, report.lastEditedAt, locale),
         });
   const lastEdited = report.lastEditedBy
     ? t("lastEdited", { name: report.lastEditedBy.name, when })
@@ -65,6 +69,7 @@ async function liveMeta(
  */
 async function resumeInfo(report: ReportDetail, me: Me): Promise<ResumeInfo> {
   const locale = (await getLocale()) as Locale;
+  const timeZone = await getChurchTimeZone();
   const group = await getSmallGroup(String(report.smallGroup.id)).catch(
     () => null,
   );
@@ -86,11 +91,11 @@ async function resumeInfo(report: ReportDetail, me: Me): Promise<ResumeInfo> {
   return {
     startedBy: report.startedBy.name,
     startedDate: formatCalendarWeekdayDate(
-      churchDateOf(report.startedAt),
+      churchDateOf(timeZone, report.startedAt),
       locale,
     ),
-    startedTime: formatChurchTime(report.startedAt, locale),
-    savedTime: formatChurchTime(savedAt, locale),
+    startedTime: formatChurchTime(timeZone, report.startedAt, locale),
+    savedTime: formatChurchTime(timeZone, savedAt, locale),
     others: [...others.values()].map(firstNameOf),
   };
 }
@@ -118,7 +123,7 @@ export default async function EditReportPage({
   // A closed group's reports are read-only (rule 8): back to the report, which says so.
   if (!report.permissions.canEdit) redirect(`/groups/reports/${report.id}`);
 
-  const today = getChurchToday();
+  const today = getChurchToday(await getChurchTimeZone());
   const [roster, reported, meta, me, permissions] = await Promise.all([
     getReportRoster(report.smallGroup.id, report.meetingDate),
     listReportedDatesAction(report.smallGroup.id, today),

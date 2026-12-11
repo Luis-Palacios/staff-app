@@ -25,7 +25,7 @@ import {
 } from "@/config/breadcrumbs";
 import { getPermissions } from "@/lib/auth/get-permissions";
 import { reportAccess } from "@/lib/auth/permissions";
-import { formatChurchDateTime } from "@/lib/church-time";
+import { formatChurchDateTime, getChurchTimeZone } from "@/lib/church-time";
 import {
   formatCalendarDate,
   formatCalendarFullDate,
@@ -39,6 +39,7 @@ export async function NoMeetingDetail({
 }: {
   report: SubmittedReportDetail;
 }) {
+  const timeZone = await getChurchTimeZone();
   const [t, tWeek, locale, me, permissions] = await Promise.all([
     getTranslations("ReportDetail"),
     getTranslations("NoMeetingWeek"),
@@ -56,7 +57,7 @@ export async function NoMeetingDetail({
   const churchWide = report.noMeetingWeekId !== null;
   const markedOn = {
     name: report.submittedBy.name,
-    dateTime: formatChurchDateTime(report.submittedAt, locale),
+    dateTime: formatChurchDateTime(timeZone, report.submittedAt, locale),
   };
   const buttonClass =
     "h-[42px] flex-1 gap-2 px-[18px] font-semibold sm:flex-none md:h-[42px]";

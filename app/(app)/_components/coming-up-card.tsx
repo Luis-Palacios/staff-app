@@ -18,7 +18,7 @@ import {
   formatCareTime,
   isPlannableKind,
 } from "@/lib/care-log-format";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import { formatCalendarRowDate } from "@/lib/format-date";
 import { formatList, formatListParts } from "@/lib/format-list";
 import { personHref } from "@/lib/person-href";
@@ -64,7 +64,7 @@ export async function ComingUpCard({
 
   if (count === 0) return null;
 
-  const today = getChurchToday();
+  const today = getChurchToday(await getChurchTimeZone());
   const typedLocale = locale as Locale;
   // *Record how it went* writes, so it needs `careLog: create` on top of `canComplete`.
   const canCreate = can(permissions, { careLog: ["create"] });

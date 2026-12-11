@@ -34,7 +34,7 @@ import { StaffAppPageHeader } from "@/components/staff-app-page-header";
 import { getPermissions } from "@/lib/auth/get-permissions";
 import { can, canSeeConversations } from "@/lib/auth/permissions";
 import { weekAround } from "@/lib/calendar-week";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import { parseSectionParam } from "@/lib/report-sections";
 
 const perSection = <T,>(
@@ -245,7 +245,10 @@ export async function PrayerDashboard({
     getTranslations("ReportsPage"),
     getMe(),
   ]);
-  const requestedSunday = parseWeekParam(week, getChurchToday());
+  const requestedSunday = parseWeekParam(
+    week,
+    getChurchToday(await getChurchTimeZone()),
+  );
   const reportParam = Array.isArray(report) ? report[0] : report;
   const sectionKey = parseSectionParam(section);
   const open =

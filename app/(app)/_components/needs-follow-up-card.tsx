@@ -12,7 +12,7 @@ import { notFiledMeetingsHref } from "./report-week/week-rows";
 
 import { GuestsBadge } from "@/components/guests-badge";
 import { card, textLink, title } from "@/components/primitives";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import { formatCalendarShortWeekdayDate } from "@/lib/format-date";
 
 /** Open groups with at least this many not-filed meetings in the 28-day window need follow-up. */
@@ -100,7 +100,7 @@ export async function NeedsFollowUpCard({
         ])
       : [],
   );
-  const today = getChurchToday();
+  const today = getChurchToday(await getChurchTimeZone());
   const list = new Intl.ListFormat(locale, { type: "conjunction" });
   const actionClass = textLink({
     className: "inline-flex min-h-11 items-center text-sm",

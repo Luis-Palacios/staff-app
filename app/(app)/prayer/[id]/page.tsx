@@ -28,7 +28,11 @@ import { PrayerStatusBadge } from "@/components/prayer/prayer-status-badge";
 import { PrayerText } from "@/components/prayer/prayer-text";
 import { getPermissions } from "@/lib/auth/get-permissions";
 import { can } from "@/lib/auth/permissions";
-import { churchDateOf, getChurchToday } from "@/lib/church-time";
+import {
+  churchDateOf,
+  getChurchTimeZone,
+  getChurchToday,
+} from "@/lib/church-time";
 import {
   formatCalendarMediumDate,
   formatCalendarShortDate,
@@ -80,7 +84,8 @@ export default async function PrayerRequestPage({
     getTranslations("Prayer.vis"),
   ]);
   const group = request.smallGroup?.name ?? null;
-  const today = getChurchToday();
+  const timeZone = await getChurchTimeZone();
+  const today = getChurchToday(timeZone);
   const canChange =
     request.canChange && can(permissions, { prayerRequest: ["update"] });
   const visLabel = (visibility: PrayerRequestDetail["visibility"]) =>
@@ -88,7 +93,7 @@ export default async function PrayerRequestPage({
       ? tVis("group", { group: group ?? "" })
       : tVis(visibility);
   const when = (iso: string) =>
-    formatCalendarMediumDate(churchDateOf(iso), locale);
+    formatCalendarMediumDate(churchDateOf(timeZone, iso), locale);
   const entries: StreamEntry[] = request.stream.map((item) => toEntry(item));
 
   function toEntry(item: PrayerStreamItem): StreamEntry {
@@ -155,7 +160,7 @@ export default async function PrayerRequestPage({
 
   const answered = request.status === "answered" && request.answerKind !== null;
   const lastActivity = formatCalendarShortDate(
-    churchDateOf(request.lastActivityAt),
+    churchDateOf(timeZone, request.lastActivityAt),
     locale,
   );
 

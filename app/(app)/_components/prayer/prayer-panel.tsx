@@ -14,7 +14,7 @@ import { getSmallGroupReport } from "@/api/small-groups-api/client";
 import { isSubmitted } from "@/api/small-groups-api/types";
 import { ConversationPanel } from "@/app/(app)/groups/reports/_components/conversation-panel";
 import { caresForSection } from "@/lib/care-linked";
-import { getEnv } from "@/lib/env/server";
+import { getChurchTimeZone } from "@/lib/church-time";
 import { formatCalendarShortWeekdayDate } from "@/lib/format-date";
 
 /**
@@ -40,12 +40,13 @@ export async function prayerPanel({
   linked: boolean;
   closeHref: string;
 }): Promise<ReactNode> {
-  const [thread, report, locale, emailsEnabled] = await Promise.all([
+  const [thread, report, locale, emailsEnabled, timeZone] = await Promise.all([
     getSectionConversation(entry.reportId, section).catch(() => undefined),
     // For who submitted it and the leaders' roles, as Report detail words them.
     getSmallGroupReport(String(entry.reportId)).catch(() => undefined),
     getLocale(),
     getConversationEmailsAvailable(),
+    getChurchTimeZone(),
   ]);
   const items = entry.sections[section];
 
@@ -91,7 +92,7 @@ export async function prayerPanel({
           .map((a) => [a.person.id, a.role as "leader" | "co_leader"]),
       )}
       submittedBy={report.submittedBy.name}
-      timeZone={getEnv().CHURCH_TIMEZONE}
+      timeZone={timeZone}
       viewFullReportHref={`/groups/reports/${entry.reportId}?section=${section}`}
     />
   );

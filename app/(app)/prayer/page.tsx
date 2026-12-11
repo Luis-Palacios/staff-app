@@ -28,7 +28,7 @@ import { StaffAppPageHeader } from "@/components/staff-app-page-header";
 import { getPermissions } from "@/lib/auth/get-permissions";
 import { can } from "@/lib/auth/permissions";
 import { getCareGroupOptions } from "@/lib/care-groups";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import { formatCalendarSpan } from "@/lib/format-date";
 import { settle } from "@/lib/settle";
 import { parseTimelineQuery } from "@/lib/timeline-range";
@@ -75,7 +75,7 @@ export default async function PrayerPage({
   const isElder = can(permissions, { prayerRequest: ["all"] });
   const mine = one(search.mine) === "1";
   const q = (one(search.q) ?? "").trim().slice(0, 200);
-  const today = getChurchToday();
+  const today = getChurchToday(await getChurchTimeZone());
   const { range } = parseTimelineQuery(search, today);
   // A group that is unknown or out of reach is ignored, so a stale link never errors.
   const groups = await getCareGroupOptions(isElder, me.leads).catch(() => null);

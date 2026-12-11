@@ -25,7 +25,7 @@ import {
 import { getSmallGroupAccess } from "@/lib/auth/permissions";
 import { pageTitle } from "@/lib/page-title";
 import { getCareGroupOptions } from "@/lib/care-groups";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("PeopleToCheckOn");
@@ -95,7 +95,7 @@ export default async function PeopleToCheckOnPage({
     data = await getPeopleToCheckOn();
   }
 
-  const today = getChurchToday();
+  const today = getChurchToday(await getChurchTimeZone());
   const matches = (item: PeopleToCheckOn["items"][number]) =>
     reasons.length === 0 ||
     item.reasons.some((reason) => reasons.includes(reason.kind));

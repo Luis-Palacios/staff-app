@@ -19,7 +19,7 @@ import { RecentActivityCard } from "@/components/report-timeline/recent-activity
 import { SavedToast } from "@/components/saved-toast";
 import { getPermissions, requirePermission } from "@/lib/auth/get-permissions";
 import { AuthRole } from "@/lib/auth/roles";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import {
   can,
   getSmallGroupAccess,
@@ -151,7 +151,7 @@ export default async function MemberDetailPage({
                 userId: member.userId,
               }}
               signInEmail={account.user?.email ?? null}
-              today={getChurchToday()}
+              today={getChurchToday(await getChurchTimeZone())}
             />
           )}
         </div>

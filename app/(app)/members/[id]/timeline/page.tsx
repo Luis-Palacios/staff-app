@@ -7,7 +7,7 @@ import { loadMember } from "@/app/(app)/members/_lib/load-member";
 import { loadMemberAccount } from "@/app/(app)/members/_lib/load-member-account";
 import { PersonTabs } from "@/components/person-tabs";
 import { TimelineCard } from "@/components/report-timeline/timeline-card";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import { getPermissions, requirePermission } from "@/lib/auth/get-permissions";
 import { can, openGroupsOf, timelineViewer } from "@/lib/auth/permissions";
 import { parseTimelineQuery, toTimelineParams } from "@/lib/timeline-range";
@@ -29,7 +29,7 @@ export default async function MemberTimelinePage({
     getPermissions(),
     getMe(),
   ]);
-  const today = getChurchToday();
+  const today = getChurchToday(await getChurchTimeZone());
   const query = parseTimelineQuery(search, today);
   const member = await loadMember(id);
   const [account, timeline] = await Promise.all([

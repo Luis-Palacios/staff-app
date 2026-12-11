@@ -44,7 +44,11 @@ import {
   careTitleKey,
   formatCareWhen,
 } from "@/lib/care-log-format";
-import { churchDateOf, getChurchToday } from "@/lib/church-time";
+import {
+  churchDateOf,
+  getChurchTimeZone,
+  getChurchToday,
+} from "@/lib/church-time";
 import {
   formatCalendarRowDate,
   formatCalendarShortDate,
@@ -52,7 +56,6 @@ import {
 import { formatList, formatListParts } from "@/lib/format-list";
 import { firstNameOf } from "@/lib/report-items";
 import { personHref } from "@/lib/person-href";
-import { getEnv } from "@/lib/env/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Nav");
@@ -103,7 +106,8 @@ export default async function CareLogEntryPage({
       ? await getCareLogConversation(entry.id)
       : null;
   const typedLocale = locale as Locale;
-  const today = getChurchToday();
+  const timeZone = await getChurchTimeZone();
+  const today = getChurchToday(timeZone);
   const planned = entry.status === "planned";
   const cancelled = entry.status === "cancelled";
   const canWrite = can(permissions, { careLog: ["create"] });
@@ -166,11 +170,14 @@ export default async function CareLogEntryPage({
             : t("entry.howItWent");
   const visibility = visibilityText(entry);
   const loggedDate = formatCalendarShortDate(
-    churchDateOf(entry.createdAt),
+    churchDateOf(timeZone, entry.createdAt),
     typedLocale,
   );
   const editedDate = entry.editedAt
-    ? formatCalendarShortDate(churchDateOf(entry.editedAt), typedLocale)
+    ? formatCalendarShortDate(
+        churchDateOf(timeZone, entry.editedAt),
+        typedLocale,
+      )
     : null;
   const recordHere = canWrite && canRecordNow(entry, today);
   const pastDueBanner = recordHere && entry.pastDue;
@@ -454,7 +461,7 @@ export default async function CareLogEntryPage({
           initialThread={initialThread}
           initialUnread={Boolean(entry.conversation?.unread)}
           linked={myMemberId !== null}
-          timeZone={getEnv().CHURCH_TIMEZONE}
+          timeZone={timeZone}
         />
       )}
     </div>

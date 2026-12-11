@@ -8,7 +8,7 @@ import { ConversationsBrowser } from "./_components/conversations-browser";
 import { listConversations } from "@/api/conversations-api/client";
 import { listSmallGroups } from "@/api/small-groups-api/client";
 import { StaffAppPageHeader } from "@/components/staff-app-page-header";
-import { getEnv } from "@/lib/env/server";
+import { getChurchTimeZone } from "@/lib/church-time";
 import { getPermissions } from "@/lib/auth/get-permissions";
 import {
   can,
@@ -58,8 +58,9 @@ export default async function ConversationsPage({
   // reused by "Show more", so the pages of one view never shift.
   const period =
     tab === "resolved" ? parseResolvedPeriod(first(params.period)) : null;
+  const timeZone = await getChurchTimeZone();
   const resolvedSince =
-    period === null ? null : resolvedSinceFor(period, getEnv().CHURCH_TIMEZONE);
+    period === null ? null : resolvedSinceFor(period, timeZone);
   const data = await listConversations({
     tab,
     ...(groupId !== null && { smallGroupId: groupId }),
@@ -86,7 +87,7 @@ export default async function ConversationsPage({
         period={period}
         resolvedSince={resolvedSince}
         tab={tab}
-        timeZone={getEnv().CHURCH_TIMEZONE}
+        timeZone={timeZone}
       />
     </>
   );

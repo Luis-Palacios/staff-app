@@ -14,7 +14,7 @@ import { TakeCareButton } from "./take-care-button";
 
 import { card } from "@/components/primitives";
 import { StatusBadge } from "@/components/status-badge";
-import { churchDateOf } from "@/lib/church-time";
+import { churchDateOf, getChurchTimeZone } from "@/lib/church-time";
 import {
   careRowInitials,
   careRowPeople,
@@ -48,6 +48,7 @@ export async function CareRows({
   /** `care: update`: *Take it* shows on a care nobody owns. */
   canTake: boolean;
 }) {
+  const timeZone = await getChurchTimeZone();
   const [t, locale] = await Promise.all([
     getTranslations("Care"),
     getLocale().then((value) => value as Locale),
@@ -58,7 +59,7 @@ export async function CareRows({
       return t("checkIn.closedOn", {
         // A closed care still takes updates (rule 31), so lastActivityAt can be after it closed.
         date: formatCalendarShortDate(
-          churchDateOf(row.closedAt ?? row.lastActivityAt),
+          churchDateOf(timeZone, row.closedAt ?? row.lastActivityAt),
           locale,
         ),
       });

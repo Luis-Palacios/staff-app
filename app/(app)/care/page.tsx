@@ -22,7 +22,7 @@ import { StaffAppPageHeader } from "@/components/staff-app-page-header";
 import { getPermissions, requirePermission } from "@/lib/auth/get-permissions";
 import { can } from "@/lib/auth/permissions";
 import { getCareGroupOptions } from "@/lib/care-groups";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import { settle } from "@/lib/settle";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -117,7 +117,10 @@ export default async function CarePage({
       <StaffAppPageHeader
         actions={
           can(permissions, { care: ["create"] }) && (
-            <StartCareButton isElder={isElder} today={getChurchToday()} />
+            <StartCareButton
+              isElder={isElder}
+              today={getChurchToday(await getChurchTimeZone())}
+            />
           )
         }
         description={t(isElder ? "subElder" : "subLeader")}

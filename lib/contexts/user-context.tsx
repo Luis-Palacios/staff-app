@@ -10,7 +10,7 @@ interface CurrentUser {
   user: AuthSessionUser;
   permissions: Permissions;
   features: MeFeatures;
-  /** The church's IANA time zone (`CHURCH_TIMEZONE`), for what has to leave the app as an instant. */
+  /** The church's IANA time zone (`GET /me` → `church.timezone`), for what has to leave the app as an instant. */
   churchTimeZone: string;
   /** The member linked to the signed-in user, or null. */
   memberId: number | null;

@@ -18,7 +18,7 @@ import { PersonTabs } from "@/components/person-tabs";
 import { RecentActivityCard } from "@/components/report-timeline/recent-activity-card";
 import { SavedToast } from "@/components/saved-toast";
 import { getPermissions } from "@/lib/auth/get-permissions";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import {
   can,
   getSmallGroupAccess,
@@ -101,7 +101,7 @@ export default async function GuestDetailPage({
             <MarkGuestInactiveSection
               groupName={guest.currentGroup?.name ?? null}
               guest={{ id: guest.id, name: guest.name }}
-              today={getChurchToday()}
+              today={getChurchToday(await getChurchTimeZone())}
             />
           )}
           {history && <GuestStatusHistoryCard history={history} />}

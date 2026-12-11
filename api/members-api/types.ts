@@ -110,11 +110,20 @@ export interface MeFeatures {
   careLogSharing: boolean;
 }
 
+/** The current church as `GET /me` reports it (settings live in membership-management). */
+export interface MeChurch {
+  id: string;
+  timezone: string;
+}
+
 /** The signed-in user's member (if linked) and the groups they actively lead. */
 export interface Me {
   userId: string;
-  role: string;
+  /** The caller's roles in the current church (display only; permissions come from the session). */
+  roles: string[];
   member: { id: number; name: string } | null;
+  /** The current church's id and IANA time zone (`church_today()` is read in it). */
+  church: MeChurch;
   leads: MeLead[];
   features: MeFeatures;
 }

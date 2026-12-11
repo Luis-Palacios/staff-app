@@ -19,7 +19,7 @@ import {
 } from "@/api/notifications-api/client";
 import { loadGroup } from "@/app/(app)/groups/_lib/load-group";
 import { SavedToast } from "@/components/saved-toast";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import { getPermissions } from "@/lib/auth/get-permissions";
 import { can, canWatchGroups, reportAccess } from "@/lib/auth/permissions";
 import { getCurrentSmallGroupAccess } from "@/lib/auth/small-group-access";
@@ -108,14 +108,14 @@ export default async function GroupDetailPage({
             access={access}
             currentMemberId={currentMemberId}
             group={group}
-            today={getChurchToday()}
+            today={getChurchToday(await getChurchTimeZone())}
           />
         ) : (
           <GroupMembersCard
             access={access}
             currentMemberId={currentMemberId}
             group={group}
-            today={getChurchToday()}
+            today={getChurchToday(await getChurchTimeZone())}
           />
         )}
         <div className="flex min-w-0 flex-[2_1_340px] flex-col gap-5">

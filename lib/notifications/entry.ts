@@ -12,6 +12,7 @@ import { getTranslations } from "next-intl/server";
 import {
   churchDateOf,
   formatChurchTime,
+  getChurchTimeZone,
   getChurchToday,
 } from "@/lib/church-time";
 import {
@@ -291,8 +292,11 @@ export async function toNotificationViews(
   locale: Locale,
   now: Date = new Date(),
 ): Promise<NotificationView[]> {
-  const t = await loadTranslator(locale);
-  const today = getChurchToday(now);
+  const [t, timeZone] = await Promise.all([
+    loadTranslator(locale),
+    getChurchTimeZone(),
+  ]);
+  const today = getChurchToday(timeZone, now);
   const yesterday = shiftDay(today, -1);
   const kindLabels: Record<NotificationKind, string> = {
     conversation: t("kindConversation"),
@@ -308,9 +312,9 @@ export async function toNotificationViews(
 
     if (!words) continue;
 
-    const dayKey = churchDateOf(entry.createdAt);
+    const dayKey = churchDateOf(timeZone, entry.createdAt);
     const unread = entry.readAt === null;
-    const time = formatChurchTime(entry.createdAt, locale);
+    const time = formatChurchTime(timeZone, entry.createdAt, locale);
     const age = daysBetween(dayKey, today);
 
     views.push({

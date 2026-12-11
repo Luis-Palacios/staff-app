@@ -11,7 +11,7 @@ import { getMe } from "@/api/members-api/client";
 import { listSmallGroups } from "@/api/small-groups-api/client";
 import { getPermissions } from "@/lib/auth/get-permissions";
 import { reportAccess } from "@/lib/auth/permissions";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -48,7 +48,7 @@ export default async function NewReportPage({
     .find((led) => led !== undefined);
   const group =
     groups.find(({ id }) => id === requested) ?? ledGroup ?? groups[0];
-  const today = getChurchToday();
+  const today = getChurchToday(await getChurchTimeZone());
   const reported = await listReportedDatesAction(group.id, today);
   // A date with a no meeting is as taken as one with a report when picking where to start.
   const takenDates = new Set([...reported.filed, ...reported.noMeeting]);

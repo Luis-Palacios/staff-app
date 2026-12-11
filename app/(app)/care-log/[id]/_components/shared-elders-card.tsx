@@ -12,7 +12,7 @@ import { PendingSharePoller } from "./pending-share-poller";
 
 import { InitialsAvatar, initialsOf } from "@/components/initials-avatar";
 import { card } from "@/components/primitives";
-import { churchDateOf } from "@/lib/church-time";
+import { churchDateOf, getChurchTimeZone } from "@/lib/church-time";
 import { formatCalendarShortDate } from "@/lib/format-date";
 
 /**
@@ -29,6 +29,7 @@ export async function SharedEldersCard({
   myMemberId: number | null;
   locale: Locale;
 }) {
+  const timeZone = await getChurchTimeZone();
   const [t, tEntry] = await Promise.all([
     getTranslations("CareLog.share"),
     getTranslations("CareLog.entry"),
@@ -40,7 +41,7 @@ export async function SharedEldersCard({
       : member.name;
 
   const sharedDate = formatCalendarShortDate(
-    churchDateOf(share.sharedAt),
+    churchDateOf(timeZone, share.sharedAt),
     locale,
   );
   const recipients = share.recipients;
@@ -119,7 +120,7 @@ export async function SharedEldersCard({
                       <span className="text-[12.5px] text-subtle">
                         {t("openedOn", {
                           date: formatCalendarShortDate(
-                            churchDateOf(recipient.seenAt!),
+                            churchDateOf(timeZone, recipient.seenAt!),
                             locale,
                           ),
                         })}

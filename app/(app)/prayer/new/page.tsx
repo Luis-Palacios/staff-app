@@ -10,7 +10,7 @@ import { StaffAppPageHeader } from "@/components/staff-app-page-header";
 import { getPermissions } from "@/lib/auth/get-permissions";
 import { can } from "@/lib/auth/permissions";
 import { getCareGroupOptions } from "@/lib/care-groups";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Prayer");
@@ -33,7 +33,10 @@ export default async function NewPrayerRequestPage() {
   return (
     <>
       <StaffAppPageHeader eyebrow={t("eyebrow")} title={t("add")} />
-      <RequestForm groups={groups ?? []} today={getChurchToday()} />
+      <RequestForm
+        groups={groups ?? []}
+        today={getChurchToday(await getChurchTimeZone())}
+      />
     </>
   );
 }

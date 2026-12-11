@@ -2,17 +2,18 @@ import type { UnreadCount } from "@/api/notifications-api/types";
 import type { ConversationsSignal } from "@/components/sidebar";
 
 import { getCareCounts } from "@/api/care-cases-api/client";
-import { getFeatures, getMe } from "@/api/members-api/client";
+import { getMe } from "@/api/members-api/client";
 import { getConversationCounts } from "@/api/conversations-api/client";
 import { getUnreadCount } from "@/api/notifications-api/client";
 import { requireStaffSession } from "@/api/auth-api/helpers/require-staff-session";
 import { AppShell } from "@/components/app-shell";
 import { PlanSavedToast } from "@/components/care/plan-saved-toast";
+import { ChurchBlocked } from "@/components/church-blocked";
 import { ChurchSwitchedToast } from "@/components/church-switched-toast";
 import { ToastHost } from "@/components/toast-host";
 import { can, canSeeConversationsInbox } from "@/lib/auth/permissions";
 import { UserProvider } from "@/lib/contexts/user-context";
-import { getEnv } from "@/lib/env/server";
+import { churchBlockCode } from "@/lib/church-block";
 import { getLocale } from "@/lib/locale";
 import { getChurchContext } from "@/lib/workspace";
 
@@ -55,19 +56,28 @@ export default async function AppLayout({
     notificationsRead,
   ]);
 
-  // A failed read hides the gated controls rather than the app.
-  const features = await getFeatures().catch(() => ({
+  // `/me`, read once per request: the church's settings (features, time zone) and the signed-in
+  // user's member (for *I'll own it* on *Start care*). The API says when the church can't be used
+  // (403 `no_active_church`, 409 `church_not_set_up`): then the shell shows that instead of the page.
+  // Any other failure hides the gated controls rather than the app.
+  const me = await getMe().catch((error: unknown) => {
+    const code = churchBlockCode(error);
+
+    if (code) return code;
+
+    return null;
+  });
+  const blocked = typeof me === "string" ? me : null;
+  const loaded = me !== null && typeof me !== "string" ? me : null;
+  const features = loaded?.features ?? {
     guestGroups: false,
     careLogSharing: false,
-  }));
-  // The signed-in user's member (for *I'll own it* on *Start care*); `/me` is read once per request.
-  const memberId = await getMe()
-    .then((me) => me.member?.id ?? null)
-    .catch(() => null);
+  };
+  const memberId = loaded?.member?.id ?? null;
 
   return (
     <UserProvider
-      churchTimeZone={getEnv().CHURCH_TIMEZONE}
+      churchTimeZone={loaded?.church.timezone ?? "UTC"}
       features={features}
       memberId={memberId}
       permissions={session.permissions}
@@ -80,7 +90,7 @@ export default async function AppLayout({
         locale={locale}
         notifications={notifications}
       >
-        {children}
+        {blocked ? <ChurchBlocked reason={blocked} /> : children}
       </AppShell>
       <ToastHost />
       <ChurchSwitchedToast />

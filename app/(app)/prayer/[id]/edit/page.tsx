@@ -10,7 +10,7 @@ import { getPrayerRequest } from "@/api/prayer-requests-api/client";
 import { StaffAppPageHeader } from "@/components/staff-app-page-header";
 import { getPermissions } from "@/lib/auth/get-permissions";
 import { can } from "@/lib/auth/permissions";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Prayer.form");
@@ -50,7 +50,7 @@ export default async function EditPrayerRequestPage({
         groups={[]}
         request={request}
         textLocked={request.source !== null}
-        today={getChurchToday()}
+        today={getChurchToday(await getChurchTimeZone())}
       />
     </>
   );

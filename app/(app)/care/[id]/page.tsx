@@ -35,7 +35,11 @@ import { StatusBadge } from "@/components/status-badge";
 import { getPermissions, requirePermission } from "@/lib/auth/get-permissions";
 import { can } from "@/lib/auth/permissions";
 import { careStatusBadge, CHECK_IN_TONE } from "@/lib/care-format";
-import { churchDateOf, getChurchToday } from "@/lib/church-time";
+import {
+  churchDateOf,
+  getChurchTimeZone,
+  getChurchToday,
+} from "@/lib/church-time";
 import {
   formatCalendarShortDate,
   formatCalendarShortWeekdayDate,
@@ -93,7 +97,8 @@ export default async function CareDetailPage({
   if (!care.canOpen) notFound();
 
   const typedLocale = locale as Locale;
-  const today = getChurchToday();
+  const timeZone = await getChurchTimeZone();
+  const today = getChurchToday(timeZone);
   const closed = care.status === "closed";
   const status = careStatusBadge(care.status);
   const VisIcon = VISIBILITY_ICON[care.visibility];
@@ -140,7 +145,7 @@ export default async function CareDetailPage({
   );
   const closedBy = closer?.type === "event" ? closer.by.name : null;
   const startedDate = formatCalendarShortDate(
-    churchDateOf(care.createdAt),
+    churchDateOf(timeZone, care.createdAt),
     typedLocale,
   );
   const fullDate = (date: string) =>
@@ -206,13 +211,19 @@ export default async function CareDetailPage({
               {closedBy
                 ? t("bannerClosed", {
                     date: fullDate(
-                      churchDateOf(care.closedAt ?? care.lastActivityAt),
+                      churchDateOf(
+                        timeZone,
+                        care.closedAt ?? care.lastActivityAt,
+                      ),
                     ),
                     name: closedBy,
                   })
                 : t("bannerClosedNoName", {
                     date: fullDate(
-                      churchDateOf(care.closedAt ?? care.lastActivityAt),
+                      churchDateOf(
+                        timeZone,
+                        care.closedAt ?? care.lastActivityAt,
+                      ),
                     ),
                   })}
             </p>

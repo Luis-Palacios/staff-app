@@ -6,7 +6,7 @@ import NextLink from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { card, textLink } from "@/components/primitives";
-import { churchDateOf } from "@/lib/church-time";
+import { churchDateOf, getChurchTimeZone } from "@/lib/church-time";
 import { formatCalendarShortDate } from "@/lib/format-date";
 import { getLocale } from "@/lib/locale";
 
@@ -15,6 +15,7 @@ import { getLocale } from "@/lib/locale";
  * and when. The care's title and a link show only when the API says the viewer can open it.
  */
 export async function PrayerList({ rows }: { rows: CarePrayerSummaryRow[] }) {
+  const timeZone = await getChurchTimeZone();
   const [t, locale] = await Promise.all([
     getTranslations("Care"),
     getLocale().then((value) => value as Locale),
@@ -24,7 +25,7 @@ export async function PrayerList({ rows }: { rows: CarePrayerSummaryRow[] }) {
     <section aria-label={t("prayer.label")} className="flex flex-col gap-3">
       {rows.map((row, index) => {
         const date = formatCalendarShortDate(
-          churchDateOf(row.sharedAt),
+          churchDateOf(timeZone, row.sharedAt),
           locale,
         );
 

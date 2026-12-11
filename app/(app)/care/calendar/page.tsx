@@ -14,7 +14,7 @@ import { StaffAppPageHeader } from "@/components/staff-app-page-header";
 import { getPermissions, requirePermission } from "@/lib/auth/get-permissions";
 import { can } from "@/lib/auth/permissions";
 import { monthBounds, parseCalendarQuery } from "@/lib/care-calendar";
-import { getChurchToday } from "@/lib/church-time";
+import { getChurchTimeZone, getChurchToday } from "@/lib/church-time";
 import { settle } from "@/lib/settle";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -43,7 +43,7 @@ export default async function CareCalendarPage({
     getTranslations("CareCalendar"),
     getTranslations("CareLog"),
   ]);
-  const today = getChurchToday();
+  const today = getChurchToday(await getChurchTimeZone());
   const query = parseCalendarQuery(search, today);
   const { from, to } = monthBounds(query.month);
   const isElder = can(permissions, { careLog: ["all"] });
