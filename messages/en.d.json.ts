@@ -19,7 +19,6 @@ declare const messages: {
     "groups": "Groups",
     "groupsList": "List",
     "groupsReports": "Reports",
-    "applications": "Applications",
     "access": "Access",
     "users": "Users",
     "invites": "Invites",
@@ -1104,14 +1103,13 @@ declare const messages: {
     "next": "Next"
   },
   "Loading": {
-    "label": "Loading",
-    "timeline": "Loading timeline"
+    "label": "Loading"
   },
   "AuthLayout": {
     "eyebrow": "Staff workspace",
     "headline": "Know your people.",
     "headlineEmphasis": "Care for them well.",
-    "body": "Membership applications, groups and the people behind them, all in one place for your church's staff.",
+    "body": "Groups, members and the people behind them, all in one place for your church's staff.",
     "privacy": "Privacy"
   },
   "AuthErrors": {
@@ -1277,10 +1275,6 @@ declare const messages: {
     "notDone": "Only done entries can be shared with the elders.",
     "linkMember": "Link your account to a member to share this entry."
   },
-  "ApplicationStatus": {
-    "pending": "Pending",
-    "fulfilled": "Fulfilled"
-  },
   "MembersPage": {
     "title": "Members",
     "description": "Everyone who is or has been a member of this church. Inactive members are kept apart: they're left out of small groups and messages, but their history stays."
@@ -1321,54 +1315,6 @@ declare const messages: {
   "MembersEmpty": {
     "title": "No members yet",
     "description": "Members will show up here once they're added to this church."
-  },
-  "ApplicationsPage": {
-    "title": "Membership applications",
-    "description": "Testimonies from people preparing to become members. Open one to read it and see their journey so far."
-  },
-  "ApplicationsBrowser": {
-    "filterByStatus": "Filter by status",
-    "filterAll": "All",
-    "filterPending": "Pending",
-    "filterFulfilled": "Fulfilled",
-    "filterLabel": "Filter applications",
-    "filterPlaceholder": "Name or application #",
-    "count": "{count, plural, one {# application} other {# applications}}",
-    "noMatches": "No applications match these filters.",
-    "tableLabel": "Membership applications",
-    "columnPerson": "Person",
-    "columnApplication": "Application",
-    "columnSubmitted": "Submitted",
-    "columnFulfilled": "Fulfilled",
-    "columnStatus": "Status",
-    "columnActions": "Actions",
-    "personNumber": "Person #{id}",
-    "notYet": "Not yet",
-    "openApplication": "Open application from {name}",
-    "meta": "Application #{id} · Submitted <date></date>"
-  },
-  "ApplicationDetailPage": {
-    "timelineEyebrow": "Journey",
-    "timelineTitle": "Timeline"
-  },
-  "ApplicationDetailHeader": {
-    "application": "Application",
-    "person": "Person",
-    "submitted": "Submitted",
-    "fulfilled": "Fulfilled",
-    "notFulfilledYet": "Not fulfilled yet",
-    "allApplications": "All applications"
-  },
-  "TestimonyCard": {
-    "eyebrow": "Testimony",
-    "title": "In their own words",
-    "lifeBefore": "Life before",
-    "conversion": "Conversion",
-    "lifeAfter": "Life after"
-  },
-  "PersonTimeline": {
-    "firstVisit": "First visit",
-    "noDate": "No date recorded"
   },
   "UsersPage": {
     "description": "Everyone with a staff account. People who just signed up wait here until you give them a role."

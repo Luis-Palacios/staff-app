@@ -16,7 +16,6 @@
     "groups": "Grupos",
     "groupsList": "Lista",
     "groupsReports": "Reportes",
-    "applications": "Solicitudes",
     "access": "Acceso",
     "users": "Usuarios",
     "invites": "Invitaciones",
@@ -1101,14 +1100,13 @@
     "next": "Siguiente"
   },
   "Loading": {
-    "label": "Cargando",
-    "timeline": "Cargando historial"
+    "label": "Cargando"
   },
   "AuthLayout": {
     "eyebrow": "Espacio del personal",
     "headline": "Conoce a tu gente.",
     "headlineEmphasis": "Cuídala bien.",
-    "body": "Solicitudes de membresía, grupos y las personas detrás de ellos, todo en un solo lugar para el personal de tu iglesia.",
+    "body": "Grupos, miembros y las personas detrás de ellos, todo en un solo lugar para el personal de tu iglesia.",
     "privacy": "Privacidad"
   },
   "AuthErrors": {
@@ -1274,10 +1272,6 @@
     "notDone": "Solo se pueden compartir con los ancianos los registros ya realizados.",
     "linkMember": "Vincula tu cuenta a un miembro para compartir este registro."
   },
-  "ApplicationStatus": {
-    "pending": "Pendiente",
-    "fulfilled": "Aprobada"
-  },
   "MembersPage": {
     "title": "Miembros",
     "description": "Todos los que son o han sido miembros de esta iglesia. Los miembros inactivos se mantienen aparte: quedan fuera de los grupos pequeños y de los mensajes, pero su historial se conserva."
@@ -1318,54 +1312,6 @@
   "MembersEmpty": {
     "title": "Aún no hay miembros",
     "description": "Los miembros aparecerán aquí cuando se agreguen a esta iglesia."
-  },
-  "ApplicationsPage": {
-    "title": "Solicitudes de membresía",
-    "description": "Testimonios de personas que se preparan para ser miembros. Abre uno para leerlo y ver su camino hasta ahora."
-  },
-  "ApplicationsBrowser": {
-    "filterByStatus": "Filtrar por estado",
-    "filterAll": "Todas",
-    "filterPending": "Pendientes",
-    "filterFulfilled": "Aprobadas",
-    "filterLabel": "Filtrar solicitudes",
-    "filterPlaceholder": "Nombre o n.º de solicitud",
-    "count": "{count, plural, one {# solicitud} other {# solicitudes}}",
-    "noMatches": "Ninguna solicitud coincide con estos filtros.",
-    "tableLabel": "Solicitudes de membresía",
-    "columnPerson": "Persona",
-    "columnApplication": "Solicitud",
-    "columnSubmitted": "Enviada",
-    "columnFulfilled": "Aprobada",
-    "columnStatus": "Estado",
-    "columnActions": "Acciones",
-    "personNumber": "Persona n.º {id}",
-    "notYet": "Aún no",
-    "openApplication": "Abrir la solicitud de {name}",
-    "meta": "Solicitud n.º {id} · Enviada el <date></date>"
-  },
-  "ApplicationDetailPage": {
-    "timelineEyebrow": "Recorrido",
-    "timelineTitle": "Línea de tiempo"
-  },
-  "ApplicationDetailHeader": {
-    "application": "Solicitud",
-    "person": "Persona",
-    "submitted": "Enviada",
-    "fulfilled": "Aprobada",
-    "notFulfilledYet": "Aún no aprobada",
-    "allApplications": "Todas las solicitudes"
-  },
-  "TestimonyCard": {
-    "eyebrow": "Testimonio",
-    "title": "En sus propias palabras",
-    "lifeBefore": "Vida antes",
-    "conversion": "Conversión",
-    "lifeAfter": "Vida después"
-  },
-  "PersonTimeline": {
-    "firstVisit": "Primera visita",
-    "noDate": "Sin fecha registrada"
   },
   "UsersPage": {
     "description": "Todas las personas con una cuenta del personal. Quienes acaban de registrarse esperan aquí hasta que les des un rol."

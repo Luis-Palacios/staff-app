@@ -65,7 +65,7 @@ function matchesQuery(
   );
 }
 
-// replaceState, as on the applications page: no refetch of the list per click.
+// replaceState, as on the groups list: no refetch of the list per click.
 function replaceParam(name: string, value: string | null) {
   const params = new URLSearchParams(window.location.search);
 

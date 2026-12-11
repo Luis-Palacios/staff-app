@@ -19,7 +19,6 @@ export interface PermissionStatements {
     | "update"
     | "deactivate"
     | "reactivate";
-  membershipApplications: "view" | "approve" | "reject";
   smallGroups:
     | "all"
     | "view"

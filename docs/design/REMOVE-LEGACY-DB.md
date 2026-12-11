@@ -28,7 +28,7 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 | Stage | Status | Commit |
 | --- | --- | --- |
 | 1. Move `DetailCardHeading` to `components/` | ✅ | `cf92907` |
-| 2. Dashboard card and tiles, nav item, church-switch path | ⬜ | |
+| 2. Dashboard card and tiles, nav item, church-switch path | ✅ | `a264cad` |
 | 3. Remove pages, API client, person timeline, breadcrumb, permission, messages | ⬜ | |
 | 4. Docs | ⬜ | |
 
@@ -45,6 +45,14 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
   `RecentApplicationsCard` namespace.
 - Dashboard layout: with the recent-applications card gone, the needs-attention card sits alone
   below the tiles, capped at `max-w-xl` so it doesn't stretch across the page. Needs a browser look.
+- Stage 3 also reworded the sign-in panel copy (`AuthLayout.body`: "Membership applications,
+  groups and ..." → "Groups, members and ..."; es "Grupos, miembros y ...") and dropped
+  `Loading.timeline` (only the removed person-timeline skeleton used it).
+- `tsc` reports errors only in the stale generated `.next/types/validator.ts` (it still lists the
+  deleted `/applications` pages). They vanish after the next `pnpm dev`/`pnpm build` regenerates
+  `.next`; no source file is affected.
+- No API types were regenerated: staff-app's types are hand-written (no OpenAPI step in
+  `package.json`); the applications ones were deleted with `api/applications-membership-api/`.
 - `lib/path-after-church-switch.ts` keeps its function with an empty section list (the other
   detail pages were never in it), so the hook stays for future sections.
 - `pnpm build` can't run in the agent sandbox (SWC native binding: `ERR_SWC_NATIVE_CACHE`, a

@@ -20,11 +20,6 @@ export const groupsReportsBreadcrumb: StaffAppBreadcrumbItem = {
   href: "/groups/reports",
 };
 
-export const applicationsBreadcrumb: StaffAppBreadcrumbItem = {
-  labelKey: "applications",
-  href: "/applications",
-};
-
 export const usersBreadcrumb: StaffAppBreadcrumbItem = {
   labelKey: "users",
   href: "/users",

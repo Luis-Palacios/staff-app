@@ -14,8 +14,6 @@ export const CLIENT_NAMESPACES = [
   "AccountMenu",
   "AccountStatus",
   "AddGuestDialog",
-  "ApplicationStatus",
-  "ApplicationsBrowser",
   "AssignPendingRole",
   "AuthErrors",
   "CancelInviteButton",

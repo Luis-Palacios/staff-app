@@ -1,4 +1,4 @@
-// Sets or drops one query param with replaceState, as on the applications page: the filters run
+// Sets or drops one query param with replaceState, as on the groups and members lists: the filters run
 // over a list already fetched, so a click must not refetch it. `useSearchParams` follows along.
 export function replaceParam(name: string, value: string | null) {
   const params = new URLSearchParams(window.location.search);

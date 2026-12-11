@@ -20,7 +20,7 @@ const segmentButton = clsx(
   "data-[selected=true]:[&_[data-count]]:bg-accent data-[selected=true]:[&_[data-count]]:text-accent-foreground",
 );
 
-// Status tabs with a count pill each (Applications, Groups). Labels are passed
+// Status tabs with a count pill each (Groups, Members, Guests, Users). Labels are passed
 // in already translated, so the caller owns its message namespace.
 export function StatusTabs<TKey extends string>({
   ariaLabel,

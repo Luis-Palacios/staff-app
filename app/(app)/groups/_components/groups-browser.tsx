@@ -52,7 +52,8 @@ export default function GroupsBrowser({
   const status = parseStatus(searchParams.get("status"));
   const [query, setQuery] = useState("");
 
-  // replaceState rather than router.replace: see ApplicationsBrowser.
+  // replaceState rather than router.replace: the list is already fetched, so a click
+  // must not refetch it.
   const setStatus = (next: GroupStatusFilter) => {
     const params = new URLSearchParams(window.location.search);
 
