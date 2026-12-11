@@ -49,7 +49,9 @@ export async function getSession(
     ? incoming.acceptLanguage
     : (await headers()).get("accept-language");
   const session = await apiFetch<
-    (Omit<AuthSession, "permissions"> & Partial<AuthSession>) | null
+    | (Omit<AuthSession, "permissions" | "church" | "churches" | "roles"> &
+        Partial<AuthSession>)
+    | null
   >(getEnv().AUTH_SERVER_URL, "/api/auth/get-session", {
     headers: {
       cookie,
@@ -61,7 +63,17 @@ export async function getSession(
     cache: "no-store",
   });
 
-  return session && { ...session, permissions: session.permissions ?? {} };
+  // Every church field fails closed: a response without them is "no church" (multi-tenancy rule 11).
+  return (
+    session && {
+      ...session,
+      platformRole: session.platformRole ?? "user",
+      church: session.church ?? null,
+      churches: session.churches ?? [],
+      roles: session.roles ?? [],
+      permissions: session.permissions ?? {},
+    }
+  );
 }
 
 // Mints a short-lived JWT (`role` and `perms` claims, see auth-server's jwt.definePayload) from the

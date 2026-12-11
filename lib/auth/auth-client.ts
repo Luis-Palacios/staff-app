@@ -1,4 +1,4 @@
-import { adminClient } from "better-auth/client/plugins";
+import { adminClient, organizationClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 import { createAccessControl } from "better-auth/plugins/access";
 import { inviteClient } from "better-invite";
@@ -24,5 +24,7 @@ export const authClient = createAuthClient({
   // Mirrors the `admin` plugin configured server-side (auth-server/src/lib/auth.ts) — this is
   // what types `session.user.role` correctly and gives access to the admin-only client methods
   // used later (Phase 6: listUsers/setRole).
-  plugins: [adminClient({ roles }), inviteClient()],
+  // `organizationClient()` mirrors the server's organization plugin (organization = church).
+  // `inviteClient()` goes with the old Users invites page (removed in stage 5 of MULTI-TENANCY.md).
+  plugins: [adminClient({ roles }), organizationClient(), inviteClient()],
 });

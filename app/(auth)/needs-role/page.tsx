@@ -7,7 +7,6 @@ import { authStack } from "../_components/auth-styles";
 import { NeedsRoleActions } from "./_components/needs-role-actions";
 
 import { getServerSession } from "@/api/auth-api/helpers/get-server-session";
-import { AuthRole } from "@/lib/auth/roles";
 
 export default async function NeedsRolePage() {
   const [session, t] = await Promise.all([
@@ -19,11 +18,11 @@ export default async function NeedsRolePage() {
     redirect("/sign-in");
   }
 
-  // auth-server reads the user row on every get-session (no cookie cache), so
-  // a role given since sign-in shows up here on the next request. Send the
-  // user on; the (app) layout re-checks everything else. No role counts as
-  // `pending`, like in requireStaffSession, or the two would redirect in a loop.
-  if (session.user.role && session.user.role !== AuthRole.Pending) {
+  // auth-server reads memberships on every get-session (no cookie cache), so a
+  // church joined since sign-in shows up here on the next request. Send the
+  // user on; the (app) layout re-checks everything else. "Has a church" is the
+  // same test as in requireStaffSession, or the two would redirect in a loop.
+  if (session.church) {
     redirect("/");
   }
 

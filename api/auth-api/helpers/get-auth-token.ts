@@ -28,8 +28,21 @@ export interface RequestToken {
 
 const kept = new Map<string, KeptToken>();
 
-function keyFor({ session, user, permissions }: AuthSession): string {
-  return JSON.stringify([session.id, user.id, user.role, permissions]);
+function keyFor({
+  session,
+  user,
+  church,
+  roles,
+  permissions,
+}: AuthSession): string {
+  // The church is in the key: a switch changes the token's `church` claim, so it mints a new one.
+  return JSON.stringify([
+    session.id,
+    user.id,
+    church?.id ?? null,
+    roles,
+    permissions,
+  ]);
 }
 
 // The `exp` claim in ms, or null when it can't be read (then the token isn't kept).

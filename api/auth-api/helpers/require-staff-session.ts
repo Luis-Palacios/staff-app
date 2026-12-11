@@ -4,10 +4,9 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { getServerSession } from "@/api/auth-api/helpers/get-server-session";
-import { AuthRole } from "@/lib/auth/roles";
 import { RETURN_PATH_HEADER, signInHref } from "@/lib/return-path";
 
-// Returns the session of a user who may use the app: signed in, email verified and given a role.
+// Returns the session of a user who may use the app: signed in, email verified and in a church.
 // Anyone else is redirected to the page that explains what is missing.
 //
 // The (app) layout calls this, but a layout's redirect doesn't stop its page: the App Router
@@ -25,8 +24,8 @@ export async function requireStaffSession(): Promise<AuthSession> {
     redirect("/needs-verification");
   }
 
-  // A user with no role yet is `pending` (rule 10): fail closed.
-  if (!session.user.role || session.user.role === AuthRole.Pending) {
+  // No church, no app (multi-tenancy rule 11): the no-church page, and nothing else.
+  if (!session.church) {
     redirect("/needs-role");
   }
 
