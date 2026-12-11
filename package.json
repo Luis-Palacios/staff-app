@@ -37,7 +37,6 @@
 		"@tiptap/react": "^3.32.0",
 		"@tiptap/suggestion": "^3.32.0",
 		"better-auth": "^1.7.4",
-		"better-invite": "^0.5.7",
 		"clsx": "2.1.1",
 		"next": "16.2.6",
 		"next-intl": "^4.14.9",

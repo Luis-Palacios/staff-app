@@ -51,7 +51,6 @@
     "user": "Usuario",
     "smallGroupLeader": "Líder de grupo pequeño",
     "deacon": "Diácono",
-    "pending": "Pendiente",
     "elder": "Anciano"
   },
   "GroupsPage": {
@@ -1050,8 +1049,6 @@
     "morning": "Buenos días",
     "afternoon": "Buenas tardes",
     "evening": "Buenas noches",
-    "waitingForRole": "Esperando un rol",
-    "waitingForRoleSub": "Registros nuevos",
     "openInvites": "Invitaciones abiertas",
     "openInvitesSub": "Enviadas, sin aceptar"
   },
@@ -1063,13 +1060,6 @@
   },
   "StatTile": {
     "loadError": "No se pudo cargar"
-  },
-  "NeedsAttentionCard": {
-    "title": "Necesita tu atención",
-    "waitingForRole": "Esperando un rol",
-    "usersError": "No se pudieron cargar los usuarios.",
-    "invitesError": "No se pudieron cargar las invitaciones.",
-    "openInvites": "<strong>{count, plural, one {# invitación} other {# invitaciones}}</strong> {count, plural, one {todavía no ha sido aceptada} other {todavía no han sido aceptadas}}"
   },
   "ThemeSwitch": {
     "label": "Tema",
@@ -1492,101 +1482,8 @@
     "careConversationReply": "{actor} respondió en un registro de cuidado",
     "reminderSecondary": "Semana del {weekStart}"
   },
-  "InviteStaffLink": {
-    "label": "Invitar al personal"
-  },
-  "UserCard": {
-    "joined": "Se unió el <date></date>",
-    "banReason": "Motivo del bloqueo: {reason}",
-    "member": "Miembro:",
-    "open": "Ver cuenta"
-  },
   "UserStatus": {
-    "active": "Activo",
-    "banned": "Bloqueado",
-    "unverified": "Sin verificar"
-  },
-  "UsersTable": {
-    "tableLabel": "Usuarios",
-    "columnPerson": "Persona",
-    "columnRole": "Rol",
-    "columnStatus": "Estado",
-    "columnJoined": "Se unió",
-    "empty": "Aún no hay usuarios.",
-    "columnMember": "Miembro",
-    "notLinked": "Sin vincular",
-    "filterByMember": "Filtrar por miembro",
-    "filterLinked": "Vinculados a un miembro",
-    "filterNotLinked": "Sin miembro vinculado",
-    "count": "{count, plural, one {# usuario} other {# usuarios}}",
-    "noMatches": "Ningún usuario coincide con estos filtros.",
-    "columnActions": "Acciones",
-    "openUser": "Abrir {name}",
-    "filterAllUsers": "Todos los usuarios",
-    "filterByStatus": "Filtrar por estado",
-    "statusAll": "Todos",
-    "statusActive": "Activos",
-    "statusBanned": "Bloqueados",
-    "statusUnverified": "Sin verificar",
-    "searchLabel": "Buscar usuarios",
-    "searchPlaceholder": "Nombre o correo",
-    "filterByRole": "Filtrar por rol",
-    "allRoles": "Todos los roles"
-  },
-  "AssignPendingRole": {
-    "roleFor": "Rol de {name}",
-    "placeholder": "Elegir",
-    "assign": "Asignar",
-    "confirmTitle": "¿Asignar el rol de administrador?",
-    "confirmLabel": "Hacer administrador",
-    "confirmBody": "{name} podrá gestionar todos los usuarios, roles e invitaciones."
-  },
-  "InvitesPage": {
-    "description": "Invita a personas al espacio de trabajo del personal y mira quién ha aceptado. Puedes cancelar una invitación que enviaste hasta que se use."
-  },
-  "InviteStatus": {
-    "pending": "Pendiente",
-    "used": "Aceptada",
-    "rejected": "Rechazada",
-    "canceled": "Cancelada",
-    "expired": "Vencida"
-  },
-  "InviteCard": {
-    "sent": "Enviada el <date></date> por {inviter}"
-  },
-  "InvitesTable": {
-    "tableLabel": "Invitaciones",
-    "columnInvitee": "Invitado",
-    "columnRole": "Rol",
-    "columnStatus": "Estado",
-    "columnSent": "Enviada",
-    "columnActions": "Acciones",
-    "invitedBy": "Invitación de {name}",
-    "empty": "Aún no se han enviado invitaciones.",
-    "filterByStatus": "Filtrar por estado",
-    "statusAll": "Todas",
-    "searchLabel": "Buscar invitaciones",
-    "searchPlaceholder": "Correo o remitente",
-    "filterByRole": "Filtrar por rol",
-    "allRoles": "Todos los roles",
-    "count": "{count, plural, one {# invitación} other {# invitaciones}}",
-    "noMatches": "Ninguna invitación coincide con estos filtros.",
-    "noPending": "No hay invitaciones pendientes."
-  },
-  "CancelInviteButton": {
-    "label": "Cancelar la invitación de {email}",
-    "cancel": "Cancelar"
-  },
-  "NewInviteForm": {
-    "title": "Enviar una invitación",
-    "subtitle": "Recibirán un correo con un enlace para crear su cuenta.",
-    "email": "Correo electrónico",
-    "role": "Rol",
-    "rolePlaceholder": "Elige un rol",
-    "send": "Enviar invitación",
-    "confirmTitle": "¿Enviar una invitación de administrador?",
-    "confirmLabel": "Enviar invitación de administrador",
-    "confirmBody": "{email} podrá gestionar todos los usuarios, roles e invitaciones una vez que acepte."
+    "banned": "Bloqueado"
   },
   "MemberDetailHeader": {
     "member": "Miembro",

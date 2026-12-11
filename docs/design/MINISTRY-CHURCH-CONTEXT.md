@@ -1,5 +1,9 @@
 # Ministry › church context in the shell
 
+> **Superseded in part by `MULTI-TENANCY.md`**: the church now comes from the session, the `ekk_church`
+> cookie and `siteConfig.ministry` / `churches` are gone, and switching calls `organization.set-active`.
+> The visual design below still applies.
+
 Implementation spec for showing **which ministry and which church** the staff app is working
 in. Today that's one hard-coded "Workspace / Iglesia Petra" chip under the sidebar logo. The
 real structure is:

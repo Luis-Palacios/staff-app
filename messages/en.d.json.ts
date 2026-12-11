@@ -54,7 +54,6 @@ declare const messages: {
     "user": "User",
     "smallGroupLeader": "Small Group Leader",
     "deacon": "Deacon",
-    "pending": "Pending",
     "elder": "Elder"
   },
   "GroupsPage": {
@@ -1053,8 +1052,6 @@ declare const messages: {
     "morning": "Good morning",
     "afternoon": "Good afternoon",
     "evening": "Good evening",
-    "waitingForRole": "Waiting for a role",
-    "waitingForRoleSub": "New sign-ups",
     "openInvites": "Open invites",
     "openInvitesSub": "Sent, not accepted"
   },
@@ -1066,13 +1063,6 @@ declare const messages: {
   },
   "StatTile": {
     "loadError": "Couldn't load"
-  },
-  "NeedsAttentionCard": {
-    "title": "Needs your attention",
-    "waitingForRole": "Waiting for a role",
-    "usersError": "Couldn't load users.",
-    "invitesError": "Couldn't load invites.",
-    "openInvites": "<strong>{count, plural, one {# invite} other {# invites}}</strong> {count, plural, one {hasn't} other {haven't}} been accepted yet"
   },
   "ThemeSwitch": {
     "label": "Theme",
@@ -1495,101 +1485,8 @@ declare const messages: {
     "careConversationReply": "{actor} replied on a care log entry",
     "reminderSecondary": "Week of {weekStart}"
   },
-  "InviteStaffLink": {
-    "label": "Invite staff"
-  },
-  "UserCard": {
-    "joined": "Joined <date></date>",
-    "banReason": "Ban reason: {reason}",
-    "member": "Member:",
-    "open": "View account"
-  },
   "UserStatus": {
-    "active": "Active",
-    "banned": "Banned",
-    "unverified": "Unverified"
-  },
-  "UsersTable": {
-    "tableLabel": "Users",
-    "columnPerson": "Person",
-    "columnRole": "Role",
-    "columnStatus": "Status",
-    "columnJoined": "Joined",
-    "empty": "No users yet.",
-    "columnMember": "Member",
-    "notLinked": "Not linked",
-    "filterByMember": "Filter by member",
-    "filterLinked": "Linked to a member",
-    "filterNotLinked": "Not linked to a member",
-    "count": "{count, plural, one {# user} other {# users}}",
-    "noMatches": "No users match these filters.",
-    "columnActions": "Actions",
-    "openUser": "Open {name}",
-    "filterAllUsers": "All users",
-    "filterByStatus": "Filter by status",
-    "statusAll": "All",
-    "statusActive": "Active",
-    "statusBanned": "Banned",
-    "statusUnverified": "Unverified",
-    "searchLabel": "Search users",
-    "searchPlaceholder": "Name or email",
-    "filterByRole": "Filter by role",
-    "allRoles": "All roles"
-  },
-  "AssignPendingRole": {
-    "roleFor": "Role for {name}",
-    "placeholder": "Choose",
-    "assign": "Assign",
-    "confirmTitle": "Assign the Admin role?",
-    "confirmLabel": "Make admin",
-    "confirmBody": "{name} will be able to manage every user, role and invite."
-  },
-  "InvitesPage": {
-    "description": "Invite people to the staff workspace and see who has accepted. You can cancel an invite you sent until it's used."
-  },
-  "InviteStatus": {
-    "pending": "Pending",
-    "used": "Accepted",
-    "rejected": "Rejected",
-    "canceled": "Canceled",
-    "expired": "Expired"
-  },
-  "InviteCard": {
-    "sent": "Sent <date></date> by {inviter}"
-  },
-  "InvitesTable": {
-    "tableLabel": "Invites",
-    "columnInvitee": "Invitee",
-    "columnRole": "Role",
-    "columnStatus": "Status",
-    "columnSent": "Sent",
-    "columnActions": "Actions",
-    "invitedBy": "Invited by {name}",
-    "empty": "No invites sent yet.",
-    "filterByStatus": "Filter by status",
-    "statusAll": "All",
-    "searchLabel": "Search invites",
-    "searchPlaceholder": "Email or sender",
-    "filterByRole": "Filter by role",
-    "allRoles": "All roles",
-    "count": "{count, plural, one {# invite} other {# invites}}",
-    "noMatches": "No invites match these filters.",
-    "noPending": "No pending invites."
-  },
-  "CancelInviteButton": {
-    "label": "Cancel invite for {email}",
-    "cancel": "Cancel"
-  },
-  "NewInviteForm": {
-    "title": "Send an invite",
-    "subtitle": "They'll get an email with a link to create their account.",
-    "email": "Email",
-    "role": "Role",
-    "rolePlaceholder": "Choose a role",
-    "send": "Send invite",
-    "confirmTitle": "Send an admin invite?",
-    "confirmLabel": "Send admin invite",
-    "confirmBody": "{email} will be able to manage every user, role and invite once they accept."
+    "banned": "Banned"
   },
   "MemberDetailHeader": {
     "member": "Member",

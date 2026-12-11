@@ -39,14 +39,11 @@ export interface PermissionStatements {
   care: "all" | "view" | "create" | "update";
   /** Prayer requests (rule 28): `all` sees and changes every request, `update` is checked by rule 20 on top. */
   prayerRequest: "all" | "view" | "create" | "update";
-  /** Replaced by `invitation` (multi-tenancy rule 16); removed with its last users. */
-  invites: "create" | "cancel";
   /** better-auth organization invitations: invite someone to the church, cancel an open one. */
   invitation: "create" | "cancel";
   /** The church's people: change roles (`update`), remove from the church (`delete`). */
   member: "update" | "delete";
   ownProfile: "update";
-  user: "create" | "list" | "get" | "ban" | "set-role";
   adminAccounts: "manage";
 }
 

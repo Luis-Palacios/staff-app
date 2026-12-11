@@ -100,9 +100,18 @@ There is **no test runner** configured. If asked to add tests, confirm the frame
   `EkklesiaioLogo` (`tone: "on-dark" | "on-light" | "auto"`) and
   `ChurchContextCard` / `MinistryMark` (ministry › church card on the rail; the
   hook for per-ministry/church branding).
-- **Ministry/church context** — `getChurchContext()` (`lib/workspace.ts`,
-  server-only, `cache()`d) is the only way to read the ministry and church;
-  never read `siteConfig.ministry` / `siteConfig.churches` directly.
+- **Ministry/church context** — multi-tenancy (`docs/design/MULTI-TENANCY.md`): the church is the
+  session's (`AuthSession.church`, `churches`, `roles`, `platformRole`); there is no `ekk_church`
+  cookie and no `siteConfig.ministry` / `churches`. `getChurchContext()` (`lib/workspace.ts`,
+  server-only, `cache()`d) is the only way to read the ministry and church on the server; a
+  session with no church goes to the no-church page (`/needs-role`, route group `(no-church)`).
+  Switching is `organization.set-active` (rail menu, `?church=` link handled in `proxy.ts`). The
+  church's time zone comes from `GET /me` (`getChurchTimeZone()` in `lib/church-time.ts`); there is
+  no `CHURCH_TIMEZONE` env.
+- **Users** (`/users`) is the church's people from better-auth's organization endpoints
+  (`lib/church-people.ts`): members and roles (`member: update`), open invitations
+  (`invitation: create`), change roles, remove from church; ban and unban only for
+  `platformRole === "platformAdmin"`. Invitations are accepted at `/accept-invite?invitation=`.
 - **Locale and translations (next-intl; see "Adding UI text" below)**. `i18n/request.ts`
   feeds `getLocale()` and `messages/<locale>.json` to next-intl, and only
   `CLIENT_NAMESPACES` (`i18n/client-namespaces.ts`) reach the browser. — `getLocale()`

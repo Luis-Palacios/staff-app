@@ -70,6 +70,10 @@ checking the nav and the pages by URL; the *Keep working* list from the spec is 
 - Stage 2: the Dashboard leaf needs "no `smallGroups: all`", which an all-of check can't say, so
   `NavItem` has `unless` next to `requires`. Links inside a group have their own `requires`, and a
   group with no visible link is dropped.
+- **Superseded by multi-tenancy (`MULTI-TENANCY.md`)**: `user:*` and `invites:*` are gone;
+  `/users` and `/users/[id]` need `member: update`, invitations `invitation: create` / `cancel`,
+  admin accounts `adminAccounts: manage`, and ban is a platform-admin action (session
+  `platformRole`), not a permission. The bullet below is the history.
 - Stage 3: `/users/[id]` needs `user: get` and `members: view, all, link` (it lists members for the
   link card); the account server actions list their own needs (`members: link`, plus `user: list`,
   `invites: create` / `cancel`, `members: view, all` where they read lists). A role with

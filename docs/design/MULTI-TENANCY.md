@@ -44,12 +44,46 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 | 4. The no-church page | ✅ | `afb4fc0` |
 | 5. Users page: members, invitations, roles, remove, platform ban | ✅ | see stage 6 (one commit) |
 | 6. Invite from a member, accept invite | ✅ | committed together with stage 5: removing `better-invite` from the auth client and the old invite helpers broke the member pages and `/accept-invite` at compile time, and the build must pass per commit |
-| 7. Push, service worker and notification links | ⬜ | |
-| 8. Cleanup and docs | ⬜ | |
+| 7. Push, service worker and notification links | ✅ | `fa12ca4` |
+| 8. Cleanup and docs | ✅ | the commit after `fa12ca4` (`git log` on the branch) |
+
+Stages 5 and 6 are `0a76848`.
 
 ### Decisions and deviations
 
-(Filled in stage by stage.)
+- **`?church=` is handled in `proxy.ts`**, not in a page: it switches church server-to-server
+  (`organization/set-active`), redirects to the same URL without the parameter and leaves a short
+  flash cookie (`ekk_church_switched`) that `ChurchSwitchedToast` shows once. An id not in the
+  session's `churches` leaves the URL alone (no switch).
+- **Church switch** from the rail menu is a server action (`switch-church.ts`) that calls set-active
+  and revalidates the layout; the menu groups churches by ministry when there is more than one.
+- **Time zone** comes from `GET /me` (`church.timezone`): `getChurchTimeZone()` in
+  `lib/church-time.ts`; every helper takes it as its first argument. `CHURCH_TIMEZONE` is gone from
+  the env (staff-app infra can drop it).
+- **No-church page** lives in its own route group, `app/(no-church)/needs-role`, at the same URL.
+- **`ChurchBlocked`** (403 `no_active_church`, 409 `church_not_set_up` from `/me`) has copy that the
+  spec did not give (`ChurchBlocked.*`); please review it.
+- **Roles field** is a HeroUI multi-select (`Select` with `selectionMode="multiple"`) showing the
+  chosen roles as chips, not a searchable combobox (four fixed options).
+- **Stages 5 and 6 share a commit** because removing `better-invite` from the auth client broke the
+  member Account card, invite dialog and `/accept-invite` at compile time.
+- **Member pages** read the church's people (`member: update`) and invitations (`invitation: create`)
+  from auth-server instead of the admin user list. A caller without them sees *No account* where it
+  would be *Invited*, and no suggested user.
+- **Ban is platform-admin only** everywhere. Deactivating a member now bans their user only when the
+  actor is a platform admin; otherwise sign-in stays on and no failure is shown. The ban state
+  (`Banned` chip, sign-in-off text) is only known to a platform admin. Open question for the spec
+  owner: should an elder deactivating a member also stop their sign-in some other way?
+- **Accept invite** cannot show the church or the roles before the visitor is a member (no
+  `getInvitation`; recorded under *Not in this spec*). After creating an account the visitor must
+  verify the email and then open the invitation link again; sign-in and sign-up carry
+  `next=/accept-invite?...` (`/accept-invite` is a valid return path now).
+- **Staff dashboard** lost *Waiting for a role* and the *Needs your attention* card (nobody waits for
+  a role any more); it keeps *Open invites*, linking to Users.
+- **`/users/[id]`** shows the person in this church (roles, joined, ban state for a platform admin)
+  and the member link card; roles and removal are on the list.
+- **Role names** in the Roles field are fixed (`ASSIGNABLE_ROLES`); the better-auth client is not
+  given our access control, so roles are cast (`toOrgRoles`) and the server validates them.
 
 ## The contracts this app reads
 
