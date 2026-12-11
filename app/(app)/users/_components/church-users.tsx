@@ -4,6 +4,7 @@ import type { ChurchPerson, OpenInvitation } from "../_lib/church-users";
 import type { Locale } from "@/lib/locale-shared";
 
 import { useMemo, useState } from "react";
+import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, Table } from "@heroui/react";
 import { useLocale, useTranslations } from "next-intl";
@@ -45,9 +46,12 @@ function PersonName({ person }: { person: ChurchPerson }) {
   return (
     <span className="flex min-w-0 flex-col">
       <span className="flex flex-wrap items-center gap-2">
-        <span className="text-[14.5px] font-semibold text-heading">
+        <NextLink
+          className="text-[14.5px] font-semibold text-heading hover:underline"
+          href={`/users/${encodeURIComponent(person.userId)}`}
+        >
           {person.name}
-        </span>
+        </NextLink>
         {person.userId === me.id && (
           <StatusBadge tone="accent">{t("you")}</StatusBadge>
         )}

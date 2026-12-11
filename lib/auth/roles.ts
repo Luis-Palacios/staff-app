@@ -16,13 +16,14 @@ export type AuthRole = (typeof AuthRole)[keyof typeof AuthRole];
 
 export const AUTH_ROLES = Object.values(AuthRole) as AuthRole[];
 
-/** The roles the Roles field offers, in the order the boards show them. `user` exists in
- *  auth-server but is not given from the Users page. */
+/** Every church role, as the Roles field offers them (Admin is locked unless the caller can manage
+ *  admin accounts). `user` is the plain role: someone can hold it alone or beside the others. */
 export const ASSIGNABLE_ROLES: readonly AuthRole[] = [
   AuthRole.Admin,
   AuthRole.Elder,
   AuthRole.SmallGroupLeader,
   AuthRole.Deacon,
+  AuthRole.User,
 ];
 
 /** The type better-auth's organization client expects for `role`. The client is not given our

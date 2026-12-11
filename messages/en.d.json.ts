@@ -2083,7 +2083,7 @@ declare const messages: {
     "someone": "Someone",
     "privateHint": "Only admins and elders see reasons and notes.",
     "dangerTitle": "Mark as inactive",
-    "dangerBody": "For someone who has left the church. They leave their small groups today and their sign-in is turned off. Nothing is deleted, and you can reactivate them later.",
+    "dangerBody": "For someone who has left the church. They leave their small groups today and they lose access to the church. Nothing is deleted, and you can reactivate them later.",
     "dangerButton": "Mark as inactive…"
   },
   "DeactivateMemberDialog": {

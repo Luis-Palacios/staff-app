@@ -85,6 +85,17 @@ Stages 5 and 6 are `0a76848`. Review fixes follow in `fix(multi-tenancy): review
     *Bloqueado* everywhere.
 11. Progress log uses `[x]`.
 
+Browser check fixes (`fix(multi-tenancy): browser check fixes`):
+
+- The Roles field offers every church role, including `user` (*User* / *Usuario*), in the Users
+  page menu, the Users invite and both member invite dialogs (`ASSIGNABLE_ROLES`); current roles
+  were already pre-selected and now show `user`. `toOrgRoles` is a plain cast, so `user` passes
+  through to auth-server.
+- `MemberDangerZone`-style English text for *Mark as inactive* now says they "lose access to the
+  church" (matches es). No other deactivation copy claimed sign-in was turned off.
+- The Users list name links to `/users/<id>` (table and cards): the design board (`Users.dc.html`)
+  shows the name as a link to `UserDetail`.
+
 ### Decisions and deviations
 
 - **`?church=` is handled in `proxy.ts`**, not in a page: it switches church server-to-server

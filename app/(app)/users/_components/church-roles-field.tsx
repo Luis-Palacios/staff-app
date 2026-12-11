@@ -11,7 +11,7 @@ import { ASSIGNABLE_ROLES, AuthRole } from "@/lib/auth/roles";
 
 /**
  * Choose a person's roles in the church (multi-tenancy rule 14): one or more of Admin, Elder,
- * Small Group Leader and Deacon. Admin is shown disabled, with a lock and a note, unless the
+ * Small Group Leader, Deacon and User (the plain role). Admin is shown disabled, with a lock and a note, unless the
  * caller can manage admin accounts (`canGiveAdmin`); auth-server refuses it anyway.
  */
 export function ChurchRolesField({
