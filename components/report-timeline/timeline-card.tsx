@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { TimelineBoard } from "./timeline-board";
 
-import { DetailCardHeading } from "@/app/(app)/applications/[id]/_components/detail-card-heading";
+import { DetailCardHeading } from "@/components/detail-card-heading";
 import { LogCareButton } from "@/components/care/log-care-button";
 import { card } from "@/components/primitives";
 import { firstNameOf } from "@/lib/report-items";

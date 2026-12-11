@@ -9,7 +9,7 @@ import { ChevronRightIcon, UserGroupIcon } from "@heroicons/react/24/outline";
 import { useLocale, useTranslations } from "next-intl";
 import NextLink from "next/link";
 
-import { DetailCardHeading } from "@/app/(app)/applications/[id]/_components/detail-card-heading";
+import { DetailCardHeading } from "@/components/detail-card-heading";
 import { card, textLink } from "@/components/primitives";
 import { StatusBadge, type StatusBadgeProps } from "@/components/status-badge";
 import { formatCalendarDate } from "@/lib/format-date";

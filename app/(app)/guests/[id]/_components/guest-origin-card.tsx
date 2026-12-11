@@ -11,7 +11,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { DetailField } from "./guest-contact-card";
 
-import { DetailCardHeading } from "@/app/(app)/applications/[id]/_components/detail-card-heading";
+import { DetailCardHeading } from "@/components/detail-card-heading";
 import { card, textLink } from "@/components/primitives";
 import { formatCalendarDate } from "@/lib/format-date";
 

@@ -1,6 +1,6 @@
 import { title } from "@/components/primitives";
 
-// Eyebrow + display title at the top of the testimony and timeline cards.
+// Eyebrow + display title at the top of a detail-page card.
 export function DetailCardHeading({
   eyebrow,
   id,

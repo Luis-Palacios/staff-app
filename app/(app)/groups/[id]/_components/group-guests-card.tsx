@@ -18,7 +18,7 @@ import { GuestRowMenu } from "./guest-row-menu";
 import { RemoveGuestDialog } from "./remove-guest-dialog";
 
 import { removeGuestAction } from "@/app/(app)/groups/_actions/guest-actions";
-import { DetailCardHeading } from "@/app/(app)/applications/[id]/_components/detail-card-heading";
+import { DetailCardHeading } from "@/components/detail-card-heading";
 import { InitialsAvatar } from "@/components/initials-avatar";
 import { card } from "@/components/primitives";
 import { SavedToast } from "@/components/saved-toast";

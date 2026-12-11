@@ -20,7 +20,7 @@ import {
   setSubmittedReportPush,
   setWatching,
 } from "@/app/(app)/_actions/notification-actions";
-import { DetailCardHeading } from "@/app/(app)/applications/[id]/_components/detail-card-heading";
+import { DetailCardHeading } from "@/components/detail-card-heading";
 import { card } from "@/components/primitives";
 import { SettingSwitch, useSavedToggle } from "@/components/setting-switch";
 import { StatusBadge } from "@/components/status-badge";

@@ -2,8 +2,7 @@ import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import { Accordion } from "@heroui/react/accordion";
 import { useTranslations } from "next-intl";
 
-import { DetailCardHeading } from "./detail-card-heading";
-
+import { DetailCardHeading } from "@/components/detail-card-heading";
 import { card } from "@/components/primitives";
 
 // HeroUI draws the trigger's focus ring outside the element, where the

@@ -3,7 +3,7 @@ import { buttonVariants } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import NextLink from "next/link";
 
-import { DetailCardHeading } from "@/app/(app)/applications/[id]/_components/detail-card-heading";
+import { DetailCardHeading } from "@/components/detail-card-heading";
 import { card } from "@/components/primitives";
 import { StatusBadge } from "@/components/status-badge";
 

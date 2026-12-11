@@ -5,7 +5,7 @@ import NextLink from "next/link";
 
 import { UserMemberActions } from "./user-member-actions";
 
-import { DetailCardHeading } from "@/app/(app)/applications/[id]/_components/detail-card-heading";
+import { DetailCardHeading } from "@/components/detail-card-heading";
 import { InitialsAvatar } from "@/components/initials-avatar";
 import { card, textLink } from "@/components/primitives";
 

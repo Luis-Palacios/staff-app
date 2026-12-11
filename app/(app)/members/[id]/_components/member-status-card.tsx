@@ -4,7 +4,7 @@ import { LockClosedIcon } from "@heroicons/react/24/outline";
 import { useLocale, useTranslations } from "next-intl";
 
 import { InactiveReasonChip } from "@/components/inactive-reason-chip";
-import { DetailCardHeading } from "@/app/(app)/applications/[id]/_components/detail-card-heading";
+import { DetailCardHeading } from "@/components/detail-card-heading";
 import { card } from "@/components/primitives";
 import { formatCalendarDate } from "@/lib/format-date";
 

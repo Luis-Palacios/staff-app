@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { UserAccountActions } from "./user-account-actions";
 
-import { DetailCardHeading } from "@/app/(app)/applications/[id]/_components/detail-card-heading";
+import { DetailCardHeading } from "@/components/detail-card-heading";
 import { RoleBadge } from "@/app/(app)/users/_components/role-badge";
 import { UserStatusChips } from "@/app/(app)/users/_components/user-status-chips";
 import { card } from "@/components/primitives";

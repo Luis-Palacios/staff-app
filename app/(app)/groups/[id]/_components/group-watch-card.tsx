@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import NextLink from "next/link";
 
 import { setWatching } from "@/app/(app)/_actions/notification-actions";
-import { DetailCardHeading } from "@/app/(app)/applications/[id]/_components/detail-card-heading";
+import { DetailCardHeading } from "@/components/detail-card-heading";
 import { card, textLink } from "@/components/primitives";
 import { SettingSwitch, useSavedToggle } from "@/components/setting-switch";
 

@@ -2,9 +2,9 @@ import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 
 import { ApplicationDetailHeader } from "./_components/application-detail-header";
-import { DetailCardHeading } from "./_components/detail-card-heading";
 import { TestimonyCard } from "./_components/testimony-card";
 
+import { DetailCardHeading } from "@/components/detail-card-heading";
 import { getApplicationDetail } from "@/api/applications-membership-api/client";
 import { card } from "@/components/primitives";
 import PersonTimeline from "@/components/person_timeline";
