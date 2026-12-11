@@ -149,7 +149,10 @@ export function MemberAccountActions({
         </>
       )}
 
-      {account.notInChurch && !account.inactive && canInvite && (
+      {/* Not gated on the member's email: a removed user's email isn't readable here, so the dialog
+          opens with the member's email when there is one and the field is editable. While inactive
+          there is no button (the card's text says to reactivate first). */}
+      {account.notInChurch && !account.inactive && (
         <Button
           className="font-semibold"
           variant="primary"

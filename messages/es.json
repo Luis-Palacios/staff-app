@@ -2067,8 +2067,8 @@
   },
   "MemberInactiveBanner": {
     "title": "{name} es un miembro inactivo",
-    "body": "Salió el {date} · <strong>{reason}</strong>. No está en ningún grupo pequeño, no puede iniciar sesión y queda fuera de las listas de miembros y de los mensajes. Su historial se conserva abajo.",
-    "bodyNoReason": "Salió el {date}. No está en ningún grupo pequeño, no puede iniciar sesión y queda fuera de las listas de miembros y de los mensajes. Su historial se conserva abajo.",
+    "body": "Salió el {date} · <strong>{reason}</strong>. No está en ningún grupo pequeño, no tiene acceso a la iglesia y queda fuera de las listas de miembros y de los mensajes. Su historial se conserva abajo.",
+    "bodyNoReason": "Salió el {date}. No está en ningún grupo pequeño, no tiene acceso a la iglesia y queda fuera de las listas de miembros y de los mensajes. Su historial se conserva abajo.",
     "reactivate": "Reactivar…"
   },
   "MemberStatusCard": {

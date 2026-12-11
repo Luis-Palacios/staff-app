@@ -155,8 +155,15 @@ const ChurchMenu = ({ context, className }: ChurchContextCardProps) => {
       // moves to its list; a list page just reloads.
       const next = pathAfterChurchSwitch(pathname);
 
-      if (next !== pathname) router.push(next);
-      else router.refresh();
+      // `push` alone reuses the cached (app) layout, which is where the rail's church card comes
+      // from, so the card stayed on the old church. Refresh after pushing so the layout is read
+      // again too.
+      if (next !== pathname) {
+        router.push(next);
+        router.refresh();
+      } else {
+        router.refresh();
+      }
     });
   };
 

@@ -85,6 +85,22 @@ Stages 5 and 6 are `0a76848`. Review fixes follow in `fix(multi-tenancy): review
     *Bloqueado* everywhere.
 11. Progress log uses `[x]`.
 
+Admin browser check fixes (`fix(multi-tenancy): admin browser check fixes`):
+
+- Switching from a detail page: `router.push(list)` then `router.refresh()`. `push` alone reuses the
+  cached `(app)` layout (the rail's church card); the refresh re-reads it. Kept as push + refresh
+  (soft, keeps scroll/state) rather than a full navigation.
+- *Invite again…* shows on an active, linked member whose user isn't in the church, no longer
+  gated on the member having an email (a removed user's email isn't readable by an elder, so the
+  dialog opens with the member's email if any, editable). While inactive there is no button: the
+  card text says to reactivate first.
+- The inactive banner (en/es) says they have no access to the church instead of "can't sign in".
+- Inviting an existing member's email: both paths map `USER_IS_ALREADY_A_MEMBER_OF_THIS_ORGANIZATION`
+  to `AuthErrors.alreadyMember` (Users invite via `useAuthErrorMessage` on `error.code`; member
+  invite via `failure()` on `error.body.code`). Verified by reading the code, no change.
+- Gold eyebrows ("USUARIO", "CUENTA", ...) are `DetailCardHeading` (shared, predates this branch),
+  which uses the `text-eyebrow` token (gold-800 on light, the brand rule's choice). Left as is.
+
 Browser check fixes (`fix(multi-tenancy): browser check fixes`):
 
 - The Roles field offers every church role, including `user` (*User* / *Usuario*), in the Users

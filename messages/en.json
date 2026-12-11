@@ -2067,8 +2067,8 @@
   },
   "MemberInactiveBanner": {
     "title": "{name} is an inactive member",
-    "body": "Left {date} · <strong>{reason}</strong>. They're not in any small group, can't sign in, and are left out of member lists and messages. Their history stays below.",
-    "bodyNoReason": "Left {date}. They're not in any small group, can't sign in, and are left out of member lists and messages. Their history stays below.",
+    "body": "Left {date} · <strong>{reason}</strong>. They're not in any small group, have no access to the church, and are left out of member lists and messages. Their history stays below.",
+    "bodyNoReason": "Left {date}. They're not in any small group, have no access to the church, and are left out of member lists and messages. Their history stays below.",
     "reactivate": "Reactivate…"
   },
   "MemberStatusCard": {
