@@ -30,7 +30,7 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 | 1. Move `DetailCardHeading` to `components/` | ✅ | `cf92907` |
 | 2. Dashboard card and tiles, nav item, church-switch path | ✅ | `a264cad` |
 | 3. Remove pages, API client, person timeline, breadcrumb, permission, messages | ✅ | `fd777d3` |
-| 4. Docs | ✅ | see `git log` (`docs(staff-app): ...`) |
+| 4. Docs | ✅ | `5fc7958` |
 
 ### Decisions and deviations
 

@@ -22,9 +22,8 @@ import { AuthRole } from "@/lib/auth/roles";
 import { mapSettled, settle } from "@/lib/settle";
 
 /**
- * The staff dashboard: users and invites. Dashboard ▸ Access for
- * full roles (`/dashboard/staff`) and the only dashboard for roles with no small group access
- * (`/`).
+ * The staff dashboard: users and invites. Dashboard ▸ Access (`/dashboard/staff`), for roles
+ * with `smallGroups: all`.
  */
 export async function StaffDashboard({ firstName }: { firstName: string }) {
   const t = await getTranslations("DashboardPage");

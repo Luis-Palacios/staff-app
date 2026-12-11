@@ -14,8 +14,8 @@ import { StaffAppBreadcrumbs } from "@/components/staff-app-breadcrumbs";
 import { membersBreadcrumb } from "@/config/breadcrumbs";
 import { formatCalendarDate } from "@/lib/format-date";
 
-// The person is the page, as on the application detail: avatar, name as the
-// <h1>, a meta line and the actions on the right.
+// The person is the page: avatar, name as the <h1>, a meta line and the
+// actions on the right.
 const ACCOUNT_BADGE = {
   linked: { tone: "success", variant: "solid-dot" },
   invited: { tone: "warning", variant: "ring-dot" },
