@@ -61,17 +61,39 @@ self.addEventListener("push", (event) => {
   event.waitUntil(Promise.all(work));
 });
 
+// The `church` query parameter of the message's own path, or null.
+function churchOf(path) {
+  if (typeof path !== "string" || !path.startsWith("/")) return null;
+
+  try {
+    const url = new URL(path, self.location.origin);
+
+    return url.origin === self.location.origin
+      ? url.searchParams.get("church")
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 // Where a click goes: the in-app entry's opening route (it marks the entry read, rule 15), or the
 // message's own path when there is no entry. Only a same-origin relative path is followed.
 function targetUrl(data) {
   const home = new URL("/", self.location.origin);
   const id = data && data.notificationId;
 
-  if (typeof id === "number" && Number.isInteger(id) && id > 0) {
-    return new URL("/notifications/open/" + id, self.location.origin);
-  }
-
   const path = data && data.path;
+
+  if (typeof id === "number" && Number.isInteger(id) && id > 0) {
+    const open = new URL("/notifications/open/" + id, self.location.origin);
+    const church = churchOf(path);
+
+    // The entry may belong to another church than the one this browser has active: the church id
+    // rides along so the app switches before it opens the entry (multi-tenancy rule 12).
+    if (church) open.searchParams.set("church", church);
+
+    return open;
+  }
 
   if (typeof path !== "string" || !path.startsWith("/")) return home;
 
