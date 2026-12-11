@@ -10,7 +10,7 @@ declare const messages: {
     "dashboardForYou": "For you",
     "dashboardReportStatus": "Report status",
     "dashboardPrayer": "Prayer & follow-up",
-    "dashboardAccess": "Access",
+    "dashboardAccess": "Staff access",
     "dashboardMyGroups": "My groups",
     "dashboardPeople": "People to check on",
     "dashboardLeaders": "Leader activity",

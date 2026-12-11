@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function StaffDashboardPage() {
-  // Dashboard ▸ Access is for roles with `smallGroups: all`; its sections check their own data.
+  // Dashboard ▸ Staff access is for roles with `smallGroups: all`; its sections check their own data.
   await requirePermission({ smallGroups: ["all"] });
 
   const session = await getServerSession();

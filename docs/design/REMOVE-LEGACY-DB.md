@@ -38,8 +38,9 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
   longer shows applications: *Applications & access* → **Access** (en), *Solicitudes y acceso* →
   **Acceso** (es). The message key `Nav.dashboardApplicationsAccess` becomes `Nav.dashboardAccess`.
   Applies to the sidebar item and the tab/page title (metadata). The page has no breadcrumb and its
-  heading is the greeting, so nothing else carries the label. The route stays. Note the sidebar also
-  has an "Access" group (users, invites), so two entries share the word.
+  heading is the greeting, so nothing else carries the label. The route stays.
+- **User decision (review):** the sidebar's top-level "Access" group (users, invites) has the same
+  word, so the dashboard item became **Staff access** (en) / **Acceso del personal** (es); same key.
 - Stage 2 also trims `Metadata.description` ("... applications ..." removed) and the manifest
   description, and drops the dashboard keys `newApplications*` / `awaitingFulfilment*` and the
   `RecentApplicationsCard` namespace.

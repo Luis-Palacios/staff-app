@@ -22,7 +22,7 @@ import { AuthRole } from "@/lib/auth/roles";
 import { mapSettled, settle } from "@/lib/settle";
 
 /**
- * The staff dashboard: users and invites. Dashboard ▸ Access (`/dashboard/staff`), for roles
+ * The staff dashboard: users and invites. Dashboard ▸ Staff access (`/dashboard/staff`), for roles
  * with `smallGroups: all`.
  */
 export async function StaffDashboard({ firstName }: { firstName: string }) {
