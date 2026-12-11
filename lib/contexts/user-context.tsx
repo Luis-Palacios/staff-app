@@ -17,7 +17,7 @@ interface CurrentUser {
   permissions: Permissions;
   features: MeFeatures;
   /** The church's IANA time zone (`GET /me` → `church.timezone`), for what has to leave the app as an instant. */
-  churchTimeZone: string;
+  churchTimeZone: string | null;
   /** The member linked to the signed-in user, or null. */
   memberId: number | null;
 }
@@ -101,5 +101,12 @@ export function useViewerMemberId(): number | null {
 
 /** The church's time zone: the one a plan's date and time are read in. */
 export function useChurchTimeZone(): string {
-  return useUserContext().churchTimeZone;
+  const { churchTimeZone } = useUserContext();
+
+  // `null` only while the shell shows the blocked-church screen, which renders no page.
+  if (churchTimeZone === null) {
+    throw new Error("The church time zone is not available");
+  }
+
+  return churchTimeZone;
 }

@@ -20,9 +20,8 @@ export const authClient = createAuthClient({
   // relative-path default ("/api/auth") already resolves to this app's own origin, which the
   // rewrite then relays server-side to auth-server.
   //
-  // Mirrors the `admin` plugin configured server-side (auth-server/src/lib/auth.ts) — this is
-  // what types `session.user.role` correctly and gives access to the admin-only client methods
-  // used later (Phase 6: listUsers/setRole).
-  // `organizationClient()` mirrors the server's organization plugin (organization = church).
+  // `adminClient()` mirrors the server's admin plugin and gives the platform-admin-only methods
+  // (`admin.banUser` / `unbanUser`; multi-tenancy rule 15). `organizationClient()` mirrors the
+  // organization plugin (organization = church): set-active, members, invitations.
   plugins: [adminClient({ roles }), organizationClient()],
 });

@@ -3,7 +3,9 @@
 import type { PermissionCheck } from "@/lib/auth/permissions";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 
+import { ApiError } from "@/api/api-client";
 import {
   cancelChurchInvitation,
   incomingForwardedRequest,
@@ -16,6 +18,7 @@ import {
 } from "@/api/members-api/client";
 import { getApiErrorMessage } from "@/lib/api-error-message";
 import { forbiddenUnless } from "@/lib/auth/get-permissions";
+import { CODE_TO_KEY } from "@/lib/auth/auth-error-keys";
 import { ASSIGNABLE_ROLES } from "@/lib/auth/roles";
 import { getChurchPeople } from "@/lib/church-people";
 import {
@@ -31,12 +34,7 @@ export interface AccountActionFailure {
   error: string;
 }
 
-export type AccountActionResult =
-  | { ok: true }
-  | (AccountActionFailure & {
-      /** `userExists`: invite refused because that email is already a person of this church. */
-      code?: "userExists";
-    });
+export type AccountActionResult = { ok: true } | AccountActionFailure;
 
 export interface LinkableUser {
   id: string;
@@ -50,7 +48,21 @@ export type LinkableUsersResult =
 
 const ok: AccountActionResult = { ok: true };
 
+/** An auth-server error by its `body.code` (already-a-member, already-invited, cannot assign
+ *  admin, ...) through the `AuthErrors` texts; anything else by HTTP status. Never empty. */
 async function failure(error: unknown): Promise<AccountActionFailure> {
+  if (
+    error instanceof ApiError &&
+    typeof error.body === "object" &&
+    error.body
+  ) {
+    const code = (error.body as { code?: unknown }).code;
+    const key = typeof code === "string" ? CODE_TO_KEY[code] : undefined;
+
+    if (key)
+      return { ok: false, error: (await getTranslations("AuthErrors"))(key) };
+  }
+
   return { ok: false, error: await getApiErrorMessage(error) };
 }
 
@@ -211,7 +223,10 @@ export async function inviteMemberAction(
   const assignable: readonly string[] = ASSIGNABLE_ROLES;
 
   if (roles.length === 0 || roles.some((role) => !assignable.includes(role))) {
-    return { ok: false, error: "" };
+    return {
+      ok: false,
+      error: (await getTranslations("AuthErrors"))("invalidRole"),
+    };
   }
 
   try {

@@ -15,14 +15,12 @@ import { RoleBadges } from "@/app/(app)/users/_components/role-badge";
 import { InitialsAvatar } from "@/components/initials-avatar";
 import { card, textLink } from "@/components/primitives";
 import { StatusBadge } from "@/components/status-badge";
-import { formatCalendarDate, formatLocalDate } from "@/lib/format-date";
-import { MEMBER_INACTIVE_BAN_REASON } from "@/lib/members/inactive";
+import { formatLocalDate } from "@/lib/format-date";
 
 // Only rendered for roles that can manage links.
 export function MemberAccountCard({
   account,
   member,
-  canTurnOffSignIn = false,
 }: {
   account: MemberAccount;
   member: {
@@ -32,17 +30,12 @@ export function MemberAccountCard({
     status: "active" | "inactive";
     inactiveSince: string | null;
   };
-  /** The caller is a platform admin (only they may ban) and the user isn't themselves. */
-  canTurnOffSignIn?: boolean;
 }) {
   const t = useTranslations("MemberAccountCard");
   const tStatus = useTranslations("AccountStatus");
   const locale = useLocale() as Locale;
   const { status, user } = account;
   const inactive = member.status === "inactive";
-  // Inactive and banned = sign-in off; inactive and not banned = the ban failed (rule 9).
-  const signInOff = inactive && account.banned;
-  const signInStillOn = inactive && !!user && !account.banned;
 
   return (
     <section
@@ -103,7 +96,18 @@ export function MemberAccountCard({
         </div>
       )}
 
-      {status === "linked" && !user && (
+      {status === "linked" && !user && account.notInChurch && (
+        <div className="flex flex-col gap-1 py-1">
+          <p className="text-[15px] font-semibold text-heading">
+            {t("notInChurchTitle")}
+          </p>
+          <p className="text-sm text-muted">
+            {inactive ? t("notInChurchInactiveBody") : t("notInChurchBody")}
+          </p>
+        </div>
+      )}
+
+      {status === "linked" && !user && !account.notInChurch && (
         <div className="flex flex-col gap-1 py-1">
           <p className="text-[15px] font-semibold text-heading">
             {t("missingTitle")}
@@ -129,32 +133,25 @@ export function MemberAccountCard({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <RoleBadges roles={user.roles} />
-            {signInOff && (
+            {account.banned && (
               <StatusBadge tone="danger" variant="ring-dot">
                 {tStatus("signInOff")}
               </StatusBadge>
             )}
           </div>
-          {signInOff && (
+          {account.banned && (
             <p className="text-sm leading-[1.55] text-muted">
-              {account.banReason === MEMBER_INACTIVE_BAN_REASON
-                ? t("signInOffBody", {
-                    date: member.inactiveSince
-                      ? formatCalendarDate(member.inactiveSince, locale)
-                      : "",
-                    name: member.name,
-                  })
-                : t("signInOffOther")}
+              {t("bannedBody")}
             </p>
           )}
-          {signInStillOn && (
+          {inactive && (
             <p className="flex items-start gap-2 text-sm leading-[1.55] text-warning-soft-foreground">
               <ExclamationTriangleIcon
                 aria-hidden="true"
                 className="mt-0.5 size-4 shrink-0"
                 strokeWidth={2}
               />
-              {t("signInStillOn")}
+              {t("stillInChurch")}
             </p>
           )}
           <p className="text-[13px] text-muted">
@@ -174,7 +171,7 @@ export function MemberAccountCard({
             inactive,
             status,
             userId: user?.id ?? null,
-            signInStillOn: signInStillOn && canTurnOffSignIn,
+            notInChurch: account.notInChurch,
             invitationId: account.invitationId,
             invitedEmail: account.invitedEmail,
             userName: user?.name ?? null,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProgressBar, ProgressBarTrack, buttonVariants } from "@heroui/react";
 import NextLink from "next/link";
@@ -20,14 +20,17 @@ function AcceptInvitation({ invitationId }: { invitationId: string }) {
   const router = useRouter();
   const [state, setState] = useState<AcceptState>({ status: "loading" });
 
-  useEffect(() => {
-    let active = true;
+  // Accepting is not repeatable (the second call would fail as already accepted), and React's
+  // strict mode runs effects twice in development: a ref makes it once per mount.
+  const started = useRef(false);
 
+  useEffect(() => {
+    if (started.current) return;
+
+    started.current = true;
     authClient.organization
       .acceptInvitation({ invitationId })
       .then(({ error }) => {
-        if (!active) return;
-
         if (error) {
           setState({ status: "error", message: authErrorMessage(error) });
 
@@ -38,10 +41,6 @@ function AcceptInvitation({ invitationId }: { invitationId: string }) {
         router.replace("/");
         router.refresh();
       });
-
-    return () => {
-      active = false;
-    };
     // The locale only matters for the message text, which is fine to keep from the first run.
   }, [invitationId, router]);
 

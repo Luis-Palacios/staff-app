@@ -1,7 +1,7 @@
 "use client";
 
 import { LockClosedIcon } from "@heroicons/react/24/outline";
-import { Label, ListBox, Select } from "@heroui/react";
+import { Description, Label, ListBox, Select } from "@heroui/react";
 import { useTranslations } from "next-intl";
 
 import { roleBadgeProps } from "./role-badge";
@@ -97,8 +97,11 @@ export function ChurchRolesField({
             })}
           </ListBox>
         </Select.Popover>
+        {/* Inside the select, so its description slot ties the help text to the control. */}
+        <Description className="text-[13px] text-muted">
+          {t("help")}
+        </Description>
       </Select.Root>
-      <p className="text-[13px] text-muted">{t("help")}</p>
     </div>
   );
 }

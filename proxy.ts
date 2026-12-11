@@ -90,8 +90,8 @@ async function handleSessionCookieOnPublicPath(request: NextRequest) {
 // A link from an email or a push names its church (`?church=<id>`, multi-tenancy rule 12). Handled
 // once, here: if the id is one of the visitor's churches, make it the current one and redirect to
 // the same URL without the parameter, with a flash cookie so the shell says *Now in {church}*. Already
-// there: just drop the parameter. Not one of their churches (or anything fails): leave the URL alone,
-// and the page shows its usual not found.
+// there, or not one of their churches: just drop the parameter (no switch, no toast). A failed
+// read or switch leaves the URL alone.
 async function handleChurchParam(request: NextRequest, churchId: string) {
   const cookie = request.headers.get("cookie") ?? "";
   const forwardedFor = request.headers.get("x-forwarded-for");
@@ -109,7 +109,17 @@ async function handleChurchParam(request: NextRequest, churchId: string) {
 
   const target = session?.churches.find((church) => church.id === churchId);
 
-  if (!session || !target) return NextResponse.next();
+  if (!session) return NextResponse.next();
+
+  // Not one of their churches: no switch and no toast, but the parameter is dropped so the next
+  // request doesn't cost another get-session. The page then shows what it shows in their church.
+  if (!target) {
+    const stripped = request.nextUrl.clone();
+
+    stripped.searchParams.delete(CHURCH_PARAM);
+
+    return NextResponse.redirect(stripped);
+  }
 
   const switching = session.church?.id !== target.id;
 

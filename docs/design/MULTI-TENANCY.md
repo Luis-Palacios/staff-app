@@ -38,16 +38,52 @@ Work through it **stage by stage**, one reviewable commit per stage, on the
 
 | Stage | Status | Commit |
 | --- | --- | --- |
-| 1. Auth client, session shape, permissions, no-church gating | ✅ | `2a2df89` |
-| 2. Church context from the session, switcher, `?church=`, cookie removal | ✅ | `7a59ed8` |
-| 3. `/me` types, time zone helper, 403 / 409 handling | ✅ | `38e5961` |
-| 4. The no-church page | ✅ | `afb4fc0` |
-| 5. Users page: members, invitations, roles, remove, platform ban | ✅ | `0a76848` (with stage 6) |
-| 6. Invite from a member, accept invite | ✅ | `0a76848`, together with stage 5: removing `better-invite` from the auth client and the old invite helpers broke the member pages and `/accept-invite` at compile time, and the build must pass per commit |
-| 7. Push, service worker and notification links | ✅ | `fa12ca4` |
-| 8. Cleanup and docs | ✅ | `2def173` |
+| 1. Auth client, session shape, permissions, no-church gating | [x] | `2a2df89` |
+| 2. Church context from the session, switcher, `?church=`, cookie removal | [x] | `7a59ed8` |
+| 3. `/me` types, time zone helper, 403 / 409 handling | [x] | `38e5961` |
+| 4. The no-church page | [x] | `afb4fc0` |
+| 5. Users page: members, invitations, roles, remove, platform ban | [x] | `0a76848` (with stage 6) |
+| 6. Invite from a member, accept invite | [x] | `0a76848`, together with stage 5: removing `better-invite` from the auth client and the old invite helpers broke the member pages and `/accept-invite` at compile time, and the build must pass per commit |
+| 7. Push, service worker and notification links | [x] | `fa12ca4` |
+| 8. Cleanup and docs | [x] | `2def173` |
 
-Stages 5 and 6 are `0a76848`.
+Stages 5 and 6 are `0a76848`. Review fixes follow in `fix(multi-tenancy): review fixes` (see
+*Review fixes* below).
+
+### Review fixes
+
+1. **Switch on a list page kept the old church.** `switchChurch` now checks membership with an
+   uncached `getSession` (so nothing in the request is cached under the old church), no longer calls
+   `revalidatePath` (the action's own re-render still sees the old session), and the menu always
+   follows with a fresh request: `router.push(next)` or `router.refresh()`.
+2. **Deactivating a linked member removes their user from this church** (`organization.removeMember`,
+   `member: delete`; account and other churches stay) instead of banning. Dialog line *"{name} loses
+   access to {church}"*; shown only with `member: delete` and when the user is in the church. If
+   auth-server refuses (an elder removing a church admin, `YOU_CANNOT_MANAGE_ADMIN_ACCOUNTS`) the
+   member **stays deactivated** and the toast says the account could not be removed
+   (`inactiveRemoveFailed`); someone who can may remove them from Users. Ban is gone from
+   deactivation and reactivation; platform admins ban from Users. The Account card shows *No longer
+   in this church* with *Invite again…* (the existing invite dialog), and *still a member* on an
+   inactive member whose user is still in the church; the ban chip only for a platform admin.
+   Reactivating says how to invite them again (copy invented, `ReactivateMemberDialog.inviteAgainHint`).
+   **Members banned before the migration with "Member marked inactive": a platform admin unbans them
+   from Users (no code).**
+3. Account actions map `error.body.code` through `AuthErrors` (server-side `getTranslations`, shared
+   `lib/auth/auth-error-keys.ts`); the dead `userExists` branch is gone; no empty error.
+4. No `"UTC"` fallback: if `GET /me` fails for any reason other than 403/409 the layout throws to
+   `app/error.tsx`; the time zone is `null` only on the blocked-church screen.
+5. The no-church page lists the user's open invitations (`organization.list-user-invitations`) with
+   *Accept* (church name and roles). Copy is invented (`NeedsRolePage.invitationsTitle`, `accept`,
+   `acceptAria`). Passing the return path through email verification was not done: it needs
+   auth-server's verification email `callbackURL`, which this app doesn't control.
+6. Error codes mapped: update/delete member, invite users, invite with role, cancel invitation,
+   email verification before accepting (`verifyEmailFirst`, invented copy).
+7. *Remove from church* only with `member: delete`.
+8. The accept effect is guarded with a ref (strict mode).
+9. `?church=` of a church the user isn't in is stripped by a redirect (no switch, no toast).
+10. Stale comments fixed; the roles help text is the select's `Description`; Spanish *Banned* is
+    *Bloqueado* everywhere.
+11. Progress log uses `[x]`.
 
 ### Decisions and deviations
 

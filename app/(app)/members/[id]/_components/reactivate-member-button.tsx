@@ -1,7 +1,5 @@
 "use client";
 
-import type { ReactivateSignIn } from "./reactivate-member-dialog";
-
 import { useState } from "react";
 import { Button } from "@heroui/react";
 import { useRouter } from "next/navigation";
@@ -13,11 +11,11 @@ import { ReactivateMemberDialog } from "./reactivate-member-dialog";
 export function ReactivateMemberButton({
   label,
   member,
-  signIn,
+  removedFromChurch,
 }: {
   label: string;
   member: { id: number; name: string };
-  signIn: ReactivateSignIn | null;
+  removedFromChurch: boolean;
 }) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
@@ -34,12 +32,8 @@ export function ReactivateMemberButton({
       <ReactivateMemberDialog
         isOpen={isOpen}
         member={member}
-        signIn={signIn}
-        onDone={({ unbanFailed }) =>
-          router.replace(
-            `/members/${member.id}?saved=${unbanFailed ? "reactivatedUnbanFailed" : "reactivated"}`,
-          )
-        }
+        removedFromChurch={removedFromChurch}
+        onDone={() => router.replace(`/members/${member.id}?saved=reactivated`)}
         onOpenChange={setIsOpen}
       />
     </>

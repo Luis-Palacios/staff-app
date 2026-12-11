@@ -33,6 +33,9 @@ export interface MemberAccount {
    *  `false` when it can't be read). */
   banned: boolean;
   banReason: string | null;
+  /** Linked to a user who is not a person of this church (any more). Only known to a caller who
+   *  can list the church's people; `false` otherwise. */
+  notInChurch: boolean;
   /** A person of the church, not linked to any member, who signs in with the member's email. */
   suggestedUser: { id: string; name: string; email: string } | null;
 }
@@ -56,6 +59,7 @@ export async function loadMemberAccount(
     inviterName: null,
     invitedAt: null,
     suggestedUser: null,
+    notInChurch: false,
   };
 
   if (!canManage) {
@@ -76,6 +80,7 @@ export async function loadMemberAccount(
       status: "linked",
       canManage,
       user: person ? toAccountUser(person, ban) : null,
+      notInChurch: canSeePeople && !person,
       banned: ban?.banned === true,
       banReason: ban?.banReason ?? null,
     };

@@ -16,13 +16,11 @@ function InviteUserForm({
   defaultEmail,
   memberName,
   onSent,
-  onLinkInstead,
   onClose,
 }: {
   defaultEmail: string;
   memberName: string;
   onSent: (email: string) => void;
-  onLinkInstead: () => void;
   onClose: () => void;
 }) {
   const t = useTranslations("MemberAccountActions");
@@ -31,7 +29,6 @@ function InviteUserForm({
   const [email, setEmail] = useState(defaultEmail);
   const [roles, setRoles] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [userExists, setUserExists] = useState(false);
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,12 +38,10 @@ function InviteUserForm({
     if (!address) return;
 
     setError(null);
-    setUserExists(false);
     startTransition(async () => {
       const result = await inviteMemberAction(address, roles);
 
       if (result.ok) onSent(address);
-      else if (result.code === "userExists") setUserExists(true);
       else setError(result.error);
     });
   }
@@ -75,10 +70,7 @@ function InviteUserForm({
             id="invite-email"
             type="email"
             value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              setUserExists(false);
-            }}
+            onChange={(event) => setEmail(event.target.value)}
           />
           <p className="text-[13px] text-muted">{t("emailHint")}</p>
         </div>
@@ -92,24 +84,6 @@ function InviteUserForm({
         <p className="-mt-2 text-[13px] text-muted">{t("roleHint")}</p>
 
         <p className="text-[13px] text-muted">{t("autoLinkNote")}</p>
-
-        {userExists && (
-          <div
-            className="flex flex-col items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-soft-foreground"
-            role="alert"
-          >
-            <span>{t("userExists")}</span>
-            <Button
-              className="font-semibold"
-              size="sm"
-              type="button"
-              variant="outline"
-              onPress={onLinkInstead}
-            >
-              {t("link")}
-            </Button>
-          </div>
-        )}
 
         {error && (
           <div
@@ -136,7 +110,7 @@ function InviteUserForm({
         </Button>
         <Button
           className="font-semibold"
-          isDisabled={!email.trim() || roles.length === 0 || userExists}
+          isDisabled={!email.trim() || roles.length === 0}
           isPending={isPending}
           type="submit"
         >
@@ -153,14 +127,12 @@ export function InviteUserDialog({
   defaultEmail,
   memberName,
   onSent,
-  onLinkInstead,
 }: {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   defaultEmail: string;
   memberName: string;
   onSent: (email: string) => void;
-  onLinkInstead: () => void;
 }) {
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange}>
@@ -170,7 +142,6 @@ export function InviteUserDialog({
             defaultEmail={defaultEmail}
             memberName={memberName}
             onClose={() => onOpenChange(false)}
-            onLinkInstead={onLinkInstead}
             onSent={onSent}
           />
         </Modal.Dialog>

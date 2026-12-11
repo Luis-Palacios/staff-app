@@ -124,6 +124,40 @@ export async function listChurchMembers(
   return members;
 }
 
+/** An invitation addressed to the signed-in user, with the church it is for. */
+export interface MyInvitation {
+  id: string;
+  organizationId: string;
+  organizationName: string;
+  role: string;
+  status: string;
+  expiresAt: string;
+}
+
+/**
+ * The open invitations addressed to the signed-in user's email (the no-church page lists them).
+ * better-auth refuses it for an unverified email (403), so callers treat a failure as none.
+ */
+export async function listMyInvitations(
+  cookie: string,
+): Promise<MyInvitation[]> {
+  const invitations = await apiFetch<MyInvitation[]>(
+    getEnv().AUTH_SERVER_URL,
+    "/api/auth/organization/list-user-invitations",
+    {
+      headers: { cookie, ...(await incomingClientIpHeader()) },
+      cache: "no-store",
+    },
+  );
+  const now = Date.now();
+
+  return invitations.filter(
+    (invitation) =>
+      invitation.status === "pending" &&
+      new Date(invitation.expiresAt).getTime() > now,
+  );
+}
+
 /** The church's invitations that can still be accepted (pending and not past `expiresAt`); needs
  *  `invitation: create`. better-auth lists every status, so the rest is dropped here. */
 export async function listChurchInvitations(
@@ -163,10 +197,10 @@ export async function getUser(
   );
 }
 
-// better-invite's POST /invite/create and /invite/cancel are session-gated and permission-checked
-// (admin/elder) by auth-server itself. Called from a server action, so the incoming cookie is
-// forwarded, plus the browser's own Origin: better-auth rejects a cookie-bearing POST without one.
-// accept-language is forwarded because the invite email is localized from it.
+// The organization endpoints (set-active, invite-member, cancel-invitation) are session-gated and
+// permission-checked by auth-server itself. Called from a server action or the proxy, so the
+// incoming cookie is forwarded, plus the browser's own Origin: better-auth rejects a cookie-bearing
+// POST without one. accept-language is forwarded because the invitation email is localized from it.
 export interface ForwardedRequest {
   cookie: string;
   origin: string;

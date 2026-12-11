@@ -1,66 +1,36 @@
 "use client";
 
 import type { SubmitEvent } from "react";
-import type { AuthRole } from "@/lib/auth/roles";
 
 import { useState } from "react";
 import { ExclamationCircleIcon } from "@heroicons/react/24/outline";
-import {
-  Button,
-  Checkbox,
-  Description,
-  Label,
-  Modal,
-  TextArea,
-  TextField,
-} from "@heroui/react";
+import { Button, Label, Modal, TextArea, TextField } from "@heroui/react";
 import { useTranslations } from "next-intl";
 
 import {
   reactivateMemberAction,
   refreshMemberStatusPagesAction,
 } from "@/app/(app)/members/_actions/status-actions";
-import { authClient } from "@/lib/auth/auth-client";
-import { MEMBER_INACTIVE_BAN_REASON } from "@/lib/members/inactive";
 
 const NOTE_MAX = 1000;
 
-/** The linked user, when there is one and sign-in is off. Absent: no checkbox. */
-export interface ReactivateSignIn {
-  userId: string;
-  email: string;
-  /** Their roles in the church. */
-  roles: string[];
-  /** Their ban reason; only ours (rule 10) is lifted. */
-  banReason: string | null;
-}
-
-export interface ReactivateOutcome {
-  /** Reactivated, but the unban failed. */
-  unbanFailed: boolean;
-}
-
 function ReactivateForm({
   member,
-  signIn,
+  removedFromChurch,
   isPending,
   setIsPending,
   onClose,
   onDone,
 }: {
   member: { id: number; name: string };
-  signIn: ReactivateSignIn | null;
+  removedFromChurch: boolean;
   isPending: boolean;
   setIsPending: (isPending: boolean) => void;
   onClose: () => void;
-  onDone: (outcome: ReactivateOutcome) => void;
+  onDone: () => void;
 }) {
   const t = useTranslations("ReactivateMemberDialog");
-  const tRoles = useTranslations("Roles");
-  // Rule 10: a ban we didn't put there is left alone.
-  const ours = signIn?.banReason === MEMBER_INACTIVE_BAN_REASON;
   const [note, setNote] = useState("");
-  const [turnOn, setTurnOn] = useState(ours);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -83,18 +53,8 @@ function ReactivateForm({
       return;
     }
 
-    let unbanFailed = false;
-
-    if (signIn && ours && turnOn) {
-      const { error: unbanError } = await authClient.admin.unbanUser({
-        userId: signIn.userId,
-      });
-
-      unbanFailed = !!unbanError;
-    }
-
     await refreshMemberStatusPagesAction(String(member.id));
-    onDone({ unbanFailed });
+    onDone();
   }
 
   return (
@@ -126,40 +86,8 @@ function ReactivateForm({
           />
         </TextField>
 
-        {signIn && (
-          <Checkbox
-            className="data-[disabled=true]:opacity-100 [&[data-disabled=true]_[data-slot=checkbox-control]]:opacity-(--disabled-opacity)"
-            id="turn-sign-in-on"
-            isDisabled={isPending || !ours}
-            isSelected={turnOn}
-            onChange={setTurnOn}
-          >
-            <Checkbox.Content>
-              <Checkbox.Control>
-                <Checkbox.Indicator />
-              </Checkbox.Control>
-              <Label
-                className="text-[13px] font-semibold text-heading"
-                htmlFor="turn-sign-in-on"
-              >
-                {t("signInBack")}
-              </Label>
-            </Checkbox.Content>
-            <Description className="text-[13px] text-muted">
-              {ours
-                ? t("signInBackBody", {
-                    email: signIn.email,
-                    role: signIn.roles
-                      .map((role) =>
-                        tRoles.has(role as AuthRole)
-                          ? tRoles(role as AuthRole)
-                          : role,
-                      )
-                      .join(", "),
-                  })
-                : t("bannedOther")}
-            </Description>
-          </Checkbox>
+        {removedFromChurch && (
+          <p className="text-sm text-muted">{t("inviteAgainHint")}</p>
         )}
 
         <p className="text-sm text-muted">{t("groupsNotRestored")}</p>
@@ -204,8 +132,9 @@ export function ReactivateMemberDialog({
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   member: { id: number; name: string };
-  signIn: ReactivateSignIn | null;
-  onDone: (outcome: ReactivateOutcome) => void;
+  /** Linked to a user who is no longer in this church: say how to invite them again. */
+  removedFromChurch: boolean;
+  onDone: () => void;
 }) {
   const [isPending, setIsPending] = useState(false);
 

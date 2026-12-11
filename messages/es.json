@@ -1135,6 +1135,7 @@
     "notInvitationRecipient": "Esta invitación se envió a otro correo. Inicia sesión con el correo con el que te invitaron.",
     "invitationNotFound": "Esta invitación ya no es válida. Pide que te inviten de nuevo.",
     "notAllowed": "No tienes permiso para hacer eso.",
+    "verifyEmailFirst": "Verifica tu correo primero y luego acepta la invitación.",
     "bannedUser": "Esta cuenta ha sido bloqueada. Contacta al personal de tu iglesia si crees que es un error."
   },
   "PasswordField": {
@@ -1216,7 +1217,10 @@
     "title": "Todavía no tienes acceso a ninguna iglesia",
     "body": "Pídele a alguien de tu iglesia que te invite. Cuando lo haga, te llegará un correo.",
     "home": "Inicio de ekklesiaio",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "invitationsTitle": "Invitaciones que te esperan",
+    "accept": "Aceptar",
+    "acceptAria": "Aceptar la invitación a {church}"
   },
   "AcceptInvite": {
     "checking": "Comprobando invitación",
@@ -1336,7 +1340,7 @@
     "actions": "Acciones",
     "actionsFor": "Acciones para {name}",
     "you": "Tú",
-    "banned": "Bloqueada",
+    "banned": "Bloqueado",
     "noMatches": "Nadie coincide con ese filtro.",
     "changeRoles": "Cambiar roles",
     "rolesTitle": "Cambiar roles",
@@ -1603,9 +1607,11 @@
     "notVerified": "Correo sin verificar",
     "signedUp": "Cuenta creada el {date}",
     "goToAccess": "Ir al acceso de inicio de sesión",
-    "signInOffBody": "El acceso se quitó el {date}, cuando {name} se marcó como inactivo. Al reactivarlo se puede volver a dar.",
-    "signInOffOther": "Esta cuenta fue bloqueada por otro motivo. Adminístrala desde Usuarios.",
-    "signInStillOn": "El acceso sigue activo. Quítalo para que no pueda iniciar sesión.",
+    "notInChurchTitle": "Ya no está en esta iglesia",
+    "notInChurchBody": "La cuenta de este miembro se quitó de la iglesia. Invítalo de nuevo para darle acceso.",
+    "notInChurchInactiveBody": "La cuenta de este miembro se quitó de la iglesia cuando se marcó como inactivo. Reactívalo y luego invítalo de nuevo.",
+    "bannedBody": "Esta cuenta está bloqueada. Un administrador de la plataforma puede desbloquearla desde Usuarios.",
+    "stillInChurch": "Esta cuenta sigue siendo parte de esta iglesia. Quítala desde Usuarios para terminar su acceso.",
     "inactiveNoAccount": "A los miembros inactivos no se les puede invitar ni vincular. Reactívalo primero para darle acceso."
   },
   "AccountStatus": {
@@ -1642,7 +1648,6 @@
     "roleLabel": "Rol",
     "roleHint": "Por defecto es Usuario. Una invitación no se puede editar una vez enviada, así que elige el rol ahora.",
     "autoLinkNote": "Cuando la acepte, su cuenta se vinculará automáticamente a este miembro.",
-    "userExists": "Ya existe un usuario con este correo. Vincúlalo en su lugar.",
     "inviteSubmit": "Enviar invitación",
     "inviteToast": "Invitación enviada a {email}",
     "cancelInviteTitle": "¿Cancelar esta invitación?",
@@ -1654,8 +1659,7 @@
     "unlinkConfirm": "Desvincular",
     "unlinkToast": "Desvinculado de {name}",
     "unknownUser": "Esta cuenta",
-    "turnOffSignIn": "Quitar acceso",
-    "turnOffToast": "Acceso quitado a {name}"
+    "inviteAgain": "Invitar de nuevo…"
   },
   "UserDetail": {
     "eyebrow": "Usuario",
@@ -2091,9 +2095,8 @@
     "whatHappens": "Qué pasará",
     "leavesGroups": "Sale de {count, plural, one {# grupo pequeño} other {# grupos pequeños}} hoy",
     "leavesGroupsBody": "{groups}. Su tiempo en cada uno queda en su historial.",
-    "signInOff": "Se quita el acceso",
-    "signInOffBody": "{email} no podrá iniciar sesión hasta que se reactive.",
-    "signInOffBodyNoEmail": "No podrá iniciar sesión hasta que se reactive.",
+    "losesAccess": "{name} pierde el acceso a {church}",
+    "losesAccessBody": "{email} se quita de esta iglesia. Su cuenta y sus otras iglesias se conservan.",
     "movesToInactive": "Pasa a Inactivos",
     "movesToInactiveBody": "Queda fuera de la lista de miembros, de los selectores de grupos y de los mensajes a miembros. Sus reportes, notas e historial se conservan.",
     "cancel": "Cancelar",
@@ -2113,18 +2116,15 @@
     "description": "Vuelve a Miembros como activo desde hoy.",
     "note": "Nota (opcional)",
     "notePlaceholder": "Por ejemplo: regresó y volvió a asistir",
-    "signInBack": "Volver a dar acceso",
-    "signInBackBody": "{email} podrá iniciar sesión de nuevo con el rol que tenía ({role}).",
-    "bannedOther": "Esta cuenta fue bloqueada por otro motivo. Adminístrala desde Usuarios.",
+    "inviteAgainHint": "Su cuenta se quitó de esta iglesia cuando se marcó como inactivo. Usa Invitar de nuevo en su tarjeta de cuenta para devolverle el acceso.",
     "groupsNotRestored": "No vuelve a sus grupos pequeños anteriores. Agrégalo a un grupo desde la página del grupo cuando esté listo.",
     "cancel": "Cancelar",
     "submit": "Reactivar"
   },
   "MemberStatusToast": {
     "inactive": "{name} marcado como inactivo",
-    "inactiveBanFailed": "Marcado como inactivo, pero no se pudo quitar el acceso",
-    "reactivated": "{name} reactivado",
-    "reactivatedUnbanFailed": "Reactivado, pero no se pudo volver a dar el acceso"
+    "inactiveRemoveFailed": "Marcado como inactivo, pero no se pudo quitar su cuenta de la iglesia",
+    "reactivated": "{name} reactivado"
   },
   "ReportItems": {
     "errorTag": "Alguien que etiquetaste ya no se puede etiquetar. Quita la etiqueta e inténtalo de nuevo.",

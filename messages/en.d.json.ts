@@ -1138,6 +1138,7 @@ declare const messages: {
     "notInvitationRecipient": "This invitation was sent to another email. Sign in with the email you were invited with.",
     "invitationNotFound": "This invitation is no longer valid. Ask to be invited again.",
     "notAllowed": "You don’t have permission to do that.",
+    "verifyEmailFirst": "Verify your email first, then accept the invitation.",
     "bannedUser": "This account has been banned. Contact your church staff if you think this is a mistake."
   },
   "PasswordField": {
@@ -1219,7 +1220,10 @@ declare const messages: {
     "title": "You don’t have access to a church yet",
     "body": "Ask someone at your church to invite you. When they do, you’ll get an email.",
     "home": "ekklesiaio home",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "invitationsTitle": "Invitations waiting for you",
+    "accept": "Accept",
+    "acceptAria": "Accept the invitation to {church}"
   },
   "AcceptInvite": {
     "checking": "Checking invite",
@@ -1606,9 +1610,11 @@ declare const messages: {
     "notVerified": "Email not verified",
     "signedUp": "Account created {date}",
     "goToAccess": "Go to sign-in access",
-    "signInOffBody": "Sign-in was turned off on {date}, when {name} was marked inactive. Reactivating can turn it back on.",
-    "signInOffOther": "This account was banned for another reason. Manage it from Users.",
-    "signInStillOn": "Sign-in is still on. Turn it off so they can't sign in.",
+    "notInChurchTitle": "No longer in this church",
+    "notInChurchBody": "This member's account was removed from the church. Invite them again to give them access.",
+    "notInChurchInactiveBody": "This member's account was removed from the church when they were marked inactive. Reactivate them, then invite them again.",
+    "bannedBody": "This account is banned. A platform admin can unban it from Users.",
+    "stillInChurch": "This account is still a member of this church. Remove it from Users to end their access.",
     "inactiveNoAccount": "Inactive members can't be invited or linked. Reactivate them first to give them sign-in access."
   },
   "AccountStatus": {
@@ -1645,7 +1651,6 @@ declare const messages: {
     "roleLabel": "Role",
     "roleHint": "Defaults to User. An invite can't be edited once sent, so pick the role now.",
     "autoLinkNote": "When they accept, their account is linked to this member automatically.",
-    "userExists": "A user with this email already exists. Link them instead.",
     "inviteSubmit": "Send invite",
     "inviteToast": "Invite sent to {email}",
     "cancelInviteTitle": "Cancel this invite?",
@@ -1657,8 +1662,7 @@ declare const messages: {
     "unlinkConfirm": "Unlink",
     "unlinkToast": "Unlinked from {name}",
     "unknownUser": "This account",
-    "turnOffSignIn": "Turn off sign-in",
-    "turnOffToast": "Sign-in turned off for {name}"
+    "inviteAgain": "Invite again…"
   },
   "UserDetail": {
     "eyebrow": "User",
@@ -2094,9 +2098,8 @@ declare const messages: {
     "whatHappens": "What happens",
     "leavesGroups": "Leaves {count, plural, one {# small group} other {# small groups}} today",
     "leavesGroupsBody": "{groups}. Their time in each stays in their history.",
-    "signInOff": "Sign-in is turned off",
-    "signInOffBody": "{email} can't sign in until they're reactivated.",
-    "signInOffBodyNoEmail": "They can't sign in until they're reactivated.",
+    "losesAccess": "{name} loses access to {church}",
+    "losesAccessBody": "{email} is removed from this church. Their account and other churches stay.",
     "movesToInactive": "Moves to Inactive",
     "movesToInactiveBody": "Left out of the member list, group pickers and messages to members. Their reports, notes and history stay.",
     "cancel": "Cancel",
@@ -2116,18 +2119,15 @@ declare const messages: {
     "description": "They're back in Members as active from today.",
     "note": "Note (optional)",
     "notePlaceholder": "For example: moved back and started coming again",
-    "signInBack": "Turn sign-in back on",
-    "signInBackBody": "{email} can sign in again with the role they had ({role}).",
-    "bannedOther": "This account was banned for another reason. Manage it from Users.",
+    "inviteAgainHint": "Their account was removed from this church when they were marked inactive. Use Invite again on their Account card to give them access back.",
     "groupsNotRestored": "They don't go back into their old small groups. Add them to a group from the group's page when they're ready.",
     "cancel": "Cancel",
     "submit": "Reactivate"
   },
   "MemberStatusToast": {
     "inactive": "{name} marked inactive",
-    "inactiveBanFailed": "Marked inactive, but sign-in couldn't be turned off",
-    "reactivated": "{name} reactivated",
-    "reactivatedUnbanFailed": "Reactivated, but sign-in couldn't be turned back on"
+    "inactiveRemoveFailed": "Marked inactive, but their account couldn't be removed from the church",
+    "reactivated": "{name} reactivated"
   },
   "ReportItems": {
     "errorTag": "Someone you tagged can't be tagged any more. Remove the tag and try again.",

@@ -1,10 +1,13 @@
 import { BuildingOffice2Icon } from "@heroicons/react/24/outline";
 import NextLink from "next/link";
 import { getTranslations } from "next-intl/server";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { MyInvitations } from "./_components/my-invitations";
 import { NoChurchSignOut } from "./_components/no-church-sign-out";
 
+import { listMyInvitations } from "@/api/auth-api/client";
 import { getServerSession } from "@/api/auth-api/helpers/get-server-session";
 import { EkklesiaioLogo } from "@/components/brand/ekklesiaio-logo";
 import { InitialsAvatar } from "@/components/initials-avatar";
@@ -28,6 +31,11 @@ export default async function NoChurchPage() {
   if (session.church) redirect("/");
 
   const { name, email } = session.user;
+  // Invitations already waiting for this account (a new user who verified their email lands here
+  // with the invitation still open). A failed read, or an unverified email, shows none.
+  const invitations = await listMyInvitations(
+    (await headers()).get("cookie") ?? "",
+  ).catch(() => []);
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
@@ -64,6 +72,15 @@ export default async function NoChurchPage() {
           </span>
           <h1 className={title({ size: "md" })}>{t("title")}</h1>
           <p className="text-base leading-relaxed text-muted">{t("body")}</p>
+          {invitations.length > 0 && (
+            <MyInvitations
+              invitations={invitations.map((invitation) => ({
+                id: invitation.id,
+                churchName: invitation.organizationName,
+                role: invitation.role,
+              }))}
+            />
+          )}
         </section>
       </main>
     </div>

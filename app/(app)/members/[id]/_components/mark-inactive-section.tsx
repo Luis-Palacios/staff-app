@@ -68,9 +68,9 @@ export function MarkInactiveSection({
         member={member}
         signInEmail={signInEmail}
         today={today}
-        onDone={({ banFailed }) =>
+        onDone={({ removeFailed }) =>
           router.replace(
-            `/members/${member.id}?saved=${banFailed ? "inactiveBanFailed" : "inactive"}`,
+            `/members/${member.id}?saved=${removeFailed ? "inactiveRemoveFailed" : "inactive"}`,
           )
         }
         onLeaderBlocked={(led) => {

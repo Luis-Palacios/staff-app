@@ -28,8 +28,8 @@ import {
   refreshMemberStatusPagesAction,
 } from "@/app/(app)/members/_actions/status-actions";
 import { authClient } from "@/lib/auth/auth-client";
-import { usePlatformRole } from "@/lib/contexts/user-context";
-import { MEMBER_INACTIVE_BAN_REASON } from "@/lib/members/inactive";
+import { can } from "@/lib/auth/permissions";
+import { useChurch, usePermissions } from "@/lib/contexts/user-context";
 
 export const INACTIVE_REASONS: readonly MemberInactiveReason[] = [
   "moved_away",
@@ -49,8 +49,8 @@ interface CurrentGroup {
 }
 
 export interface DeactivateOutcome {
-  /** The member is inactive but the ban on their user failed (rule 9). */
-  banFailed: boolean;
+  /** The member is inactive but their user could not be removed from the church. */
+  removeFailed: boolean;
 }
 
 function DeactivateForm({
@@ -77,7 +77,10 @@ function DeactivateForm({
   const t = useTranslations("DeactivateMemberDialog");
   const tReason = useTranslations("MemberStatus.reason");
   const tRole = useTranslations("SmallGroupRole");
-  const platformRole = usePlatformRole();
+  const church = useChurch();
+  // Needs `member: delete`; without it the member is only deactivated and the line is not shown.
+  const canDeleteMembers = can(usePermissions(), { member: ["delete"] });
+  const removesUser = !!member.userId && canDeleteMembers;
   const [reason, setReason] = useState<MemberInactiveReason | null>(null);
   const [date, setDate] = useState(today);
   const [note, setNote] = useState("");
@@ -112,24 +115,25 @@ function DeactivateForm({
       return;
     }
 
-    // Rule 9: deactivation is done and never rolled back; a failed ban is reported, and the
-    // Account card offers the retry.
-    let banFailed = false;
+    // Deactivation is done and never rolled back. The linked user then loses access to this church
+    // (multi-tenancy rule 15: remove from the church, never ban): their account and other churches
+    // stay. If auth-server refuses (e.g. an elder removing a church admin, rule 14) the member
+    // stays deactivated and the toast says the user could not be removed.
+    let removeFailed = false;
 
-    // Only a platform admin can ban (multi-tenancy rule 15); for anyone else the member is
-    // deactivated and sign-in is left as it is, with no failure to report.
-    if (member.userId && platformRole === "platformAdmin") {
-      const { error: banError } = await authClient.admin.banUser({
-        userId: member.userId,
-        banReason: MEMBER_INACTIVE_BAN_REASON,
-      });
+    if (removesUser && signInEmail) {
+      const { error: removeError } = await authClient.organization.removeMember(
+        {
+          memberIdOrEmail: signInEmail,
+          organizationId: church.id,
+        },
+      );
 
-      banFailed = !!banError;
+      removeFailed = !!removeError;
     }
 
-    // Only now: the user is banned, so the re-render this triggers shows the final state.
     await refreshMemberStatusPagesAction(String(member.id));
-    onDone({ banFailed });
+    onDone({ removeFailed });
   }
 
   return (
@@ -223,7 +227,7 @@ function DeactivateForm({
                 </span>
               </li>
             )}
-            {member.userId && (
+            {removesUser && signInEmail && (
               <li className="flex items-start gap-2.5 text-sm">
                 <NoSymbolIcon
                   aria-hidden="true"
@@ -232,12 +236,13 @@ function DeactivateForm({
                 />
                 <span className="flex min-w-0 flex-col">
                   <span className="font-semibold text-heading">
-                    {t("signInOff")}
+                    {t("losesAccess", {
+                      name: member.name,
+                      church: church.name,
+                    })}
                   </span>
                   <span className="break-words text-muted">
-                    {signInEmail
-                      ? t("signInOffBody", { email: signInEmail })
-                      : t("signInOffBodyNoEmail")}
+                    {t("losesAccessBody", { email: signInEmail })}
                   </span>
                 </span>
               </li>

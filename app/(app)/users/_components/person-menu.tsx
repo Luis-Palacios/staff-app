@@ -73,6 +73,8 @@ export function PersonMenu({
   const canManageAdmins = can(usePermissions(), {
     adminAccounts: ["manage"],
   });
+  // Removing from the church needs `member: delete`, changing roles `member: update`.
+  const canRemove = can(usePermissions(), { member: ["delete"] });
   const canBan = canBanUser(usePlatformRole(), me.id, person.userId);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [roles, setRoles] = useState(person.roles);
@@ -154,17 +156,19 @@ export function PersonMenu({
               />
               {t("changeRoles")}
             </Dropdown.Item>
-            <Dropdown.Item
-              className={dangerItem}
-              id="remove"
-              textValue={t("removeAction")}
-            >
-              <UserMinusIcon
-                aria-hidden="true"
-                className="size-[18px] shrink-0 text-danger"
-              />
-              {t("removeAction")}
-            </Dropdown.Item>
+            {canRemove && (
+              <Dropdown.Item
+                className={dangerItem}
+                id="remove"
+                textValue={t("removeAction")}
+              >
+                <UserMinusIcon
+                  aria-hidden="true"
+                  className="size-[18px] shrink-0 text-danger"
+                />
+                {t("removeAction")}
+              </Dropdown.Item>
+            )}
             {canBan && person.banned ? (
               <Dropdown.Item
                 className={menuItem}

@@ -151,11 +151,12 @@ const ChurchMenu = ({ context, className }: ChurchContextCardProps) => {
 
       if (!result.ok) return;
 
-      // The action's revalidatePath already re-renders this page for the new
-      // church; only a detail page has to move (to its list).
+      // Always a fresh request: the action's own render still sees the old session. A detail page
+      // moves to its list; a list page just reloads.
       const next = pathAfterChurchSwitch(pathname);
 
       if (next !== pathname) router.push(next);
+      else router.refresh();
     });
   };
 

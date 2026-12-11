@@ -59,16 +59,17 @@ export default async function AppLayout({
   // `/me`, read once per request: the church's settings (features, time zone) and the signed-in
   // user's member (for *I'll own it* on *Start care*). The API says when the church can't be used
   // (403 `no_active_church`, 409 `church_not_set_up`): then the shell shows that instead of the page.
-  // Any other failure hides the gated controls rather than the app.
+  // Any other failure is the app's error state (`app/error.tsx`): without `/me` there is no church
+  // time zone, and guessing one (UTC) would show wrong dates and times.
   const me = await getMe().catch((error: unknown) => {
     const code = churchBlockCode(error);
 
     if (code) return code;
 
-    return null;
+    throw error;
   });
   const blocked = typeof me === "string" ? me : null;
-  const loaded = me !== null && typeof me !== "string" ? me : null;
+  const loaded = typeof me === "string" ? null : me;
   const features = loaded?.features ?? {
     guestGroups: false,
     careLogSharing: false,
@@ -78,7 +79,7 @@ export default async function AppLayout({
   return (
     <UserProvider
       church={{ id: context.church.id, name: context.church.name }}
-      churchTimeZone={loaded?.church.timezone ?? "UTC"}
+      churchTimeZone={loaded?.church.timezone ?? null}
       features={features}
       memberId={memberId}
       permissions={session.permissions}

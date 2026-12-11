@@ -24,9 +24,7 @@ import {
   getSmallGroupAccess,
   openGroupsOf,
   timelineViewer,
-  canBanUser,
 } from "@/lib/auth/permissions";
-import { getServerSession } from "@/api/auth-api/helpers/get-server-session";
 
 export default async function MemberDetailPage({
   params,
@@ -53,12 +51,6 @@ export default async function MemberDetailPage({
   // Reasons, notes and history are private: only callers with `setStatus` get them (rule 5).
   const canSetStatus = can(permissions, { members: ["setStatus"] });
   const history = inactive && canSetStatus ? await loadStatusHistory(id) : null;
-  const session = await getServerSession();
-  // Only a platform admin can turn sign-in off or on (multi-tenancy rule 15).
-  const canTurnOffSignIn =
-    !!account.user &&
-    !!session &&
-    canBanUser(session.platformRole, session.user.id, account.user.id);
   // Leader names come from the groups list; if it can't be read the card just omits them.
   const [groups, activity] = await Promise.all([
     listSmallGroups().catch(() => []),
@@ -98,16 +90,7 @@ export default async function MemberDetailPage({
               <ReactivateMemberButton
                 label={tBanner("reactivate")}
                 member={{ id: member.id, name: member.name }}
-                signIn={
-                  account.user && account.banned && canTurnOffSignIn
-                    ? {
-                        userId: account.user.id,
-                        email: account.user.email,
-                        roles: account.user.roles,
-                        banReason: account.banReason,
-                      }
-                    : null
-                }
+                removedFromChurch={account.notInChurch}
               />
             ) : undefined
           }
@@ -135,11 +118,7 @@ export default async function MemberDetailPage({
             smallGroups={member.smallGroups}
           />
           {account.canManage && (
-            <MemberAccountCard
-              account={account}
-              canTurnOffSignIn={canTurnOffSignIn}
-              member={member}
-            />
+            <MemberAccountCard account={account} member={member} />
           )}
           {history && <MemberStatusHistoryCard history={history} />}
           {!inactive && canSetStatus && (
@@ -162,17 +141,11 @@ export default async function MemberDetailPage({
       {saved === "inactive" && (
         <SavedToast message={tStatus("inactive", { name: member.name })} />
       )}
-      {saved === "inactiveBanFailed" && (
-        <SavedToast message={tStatus("inactiveBanFailed")} tone="warning" />
+      {saved === "inactiveRemoveFailed" && (
+        <SavedToast message={tStatus("inactiveRemoveFailed")} tone="warning" />
       )}
       {saved === "reactivated" && (
         <SavedToast message={tStatus("reactivated", { name: member.name })} />
-      )}
-      {saved === "reactivatedUnbanFailed" && (
-        <SavedToast
-          message={tStatus("reactivatedUnbanFailed")}
-          tone="warning"
-        />
       )}
       {saved === "inviteFailed" && (
         <SavedToast message={tForm("inviteFailed")} tone="danger" />
