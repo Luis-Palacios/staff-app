@@ -26,6 +26,7 @@ const stayPut = ["/care/calendar", "/users/me"];
  */
 export function pathAfterChurchSwitch(pathname: string): string {
   if (
+    sectionsWithDetailPages.includes(pathname) ||
     stayPut.some((page) => pathname === page || pathname.startsWith(`${page}/`))
   ) {
     return pathname;

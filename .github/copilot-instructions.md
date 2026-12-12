@@ -10,12 +10,12 @@ pnpm dev                 # Next.js development server at http://localhost:3001
 pnpm build               # production build
 pnpm start               # production server at http://localhost:3001
 pnpm lint                # ESLint with --fix; applies Prettier fixes too
+pnpm test                # run unit and integration tests with Vitest (pnpm test:watch for watch mode)
 pnpm tokens              # regenerate styles/brand.css + styles/theme.css from tokens/ (--check to verify)
 pnpm exec tsc --noEmit   # type-check
 pnpm exec eslint --fix app/(app)/users/page.tsx  # lint/fix one TS/TSX file
+pnpm exec vitest run lib/auth/permissions.test.ts  # run a single test file
 ```
-
-There is no configured test runner or single-test command. Confirm the framework choice before adding tests.
 
 ## Architecture
 
