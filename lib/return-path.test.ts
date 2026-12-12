@@ -1,61 +1,60 @@
-// Run with `node --test lib/return-path.test.ts` (Node strips the types; the repo has no runner).
-import assert from "node:assert/strict";
-import { test } from "node:test";
+import { describe, expect, it } from "vitest";
 
-import { safeReturnPath, signInHref } from "./return-path.ts";
+import { safeReturnPath, signInHref } from "@/lib/return-path";
 
-test("an email link's path and query come through", () => {
-  for (const path of [
-    "/groups/reports/812?person=1207",
-    "/groups/reports/8?guest=3",
-    "/groups/reports/8?section=followUp",
-    "/",
-  ]) {
-    assert.equal(safeReturnPath(path), path);
-  }
-});
+describe("return-path", () => {
+  it("allows same-origin paths and query strings", () => {
+    for (const path of [
+      "/groups/reports/812?person=1207",
+      "/groups/reports/8?guest=3",
+      "/groups/reports/8?section=followUp",
+      "/",
+    ]) {
+      expect(safeReturnPath(path)).toBe(path);
+    }
+  });
 
-test("anything that could leave the origin is refused", () => {
-  for (const value of [
-    "//evil.com",
-    "/\\evil.com",
-    "https://evil.com",
-    "javascript:alert(1)",
-    "/..//evil.com",
-    "/.//evil.com",
-    "/\t/evil.com",
-    "/a\nb",
-    "",
-    null,
-    undefined,
-  ]) {
-    assert.equal(safeReturnPath(value), null, String(value));
-  }
-});
+  it("refuses anything that could leave the origin", () => {
+    for (const value of [
+      "//evil.com",
+      "/\\evil.com",
+      "https://evil.com",
+      "javascript:alert(1)",
+      "/..//evil.com",
+      "/.//evil.com",
+      "/\t/evil.com",
+      "/a\nb",
+      "",
+      null,
+      undefined,
+    ]) {
+      expect(safeReturnPath(value), String(value)).toBeNull();
+    }
+  });
 
-test("encoded slashes stay a path on this origin", () => {
-  assert.equal(safeReturnPath("/%2F%2Fevil.com"), "/%2F%2Fevil.com");
-  assert.equal(safeReturnPath("/%5Cevil.com"), "/%5Cevil.com");
-});
+  it("keeps encoded slashes as a path on this origin", () => {
+    expect(safeReturnPath("/%2F%2Fevil.com")).toBe("/%2F%2Fevil.com");
+    expect(safeReturnPath("/%5Cevil.com")).toBe("/%5Cevil.com");
+  });
 
-test("auth pages and the API are never a return target", () => {
-  assert.equal(safeReturnPath("/sign-in?next=/x"), null);
-  assert.equal(safeReturnPath("/needs-role"), null);
-  assert.equal(safeReturnPath("/api/auth/get-session"), null);
-});
+  it("refuses auth pages and the API as return targets", () => {
+    expect(safeReturnPath("/sign-in?next=/x")).toBeNull();
+    expect(safeReturnPath("/needs-role")).toBeNull();
+    expect(safeReturnPath("/api/auth/get-session")).toBeNull();
+  });
 
-test("an invitation link is a return target", () => {
-  const path = "/accept-invite?invitation=abc&email=a%40b.org";
+  it("allows an invitation link as a return target", () => {
+    const path = "/accept-invite?invitation=abc&email=a%40b.org";
 
-  assert.equal(safeReturnPath(path), path);
-});
+    expect(safeReturnPath(path)).toBe(path);
+  });
 
-test("sign-in carries ?next= except for the dashboard", () => {
-  assert.equal(
-    signInHref("/groups/reports/8?person=39"),
-    "/sign-in?next=%2Fgroups%2Freports%2F8%3Fperson%3D39",
-  );
-  assert.equal(signInHref("/"), "/sign-in");
-  assert.equal(signInHref("//evil.com"), "/sign-in");
-  assert.equal(signInHref(null), "/sign-in");
+  it("carries ?next= on sign-in except for the dashboard or invalid paths", () => {
+    expect(signInHref("/groups/reports/8?person=39")).toBe(
+      "/sign-in?next=%2Fgroups%2Freports%2F8%3Fperson%3D39",
+    );
+    expect(signInHref("/")).toBe("/sign-in");
+    expect(signInHref("//evil.com")).toBe("/sign-in");
+    expect(signInHref(null)).toBe("/sign-in");
+  });
 });

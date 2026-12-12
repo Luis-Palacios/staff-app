@@ -13,7 +13,7 @@ disable-model-invocation: true
    `chore/<what>`, lowercase kebab-case ("Branch names" in the workspace CLAUDE.md). Changes that
    aren't part of this work: ask which belong.
 2. Checks (all must pass; don't ship with errors):
-   - `pnpm lint` (ESLint with --fix; commit what it fixed) and `pnpm exec tsc --noEmit` (also catches
+   - `pnpm lint` (ESLint with --fix; commit what it fixed), `pnpm test`, and `pnpm exec tsc --noEmit` (also catches
      missing i18n keys and es/en parity).
    - Changed `tokens/`: `pnpm tokens --check`.
    - Changed `Dockerfile`, `.dockerignore`, `next.config.mjs` or dependencies: `docker build -t web:dev .`
