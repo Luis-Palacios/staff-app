@@ -7,7 +7,7 @@
 //   /api/health                     200: the server starts and its config validates.
 //   a CSS file under /_next/static  200 text/css: the Dockerfile copied .next/static. Without it
 //                                   pages render unstyled while /api/health stays 200.
-//   /_next/image of the logo        200 image/webp: sharp's native module loads and converts.
+//   /_next/image of an app icon     200 image/webp: sharp's native module loads and converts.
 //                                   It's the only native module in the image.
 // The content types are the real checks: both failures still answer 200 (tested). Without
 // .next/static the CSS URL returns an HTML page, and without sharp /_next/image serves the
@@ -16,11 +16,7 @@
 // Needs only node and docker on PATH, so it runs the same on macOS, Windows and Linux (CI).
 
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const image = process.argv[2];
 
 if (!image) {
@@ -28,19 +24,9 @@ if (!image) {
   process.exit(2);
 }
 
-// The ministry logo is the only file in public/ today. Read its path from config, so the check
-// follows the logo when it changes. If it's no longer there (multi-tenancy moves it to the
-// session), point this at another image in public/.
-const logoUrl = readFileSync(join(root, "config/site.ts"), "utf8").match(
-  /logoUrl:\s*"([^"]+)"/,
-)?.[1];
-
-if (!logoUrl) {
-  console.error(
-    "No logoUrl in config/site.ts: point the image check at another file in public/.",
-  );
-  process.exit(2);
-}
+// A PNG the app itself serves (app/manifest.ts lists it), so it stays in public/ as long as the
+// app has a manifest. Not a ministry logo: those are data now (the session's logoUrl).
+const pngUrl = "/icons/icon-192.png";
 
 const docker = (...args) =>
   execFileSync("docker", args, { encoding: "utf8" }).trim();
@@ -106,7 +92,7 @@ try {
   if (!css) throw new Error("/sign-in: no /_next/static CSS link in the page");
   expect(css, await get(css), "text/css");
 
-  const optimized = `/_next/image?url=${encodeURIComponent(logoUrl)}&w=64&q=75`;
+  const optimized = `/_next/image?url=${encodeURIComponent(pngUrl)}&w=64&q=75`;
 
   expect(
     optimized,
