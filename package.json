@@ -16,7 +16,7 @@
 		"build": "next build",
 		"start": "next start -p 3001",
 		"lint": "eslint --fix",
-		"prepare": "[ -d .git ] && git config core.hooksPath .githooks || true",
+		"prepare": "node -e \"const fs=require('fs'),cp=require('child_process');if(fs.existsSync('.git'))try{cp.execFileSync('git',['config','core.hooksPath','.githooks'],{stdio:'ignore'})}catch{}\"",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"tokens": "node tokens/build.mjs",
