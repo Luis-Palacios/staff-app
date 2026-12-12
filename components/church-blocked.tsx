@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
 
 /**
- * Shown in the shell, in place of the page, when membership-management won't serve the current
+ * Shown in the shell, in place of the page, when members-api won't serve the current
  * church: it has no settings yet (409) or the token carries no church (403). The switcher stays in
  * the sidebar, so the user can go to another church.
  */

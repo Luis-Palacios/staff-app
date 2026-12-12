@@ -12,7 +12,7 @@ being changed] today:
 
 **Decided:** [product decisions already made, so the implementer doesn't re-open them].
 
-**Depends on the API:** [`membership-management/docs/...` or "nothing new"]. If a stage starts
+**Depends on the API:** [`members-api/docs/...` or "nothing new"]. If a stage starts
 before the API is ready, note it and stub nothing in committed code.
 
 Work through it **stage by stage**, one reviewable commit per stage, on the **`[branch]`** branch.

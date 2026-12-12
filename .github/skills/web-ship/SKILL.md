@@ -1,11 +1,11 @@
 ---
-name: staff-app-ship
-description: Run the staff-app shipping workflow only when explicitly invoked as /staff-app-ship.
+name: web-ship
+description: Run the web shipping workflow only when explicitly invoked as /web-ship.
 argument-hint: "[push | pr | main]"
 disable-model-invocation: true
 ---
 
-Use this workflow only when the user explicitly invokes `/staff-app-ship`. An invocation without arguments
+Use this workflow only when the user explicitly invokes `/web-ship`. An invocation without arguments
 authorizes a commit only; `push` also authorizes pushing the branch, `pr` also authorizes opening a PR,
 and `main` authorizes committing and pushing directly to main. Otherwise obtain explicit approval before
 each push, PR creation, or production action. Never merge or enable auto-merge without explicit approval.
@@ -15,7 +15,7 @@ each push, PR creation, or production action. Never merge or enable auto-merge w
    changes and ask which belong; don't include other people's work without approval.
 2. All checks must pass before shipping: `pnpm lint` (it fixes files) and `pnpm exec tsc --noEmit`.
    If `tokens/` changed, run `pnpm tokens --check`. If `Dockerfile`, `.dockerignore`, `next.config.mjs`,
-   or dependencies changed, build with `docker build -t staff-app:dev .` and run `pnpm smoke staff-app:dev`.
+   or dependencies changed, build with `docker build -t web:dev .` and run `pnpm smoke web:dev`.
    For UI changes, verify in a browser after the last edit. Do not ship if a required check or verification
    is unavailable or fails; report the blocker.
 3. If following a handoff, update its progress log and decisions or deviations in the same commit.

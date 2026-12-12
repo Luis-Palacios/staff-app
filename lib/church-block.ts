@@ -1,11 +1,11 @@
 import { ApiError } from "@/api/api-client";
 
-/** Why membership-management won't serve the current church (multi-tenancy, *Claims*). */
+/** Why members-api won't serve the current church (multi-tenancy, *Claims*). */
 export type ChurchBlock = "noActiveChurch" | "churchNotSetUp";
 
 /**
  * 403 `no_active_church` (the token has no church) and 409 `church_not_set_up` (the church exists
- * in auth-server but has no settings row in membership-management), told apart by the body's
+ * in auth-server but has no settings row in members-api), told apart by the body's
  * `code`, never by text. Null for any other error.
  */
 export function churchBlockCode(error: unknown): ChurchBlock | null {

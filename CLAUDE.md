@@ -40,7 +40,7 @@ browser's subscription (`lib/push/sign-out-cleanup.ts`, never blocks the sign-ou
 for permission except the *Turn on* tap.
 
 See `docs/infrastructure/AUTH-INTEGRATION-ROADMAP.md` for the in-progress, phased plan wiring this app together
-with the sibling `auth-server` (better-auth) and `membership-management` (FastAPI) repos —
+with the sibling `auth-server` (better-auth) and `members-api` (FastAPI) repos —
 pick up at whichever phase is still marked `[ ]`.
 
 The UI is translated (English + Spanish) with next-intl, with no locale in the URL.
@@ -66,7 +66,7 @@ Use `pnpm exec`/`pnpm dlx`, not `npx`: npm refuses to run here because of `devEn
   (`pnpm tokens --check` exits 1 if they're out of date; run it before committing token changes)
 - `pnpm lint` — ESLint with `--fix` (auto-formats; there is no separate Prettier script — Prettier runs through `eslint-plugin-prettier`)
 - `pnpm exec tsc --noEmit` — type-check (tsconfig is `noEmit`, so this is the only way to check types without a build)
-- `docker build -t staff-app:dev .` then `pnpm smoke staff-app:dev` — build the production image and
+- `docker build -t web:dev .` then `pnpm smoke web:dev` — build the production image and
   smoke-test it (health, a `/_next/static` CSS file, `/_next/image` through sharp). Run it after any
   change to the `Dockerfile`, `.dockerignore`, `next.config.mjs` or dependencies
 
@@ -177,7 +177,7 @@ for the design system and landing page that are synced from it. Full guide:
 `docs/design/README.md`.
 
 - `tokens/brand.json` → `styles/brand.css` (`@theme`: `--color-navy-900` → `bg-navy-900`, …),
-  and also → `../ekklesiaio-landing/brand/theme.css` (or `../landing-page/`) when that sibling repo is checked out (commit it
+  and also → `../landing/brand/theme.css` (or `../ekklesiaio-landing/`, `../landing-page/`) when that sibling repo is checked out (commit it
   there too; it keeps the landing page's own names via `LANDING_ALIASES` in `tokens/build.mjs`).
   `tokens/themes/{light,dark}.json` → `styles/theme.css` (`--background`, `--accent`, …).
 - **Never edit `styles/brand.css` or `styles/theme.css`.** Change the JSON, run `pnpm tokens`,

@@ -32,7 +32,7 @@ export type MemberFieldErrors = Partial<Record<MemberField, MemberErrorKey>>;
 
 export type MemberFormValues = Record<MemberField, string>;
 
-// Mirrors the API's limits (membership-management schemas/members.py).
+// Mirrors the API's limits (members-api schemas/members.py).
 export const NAME_MAX = 255;
 export const PHONE_MAX = 20;
 export const ADDRESS_MAX = 255;

@@ -16,8 +16,8 @@ disable-model-invocation: true
    - `pnpm lint` (ESLint with --fix; commit what it fixed) and `pnpm exec tsc --noEmit` (also catches
      missing i18n keys and es/en parity).
    - Changed `tokens/`: `pnpm tokens --check`.
-   - Changed `Dockerfile`, `.dockerignore`, `next.config.mjs` or dependencies: `docker build -t staff-app:dev .`
-     then `pnpm smoke staff-app:dev`.
+   - Changed `Dockerfile`, `.dockerignore`, `next.config.mjs` or dependencies: `docker build -t web:dev .`
+     then `pnpm smoke web:dev`.
    - UI change: a `browser-verifier` check, unless one passed after the last edit.
 3. Handoff: if this work follows a handoff, tick the stage in its progress log in the same commit (the hash
    goes in a follow-up line once known, or in the next stage's commit), and add anything later stages need

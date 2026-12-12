@@ -167,7 +167,7 @@ export function isExistingReportHeld(error: unknown): boolean | null {
 }
 
 /**
- * Turns an error from membership-management into text in the current
+ * Turns an error from members-api into text in the current
  * language. That API sends English `detail` strings and no codes, so this maps
  * by HTTP status and falls back to a generic message (I18N-ROADMAP, "Errors
  * from the APIs"). Never shows the backend's text.
@@ -254,7 +254,7 @@ export async function getApiErrorMessage(
     }
 
     if (error.status === 409) {
-      // membership-management has two 409s on the link route and no codes, so tell them apart by
+      // members-api has two 409s on the link route and no codes, so tell them apart by
       // which side the detail names; it is only matched, never shown.
       const detail = JSON.stringify(error.body ?? "").toLowerCase();
 

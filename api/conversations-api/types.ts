@@ -1,4 +1,4 @@
-// Shapes of membership-management's report conversation routes (camelCase, as sent).
+// Shapes of members-api's report conversation routes (camelCase, as sent).
 // Comment bodies are plain text; a deleted comment has `body: null`.
 
 import type { CareLogKind, CareLogPersonRef } from "@/api/care-log-api/types";

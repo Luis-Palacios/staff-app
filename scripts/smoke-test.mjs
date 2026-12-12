@@ -1,7 +1,7 @@
 // Smoke-tests a built image: runs it, then checks what the ALB health check can't see.
 //
-//   docker build -t staff-app:dev .
-//   pnpm smoke staff-app:dev       exit 0 if every check passes, 1 if one fails, 2 on bad usage
+//   docker build -t web:dev .
+//   pnpm smoke web:dev      exit 0 if every check passes, 1 if one fails, 2 on bad usage
 //
 // Checks, in order:
 //   /api/health                     200: the server starts and its config validates.
@@ -20,7 +20,7 @@ import { execFileSync } from "node:child_process";
 const image = process.argv[2];
 
 if (!image) {
-  console.error("usage: pnpm smoke <image>   e.g. pnpm smoke staff-app:dev");
+  console.error("usage: pnpm smoke <image>   e.g. pnpm smoke web:dev");
   process.exit(2);
 }
 

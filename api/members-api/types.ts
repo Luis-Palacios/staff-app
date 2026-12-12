@@ -110,7 +110,7 @@ export interface MeFeatures {
   careLogSharing: boolean;
 }
 
-/** The current church as `GET /me` reports it (settings live in membership-management). */
+/** The current church as `GET /me` reports it (settings live in members-api). */
 export interface MeChurch {
   id: string;
   timezone: string;

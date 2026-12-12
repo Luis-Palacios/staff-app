@@ -1,4 +1,4 @@
-// Hand-written types for membership-management's `/care-log` routes (care spec Part 1). camelCase,
+// Hand-written types for members-api's `/care-log` routes (care spec Part 1). camelCase,
 // like the API. A person is only ever a member or a guest; the care log has no other kind.
 
 import type { CareRef } from "@/api/care-cases-api/types";

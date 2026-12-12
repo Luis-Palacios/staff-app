@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// Mirrors the API's limits (membership-management schemas/small_group_reports.py).
+// Mirrors the API's limits (members-api schemas/small_group_reports.py).
 export const ADDRESS_MAX = 255;
 export const TEXT_MAX = 1024;
 export const REASON_MAX = 255;

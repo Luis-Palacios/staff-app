@@ -23,7 +23,7 @@ export interface GroupFormValues {
   meetingAddress: string;
 }
 
-// Mirrors the API's limits (membership-management schemas/small_groups.py).
+// Mirrors the API's limits (members-api schemas/small_groups.py).
 export const NAME_MAX = 255;
 export const ADDRESS_MAX = 255;
 

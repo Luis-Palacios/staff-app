@@ -1,4 +1,4 @@
-// Hand-written types for membership-management's `/care-cases` routes (care spec Part 2), mirroring
+// Hand-written types for members-api's `/care-cases` routes (care spec Part 2), mirroring
 // `docs/CARE-API-HANDOFF.md` "Part 2 (care), for staff-app". camelCase, like the API.
 
 import type {

@@ -1,4 +1,4 @@
-// Shapes of membership-management's notification routes (camelCase, as sent).
+// Shapes of members-api's notification routes (camelCase, as sent).
 
 /** One flag per kind of email: leaders' comments and conversations (`reportConversation`), a
  *  report being submitted in a watched group (`reportSubmitted`), and the weekly reminder to a

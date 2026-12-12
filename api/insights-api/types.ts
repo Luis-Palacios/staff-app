@@ -1,5 +1,5 @@
-// Hand-written types for membership-management's `/insights` routes (insights spec Part 1,
-// `membership-management/src/membership_management/api/schemas/insights.py`). camelCase, like the
+// Hand-written types for members-api's `/insights` routes (insights spec Part 1,
+// `members-api/src/membership_management/api/schemas/insights.py`). camelCase, like the
 // API. Dates are church dates ("YYYY-MM-DD").
 
 import type { CareLogKind } from "@/api/care-log-api/types";

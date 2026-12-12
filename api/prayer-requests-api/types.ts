@@ -3,7 +3,7 @@ import type {
   ReportSegmentInput,
 } from "@/api/small-groups-api/types";
 
-/** Written from membership-management's `api/schemas/prayer_requests.py` (no generator). */
+/** Written from members-api's `api/schemas/prayer_requests.py` (no generator). */
 
 export type PrayerStatus = "praying" | "answered" | "closed";
 export type PrayerAnswerKind = "asAsked" | "differently";
